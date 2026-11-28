@@ -1,32 +1,5 @@
 {
   "seenPostIds": [
-    "2118370987158782325",
-    "2118370270931017976",
-    "2118370050159554670",
-    "2118368700252197131",
-    "2118367522655277273",
-    "2118367398176657832",
-    "2118364497488257358",
-    "2118367058442191043",
-    "2118365902270017844",
-    "2118364338574496089",
-    "2118362889488863709",
-    "2118361753188794620",
-    "2118360579471515653",
-    "2118360033788661965",
-    "2118359593931636763",
-    "2118359424192373103",
-    "2118359207766331792",
-    "2118357904705069530",
-    "2118351522920624270",
-    "2118349376242303362",
-    "2118364084919775613",
-    "2118059812974219563",
-    "2117862058297553372",
-    "2118352153492533688",
-    "2118371882437374449",
-    "2118357827630629214",
-    "2118350141824335935",
     "2118350128511615328",
     "2118342570887790942",
     "2118369318060843516",
@@ -59999,7 +59972,34 @@
     "2126791609350332592",
     "2126789534289744314",
     "2126788220423942440",
-    "2126786295816913004"
+    "2126786295816913004",
+    "2126806314953163222",
+    "2126805816909217923",
+    "2126804400350155119",
+    "2126802864173711378",
+    "2126801576216113464",
+    "2126816265494807000",
+    "2126814857861255610",
+    "2126814813888434598",
+    "2126814648804741392",
+    "2126813868848455935",
+    "2126813446628941896",
+    "2126812826379407616",
+    "2126812518807212135",
+    "2126810117920456932",
+    "2126809536044372350",
+    "2126807787871273173",
+    "2126807473696956894",
+    "2126814499835351405",
+    "2126814323582382347",
+    "2126812310434119904",
+    "2126815122782068770",
+    "2126813425040838992",
+    "2126810330194198795",
+    "2126808487011237933",
+    "2126808371022250045",
+    "2126805759791161558",
+    "2126802286202479057"
   ],
   "cursors": {
     "profile": 0
@@ -60018,10 +60018,10 @@
       "lag": null
     },
     "apify:search": {
-      "at": "2026-11-28T22:12:11.023Z",
-      "got": 37,
-      "new": 33,
-      "lag": 0.05
+      "at": "2026-11-28T23:11:57.151Z",
+      "got": 39,
+      "new": 27,
+      "lag": 0.01
     }
   },
   "firstRunAt": "2026-08-27T16:41:04.652Z",
@@ -61811,37 +61811,37 @@
     "requests": 2
   },
   "lastAudit": {
-    "at": "2026-11-28T22:11:55.423Z",
+    "at": "2026-11-28T23:11:44.627Z",
     "mode": "public",
     "collection": {
-      "returned": 37,
-      "kept": 33,
-      "duplicate": 4,
+      "returned": 39,
+      "kept": 27,
+      "duplicate": 12,
       "tooOld": 0,
       "future": 0,
       "invalid": 0
     },
     "prefilter": {
-      "accepted": 8,
-      "rejected": 25,
+      "accepted": 7,
+      "rejected": 20,
       "reasons": {
-        "no_fbs_school": 9,
-        "non_fbs_offer_target": 8,
-        "hard_negative": 1,
+        "non_fbs_offer_target": 6,
+        "no_fbs_school": 7,
         "no_offer_term": 7
       }
     },
     "extraction": {
-      "accepted": 6,
-      "rejected": 8,
+      "accepted": 7,
+      "rejected": 7,
       "reasons": {
-        "author_not_recruit:no recruit fields": 8
+        "author_not_recruit:no recruit fields": 6,
+        "school_not_resolved_confidently": 1
       }
     },
     "publicRecruiting": {
-      "at": "2026-11-28T22:11:55.423Z",
-      "latestAt": "2026-11-28T22:09:25.000Z",
-      "records": 74,
+      "at": "2026-11-28T23:11:44.627Z",
+      "latestAt": "2026-11-28T23:11:26.000Z",
+      "records": 86,
       "sources": {
         "https://sticktothemodel.com/college-recruiting/live": {
           "records": 167,
@@ -61849,7 +61849,7 @@
           "incompleteGroups": []
         },
         "https://profilefb.com/api/logos": {
-          "records": 448,
+          "records": 459,
           "unknownSchools": [
             "Alabama A&M",
             "Alcorn State",
@@ -61887,6 +61887,7 @@
             "New Haven",
             "Nicholls",
             "North Alabama",
+            "Northern Arizona",
             "Northern Iowa",
             "Penn",
             "Prairie View A&M",
@@ -61939,49 +61940,55 @@
           "error": "247Sports recruit list is missing"
         },
         "https://247sports.com/Season/2027-Football/Decommits/": {
-          "error": "247Sports recruit list is missing"
+          "records": 48,
+          "unknownSchools": [
+            "Chattanooga",
+            "Montana State"
+          ],
+          "incompleteGroups": [
+            "The latest page ends inside the seven-day window"
+          ]
         },
         "apify": {
-          "records": 37,
-          "from": "2026-11-28T20:56:55.423Z",
-          "to": "2026-11-28T22:11:55.423Z",
-          "cost": 0.0012,
+          "records": 39,
+          "from": "2026-11-28T21:56:55.423Z",
+          "to": "2026-11-28T23:11:44.627Z",
+          "cost": 0.0018,
           "atLimit": false,
-          "excludedRows": 1,
+          "excludedRows": 0,
           "budgetDay": "2026-11-28",
-          "used": 10800,
-          "at": "2026-11-28T22:11:55.423Z",
-          "through": "2026-11-28T22:11:55.423Z",
+          "used": 12600,
+          "at": "2026-11-28T23:11:44.627Z",
+          "through": "2026-11-28T23:11:44.627Z",
           "gaps": [],
           "expiredThrough": null
         }
       },
-      "newOffers": 6,
-      "newCommitEvents": 2
+      "newOffers": 7,
+      "newCommitEvents": 3
     },
     "commits": {
       "stats": {
-        "candidates": 26,
-        "accepted": 4,
+        "candidates": 29,
+        "accepted": 3,
         "rejected": 4,
         "reasons": {
-          "juco_or_transfer": 1,
-          "no_commit_event": 2,
-          "class_year_not_current": 1
+          "reporter_missing_player_name": 2,
+          "no_commit_event": 2
         }
       }
     },
     "outcome": {
-      "acceptedEvidence": 6,
-      "rejectedCandidates": 8,
-      "brandNewOffers": 6
+      "acceptedEvidence": 7,
+      "rejectedCandidates": 7,
+      "brandNewOffers": 7
     }
   },
   "migrationVersion": 3,
   "liveDeploymentAt": "2026-08-31T05:54:03.884Z",
   "lastDecisionCoverage": {
-    "total": 33,
-    "decided": 33,
+    "total": 27,
+    "decided": 27,
     "complete": true
   },
   "backfillAnchorAt": "2026-08-30T04:51:01.000Z",
@@ -68283,27 +68290,31 @@
     "2126793331535470611",
     "2126791609350332592",
     "2126789534289744314",
-    "2126786295816913004"
+    "2126786295816913004",
+    "2126815122782068770",
+    "2126810330194198795",
+    "2126805759791161558",
+    "2126802286202479057"
   ],
   "apifySearch": {
-    "records": 37,
-    "from": "2026-11-28T20:56:55.423Z",
-    "to": "2026-11-28T22:11:55.423Z",
-    "cost": 0.0012,
+    "records": 39,
+    "from": "2026-11-28T21:56:55.423Z",
+    "to": "2026-11-28T23:11:44.627Z",
+    "cost": 0.0018,
     "atLimit": false,
-    "excludedRows": 1,
+    "excludedRows": 0,
     "budgetDay": "2026-11-28",
-    "used": 10800,
-    "at": "2026-11-28T22:11:55.423Z",
-    "through": "2026-11-28T22:11:55.423Z",
+    "used": 12600,
+    "at": "2026-11-28T23:11:44.627Z",
+    "through": "2026-11-28T23:11:44.627Z",
     "gaps": [],
     "expiredThrough": null
   },
   "collectionMode": "public",
   "publicRecruiting": {
-    "at": "2026-11-28T22:11:55.423Z",
-    "latestAt": "2026-11-28T22:09:25.000Z",
-    "records": 74,
+    "at": "2026-11-28T23:11:44.627Z",
+    "latestAt": "2026-11-28T23:11:26.000Z",
+    "records": 86,
     "sources": {
       "https://sticktothemodel.com/college-recruiting/live": {
         "records": 167,
@@ -68311,7 +68322,7 @@
         "incompleteGroups": []
       },
       "https://profilefb.com/api/logos": {
-        "records": 448,
+        "records": 459,
         "unknownSchools": [
           "Alabama A&M",
           "Alcorn State",
@@ -68349,6 +68360,7 @@
           "New Haven",
           "Nicholls",
           "North Alabama",
+          "Northern Arizona",
           "Northern Iowa",
           "Penn",
           "Prairie View A&M",
@@ -68401,24 +68413,31 @@
         "error": "247Sports recruit list is missing"
       },
       "https://247sports.com/Season/2027-Football/Decommits/": {
-        "error": "247Sports recruit list is missing"
+        "records": 48,
+        "unknownSchools": [
+          "Chattanooga",
+          "Montana State"
+        ],
+        "incompleteGroups": [
+          "The latest page ends inside the seven-day window"
+        ]
       },
       "apify": {
-        "records": 37,
-        "from": "2026-11-28T20:56:55.423Z",
-        "to": "2026-11-28T22:11:55.423Z",
-        "cost": 0.0012,
+        "records": 39,
+        "from": "2026-11-28T21:56:55.423Z",
+        "to": "2026-11-28T23:11:44.627Z",
+        "cost": 0.0018,
         "atLimit": false,
-        "excludedRows": 1,
+        "excludedRows": 0,
         "budgetDay": "2026-11-28",
-        "used": 10800,
-        "at": "2026-11-28T22:11:55.423Z",
-        "through": "2026-11-28T22:11:55.423Z",
+        "used": 12600,
+        "at": "2026-11-28T23:11:44.627Z",
+        "through": "2026-11-28T23:11:44.627Z",
         "gaps": [],
         "expiredThrough": null
       }
     },
-    "newOffers": 6,
-    "newCommitEvents": 2
+    "newOffers": 7,
+    "newCommitEvents": 3
   }
 }
