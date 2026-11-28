@@ -1,31 +1,5 @@
 {
   "seenPostIds": [
-    "2118342574159045003",
-    "2117666882635317384",
-    "2118356317534326899",
-    "2118354413039562826",
-    "2118352035439378900",
-    "2118351394792993021",
-    "2118351172926902681",
-    "2118350931591098673",
-    "2118349209846104412",
-    "2118348224540954892",
-    "2118348111965741401",
-    "2118345919016092159",
-    "2118345666787418143",
-    "2118345091756511463",
-    "2118342412045029576",
-    "2118339123908059315",
-    "2118371903567966359",
-    "2118370601676980633",
-    "2118370051506020445",
-    "2118367163279143086",
-    "2118367036631929261",
-    "2118365994414682165",
-    "2118365890450489828",
-    "2118365585629462872",
-    "2118365117372874866",
-    "2118337682459783377",
     "2118262629005156374",
     "2118361532790632899",
     "2118361446144766363",
@@ -59999,7 +59973,33 @@
     "2126768311170216269",
     "2126768130105991318",
     "2126757974689325454",
-    "2126757448921080166"
+    "2126757448921080166",
+    "2126775814385766609",
+    "2126775740989633019",
+    "2126774970650931551",
+    "2126774765809811564",
+    "2126773791150014927",
+    "2126773027681833327",
+    "2126772817811116325",
+    "2126769346236064186",
+    "2126785106513658066",
+    "2126784680158736835",
+    "2126784171871760852",
+    "2126782508193005925",
+    "2126782411719508441",
+    "2126782400755597704",
+    "2126780922766717279",
+    "2126780350223307006",
+    "2126780031678415051",
+    "2126778792970793037",
+    "2126777734823047526",
+    "2126777255372193891",
+    "2126776890073715186",
+    "2126786044133822764",
+    "2126785703958683726",
+    "2126779080502575150",
+    "2126774024093229113",
+    "2126781848621572483"
   ],
   "cursors": {
     "profile": 0
@@ -60018,9 +60018,9 @@
       "lag": null
     },
     "apify:search": {
-      "at": "2026-11-28T20:12:02.058Z",
-      "got": 33,
-      "new": 23,
+      "at": "2026-11-28T21:12:15.598Z",
+      "got": 32,
+      "new": 26,
       "lag": 0.02
     }
   },
@@ -61811,37 +61811,40 @@
     "requests": 2
   },
   "lastAudit": {
-    "at": "2026-11-28T20:11:48.978Z",
+    "at": "2026-11-28T21:11:53.414Z",
     "mode": "public",
     "collection": {
-      "returned": 33,
-      "kept": 23,
-      "duplicate": 10,
+      "returned": 32,
+      "kept": 26,
+      "duplicate": 6,
       "tooOld": 0,
       "future": 0,
       "invalid": 0
     },
     "prefilter": {
-      "accepted": 4,
-      "rejected": 19,
+      "accepted": 9,
+      "rejected": 17,
       "reasons": {
-        "no_fbs_school": 7,
-        "non_fbs_offer_target": 6,
-        "hard_negative": 1,
-        "no_offer_term": 5
+        "no_fbs_school": 3,
+        "non_fbs_offer_target": 10,
+        "no_offer_term": 3,
+        "hard_negative": 1
       }
     },
     "extraction": {
-      "accepted": 4,
-      "rejected": 4,
+      "accepted": 6,
+      "rejected": 9,
       "reasons": {
-        "author_not_recruit:no recruit fields": 4
+        "author_not_recruit:no recruit fields": 6,
+        "school_not_resolved_confidently": 1,
+        "player_missing_class_year": 1,
+        "written_name_not_school": 1
       }
     },
     "publicRecruiting": {
-      "at": "2026-11-28T20:11:48.978Z",
-      "latestAt": "2026-11-28T20:10:47.000Z",
-      "records": 60,
+      "at": "2026-11-28T21:11:53.414Z",
+      "latestAt": "2026-11-28T21:11:21.000Z",
+      "records": 72,
       "sources": {
         "https://sticktothemodel.com/college-recruiting/live": {
           "records": 167,
@@ -61849,7 +61852,7 @@
           "incompleteGroups": []
         },
         "https://profilefb.com/api/logos": {
-          "records": 434,
+          "records": 440,
           "unknownSchools": [
             "Alabama A&M",
             "Alcorn State",
@@ -61936,52 +61939,68 @@
           "incompleteGroups": []
         },
         "https://247sports.com/Season/2027-Football/Commits/": {
-          "error": "247Sports recruit list is missing"
+          "records": 45,
+          "unknownSchools": [
+            "LIU",
+            "Northern Iowa",
+            "Sacramento State",
+            "South Carolina State",
+            "West Georgia"
+          ],
+          "incompleteGroups": [
+            "The latest page ends inside the seven-day window"
+          ]
         },
         "https://247sports.com/Season/2027-Football/Decommits/": {
-          "error": "247Sports recruit list is missing"
+          "records": 48,
+          "unknownSchools": [
+            "Chattanooga",
+            "Montana State"
+          ],
+          "incompleteGroups": [
+            "The latest page ends inside the seven-day window"
+          ]
         },
         "apify": {
-          "records": 33,
-          "from": "2026-11-28T18:56:56.095Z",
-          "to": "2026-11-28T20:11:48.977Z",
-          "cost": 0,
+          "records": 32,
+          "from": "2026-11-28T19:56:53.414Z",
+          "to": "2026-11-28T21:11:53.414Z",
+          "cost": 0.0016499999999999998,
           "atLimit": false,
-          "excludedRows": 1,
+          "excludedRows": 0,
           "budgetDay": "2026-11-28",
-          "used": 7950,
-          "at": "2026-11-28T20:11:48.977Z",
-          "through": "2026-11-28T20:11:48.977Z",
+          "used": 9600,
+          "at": "2026-11-28T21:11:53.414Z",
+          "through": "2026-11-28T21:11:53.414Z",
           "gaps": [],
           "expiredThrough": null
         }
       },
-      "newOffers": 4,
+      "newOffers": 6,
       "newCommitEvents": 0
     },
     "commits": {
       "stats": {
-        "candidates": 22,
+        "candidates": 27,
         "accepted": 1,
-        "rejected": 3,
+        "rejected": 2,
         "reasons": {
-          "roundup_too_long": 1,
-          "other_sport": 1,
-          "unresolved_commit_target": 1
+          "no_commit_event": 1,
+          "roundup_too_long": 1
         }
       }
     },
     "outcome": {
-      "acceptedEvidence": 4,
-      "rejectedCandidates": 4,
-      "brandNewOffers": 4
+      "acceptedEvidence": 6,
+      "rejectedCandidates": 9,
+      "brandNewOffers": 6
     }
   },
   "migrationVersion": 3,
   "liveDeploymentAt": "2026-08-31T05:54:03.884Z",
   "lastDecisionCoverage": {
-    "total": 23,
-    "decided": 23,
+    "total": 26,
+    "decided": 26,
     "complete": true
   },
   "backfillAnchorAt": "2026-08-30T04:51:01.000Z",
@@ -68274,27 +68293,30 @@
     "2126765527481958421",
     "2126768311170216269",
     "2126757974689325454",
-    "2126757448921080166"
+    "2126757448921080166",
+    "2126786044133822764",
+    "2126785703958683726",
+    "2126779080502575150"
   ],
   "apifySearch": {
-    "records": 33,
-    "from": "2026-11-28T18:56:56.095Z",
-    "to": "2026-11-28T20:11:48.977Z",
-    "cost": 0,
+    "records": 32,
+    "from": "2026-11-28T19:56:53.414Z",
+    "to": "2026-11-28T21:11:53.414Z",
+    "cost": 0.0016499999999999998,
     "atLimit": false,
-    "excludedRows": 1,
+    "excludedRows": 0,
     "budgetDay": "2026-11-28",
-    "used": 7950,
-    "at": "2026-11-28T20:11:48.977Z",
-    "through": "2026-11-28T20:11:48.977Z",
+    "used": 9600,
+    "at": "2026-11-28T21:11:53.414Z",
+    "through": "2026-11-28T21:11:53.414Z",
     "gaps": [],
     "expiredThrough": null
   },
   "collectionMode": "public",
   "publicRecruiting": {
-    "at": "2026-11-28T20:11:48.978Z",
-    "latestAt": "2026-11-28T20:10:47.000Z",
-    "records": 60,
+    "at": "2026-11-28T21:11:53.414Z",
+    "latestAt": "2026-11-28T21:11:21.000Z",
+    "records": 72,
     "sources": {
       "https://sticktothemodel.com/college-recruiting/live": {
         "records": 167,
@@ -68302,7 +68324,7 @@
         "incompleteGroups": []
       },
       "https://profilefb.com/api/logos": {
-        "records": 434,
+        "records": 440,
         "unknownSchools": [
           "Alabama A&M",
           "Alcorn State",
@@ -68389,27 +68411,44 @@
         "incompleteGroups": []
       },
       "https://247sports.com/Season/2027-Football/Commits/": {
-        "error": "247Sports recruit list is missing"
+        "records": 45,
+        "unknownSchools": [
+          "LIU",
+          "Northern Iowa",
+          "Sacramento State",
+          "South Carolina State",
+          "West Georgia"
+        ],
+        "incompleteGroups": [
+          "The latest page ends inside the seven-day window"
+        ]
       },
       "https://247sports.com/Season/2027-Football/Decommits/": {
-        "error": "247Sports recruit list is missing"
+        "records": 48,
+        "unknownSchools": [
+          "Chattanooga",
+          "Montana State"
+        ],
+        "incompleteGroups": [
+          "The latest page ends inside the seven-day window"
+        ]
       },
       "apify": {
-        "records": 33,
-        "from": "2026-11-28T18:56:56.095Z",
-        "to": "2026-11-28T20:11:48.977Z",
-        "cost": 0,
+        "records": 32,
+        "from": "2026-11-28T19:56:53.414Z",
+        "to": "2026-11-28T21:11:53.414Z",
+        "cost": 0.0016499999999999998,
         "atLimit": false,
-        "excludedRows": 1,
+        "excludedRows": 0,
         "budgetDay": "2026-11-28",
-        "used": 7950,
-        "at": "2026-11-28T20:11:48.977Z",
-        "through": "2026-11-28T20:11:48.977Z",
+        "used": 9600,
+        "at": "2026-11-28T21:11:53.414Z",
+        "through": "2026-11-28T21:11:53.414Z",
         "gaps": [],
         "expiredThrough": null
       }
     },
-    "newOffers": 4,
+    "newOffers": 6,
     "newCommitEvents": 0
   }
 }
