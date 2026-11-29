@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-11-29T13:12:10.307Z",
+  "generatedAt": "2026-11-29T14:12:12.351Z",
   "collectionMode": "public",
   "publicRecruiting": {
-    "at": "2026-11-29T13:11:53.538Z",
-    "latestAt": "2026-11-29T13:10:00.000Z",
-    "records": 108,
+    "at": "2026-11-29T14:12:03.183Z",
+    "latestAt": "2026-11-29T14:10:00.000Z",
+    "records": 111,
     "sources": {
       "https://sticktothemodel.com/college-recruiting/live": {
         "records": 123,
@@ -12,7 +12,7 @@
         "incompleteGroups": []
       },
       "https://profilefb.com/api/logos": {
-        "records": 354,
+        "records": 355,
         "unknownSchools": [
           "Alabama A&M",
           "Alcorn State",
@@ -26,7 +26,6 @@
           "Chattanooga",
           "Dartmouth",
           "Drake",
-          "EDIN",
           "East Tennessee State",
           "Eastern Illinois",
           "Florida A&M",
@@ -48,6 +47,7 @@
           "New Haven",
           "Nicholls",
           "North Alabama",
+          "North Carolina A&T",
           "Northern Arizona",
           "Northern Iowa",
           "Penn",
@@ -99,25 +99,30 @@
         "error": "247Sports recruit list is missing"
       },
       "https://247sports.com/Season/2027-Football/Decommits/": {
-        "error": "247Sports recruit list is missing"
+        "records": 48,
+        "unknownSchools": [
+          "Chattanooga",
+          "Montana State"
+        ],
+        "incompleteGroups": []
       },
       "apify": {
-        "records": 5,
-        "from": "2026-11-29T11:56:53.538Z",
-        "to": "2026-11-29T13:11:53.538Z",
+        "records": 9,
+        "from": "2026-11-29T12:57:03.183Z",
+        "to": "2026-11-29T14:12:03.183Z",
         "cost": 0,
         "atLimit": false,
         "excludedRows": 0,
         "budgetDay": "2026-11-29",
         "used": 3300,
-        "at": "2026-11-29T13:11:53.538Z",
-        "through": "2026-11-29T13:11:53.538Z",
+        "at": "2026-11-29T14:12:03.183Z",
+        "through": "2026-11-29T14:12:03.183Z",
         "gaps": [],
         "expiredThrough": null
       }
     },
-    "newOffers": 0,
-    "newCommitEvents": 0
+    "newOffers": 1,
+    "newCommitEvents": 1
   },
   "searchCredentials": 0,
   "searchConfigured": true,
@@ -126,7 +131,7 @@
   "lastBlockedAt": "2026-10-28T12:01:49.197Z",
   "warmedUp": true,
   "searchCoverage": {
-    "at": "2026-11-29T13:11:53.538Z"
+    "at": "2026-11-29T14:12:03.183Z"
   },
   "backfillCoverage": {
     "at": "2026-08-31T10:07:06.083Z",
@@ -148,8 +153,8 @@
   "staleSchools": [],
   "liveStaleness": null,
   "decisionCoverage": {
-    "total": 2,
-    "decided": 2,
+    "total": 8,
+    "decided": 8,
     "complete": true
   },
   "pending": {
@@ -160,7 +165,7 @@
   },
   "paginationBacklog": 0,
   "quality": {
-    "completeOffers": 5406,
+    "completeOffers": 5407,
     "incompleteOffers": 0
   },
   "frozenProfiles": [],
@@ -178,40 +183,42 @@
       "lag": null
     },
     "apify:search": {
-      "at": "2026-11-29T13:12:09.754Z",
-      "got": 5,
-      "new": 2,
+      "at": "2026-11-29T14:12:11.945Z",
+      "got": 9,
+      "new": 8,
       "lag": 0.04
     }
   },
   "audit": {
-    "at": "2026-11-29T13:11:53.538Z",
+    "at": "2026-11-29T14:12:03.183Z",
     "mode": "public",
     "collection": {
-      "returned": 5,
-      "kept": 2,
-      "duplicate": 3,
+      "returned": 9,
+      "kept": 8,
+      "duplicate": 1,
       "tooOld": 0,
       "future": 0,
       "invalid": 0
     },
     "prefilter": {
-      "accepted": 0,
-      "rejected": 2,
+      "accepted": 1,
+      "rejected": 7,
       "reasons": {
-        "no_fbs_school": 1,
-        "no_offer_term": 1
+        "non_fbs_offer_target": 2,
+        "no_offer_term": 5
       }
     },
     "extraction": {
-      "accepted": 0,
-      "rejected": 0,
-      "reasons": {}
+      "accepted": 1,
+      "rejected": 1,
+      "reasons": {
+        "school_not_resolved_confidently": 1
+      }
     },
     "publicRecruiting": {
-      "at": "2026-11-29T13:11:53.538Z",
-      "latestAt": "2026-11-29T13:10:00.000Z",
-      "records": 108,
+      "at": "2026-11-29T14:12:03.183Z",
+      "latestAt": "2026-11-29T14:10:00.000Z",
+      "records": 111,
       "sources": {
         "https://sticktothemodel.com/college-recruiting/live": {
           "records": 123,
@@ -219,7 +226,7 @@
           "incompleteGroups": []
         },
         "https://profilefb.com/api/logos": {
-          "records": 354,
+          "records": 355,
           "unknownSchools": [
             "Alabama A&M",
             "Alcorn State",
@@ -233,7 +240,6 @@
             "Chattanooga",
             "Dartmouth",
             "Drake",
-            "EDIN",
             "East Tennessee State",
             "Eastern Illinois",
             "Florida A&M",
@@ -255,6 +261,7 @@
             "New Haven",
             "Nicholls",
             "North Alabama",
+            "North Carolina A&T",
             "Northern Arizona",
             "Northern Iowa",
             "Penn",
@@ -306,41 +313,48 @@
           "error": "247Sports recruit list is missing"
         },
         "https://247sports.com/Season/2027-Football/Decommits/": {
-          "error": "247Sports recruit list is missing"
+          "records": 48,
+          "unknownSchools": [
+            "Chattanooga",
+            "Montana State"
+          ],
+          "incompleteGroups": []
         },
         "apify": {
-          "records": 5,
-          "from": "2026-11-29T11:56:53.538Z",
-          "to": "2026-11-29T13:11:53.538Z",
+          "records": 9,
+          "from": "2026-11-29T12:57:03.183Z",
+          "to": "2026-11-29T14:12:03.183Z",
           "cost": 0,
           "atLimit": false,
           "excludedRows": 0,
           "budgetDay": "2026-11-29",
           "used": 3300,
-          "at": "2026-11-29T13:11:53.538Z",
-          "through": "2026-11-29T13:11:53.538Z",
+          "at": "2026-11-29T14:12:03.183Z",
+          "through": "2026-11-29T14:12:03.183Z",
           "gaps": [],
           "expiredThrough": null
         }
       },
-      "newOffers": 0,
-      "newCommitEvents": 0
+      "newOffers": 1,
+      "newCommitEvents": 1
     },
     "commits": {
       "stats": {
-        "candidates": 29,
-        "accepted": 1,
-        "rejected": 0,
-        "reasons": {}
+        "candidates": 34,
+        "accepted": 3,
+        "rejected": 1,
+        "reasons": {
+          "other_sport": 1
+        }
       }
     },
     "outcome": {
-      "acceptedEvidence": 0,
-      "rejectedCandidates": 0,
-      "brandNewOffers": 0
+      "acceptedEvidence": 1,
+      "rejectedCandidates": 1,
+      "brandNewOffers": 1
     }
   },
   "log": [
-    "status rebuilt locally from current store on 2026-11-29T13:12:10.308Z"
+    "status rebuilt locally from current store on 2026-11-29T14:12:12.352Z"
   ]
 }
