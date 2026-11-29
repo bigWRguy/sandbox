@@ -1,10 +1,5 @@
 {
   "seenPostIds": [
-    "2118376762023301382",
-    "2118379944707313751",
-    "2118379540133154860",
-    "2118376770411941916",
-    "2118376543864946815",
     "2118373516580147512",
     "2118372174935289876",
     "2118363860713259491",
@@ -59999,7 +59994,12 @@
     "2126885774150823945",
     "2126881301596660102",
     "2126879220152283172",
-    "2126878760972767561"
+    "2126878760972767561",
+    "2126896222573318154",
+    "2126892291227078956",
+    "2126891380278714604",
+    "2126901702129521128",
+    "2126906914638311724"
   ],
   "cursors": {
     "profile": 0
@@ -60018,10 +60018,10 @@
       "lag": null
     },
     "apify:search": {
-      "at": "2026-11-29T04:11:49.793Z",
-      "got": 15,
-      "new": 11,
-      "lag": 0.21
+      "at": "2026-11-29T05:11:57.551Z",
+      "got": 6,
+      "new": 5,
+      "lag": 0.01
     }
   },
   "firstRunAt": "2026-08-27T16:41:04.652Z",
@@ -61811,36 +61811,36 @@
     "requests": 2
   },
   "lastAudit": {
-    "at": "2026-11-29T04:11:41.067Z",
+    "at": "2026-11-29T05:11:48.944Z",
     "mode": "public",
     "collection": {
-      "returned": 15,
-      "kept": 11,
-      "duplicate": 4,
+      "returned": 6,
+      "kept": 5,
+      "duplicate": 1,
       "tooOld": 0,
       "future": 0,
       "invalid": 0
     },
     "prefilter": {
-      "accepted": 1,
-      "rejected": 10,
+      "accepted": 2,
+      "rejected": 3,
       "reasons": {
-        "no_fbs_school": 2,
-        "non_fbs_offer_target": 3,
-        "no_offer_term": 5
+        "non_fbs_offer_target": 1,
+        "no_fbs_school": 1,
+        "no_offer_term": 1
       }
     },
     "extraction": {
-      "accepted": 1,
-      "rejected": 1,
+      "accepted": 0,
+      "rejected": 2,
       "reasons": {
-        "author_not_recruit:no recruit fields": 1
+        "author_not_recruit:no recruit fields": 2
       }
     },
     "publicRecruiting": {
-      "at": "2026-11-29T04:11:41.067Z",
-      "latestAt": "2026-11-29T03:59:22.000Z",
-      "records": 101,
+      "at": "2026-11-29T05:11:48.944Z",
+      "latestAt": "2026-11-29T05:11:39.000Z",
+      "records": 105,
       "sources": {
         "https://sticktothemodel.com/college-recruiting/live": {
           "records": 123,
@@ -61848,7 +61848,7 @@
           "incompleteGroups": []
         },
         "https://profilefb.com/api/logos": {
-          "records": 347,
+          "records": 351,
           "unknownSchools": [
             "Alabama A&M",
             "Alcorn State",
@@ -61938,45 +61938,42 @@
           "error": "247Sports recruit list is missing"
         },
         "apify": {
-          "records": 15,
-          "from": "2026-11-29T02:56:47.335Z",
-          "to": "2026-11-29T04:11:41.067Z",
+          "records": 6,
+          "from": "2026-11-29T03:56:48.944Z",
+          "to": "2026-11-29T05:11:48.944Z",
           "cost": 0,
           "atLimit": false,
           "excludedRows": 0,
           "budgetDay": "2026-11-29",
           "used": 3300,
-          "at": "2026-11-29T04:11:41.067Z",
-          "through": "2026-11-29T04:11:41.067Z",
+          "at": "2026-11-29T05:11:48.944Z",
+          "through": "2026-11-29T05:11:48.944Z",
           "gaps": [],
           "expiredThrough": null
         }
       },
-      "newOffers": 1,
-      "newCommitEvents": 0
+      "newOffers": 0,
+      "newCommitEvents": 1
     },
     "commits": {
       "stats": {
-        "candidates": 27,
+        "candidates": 28,
         "accepted": 1,
-        "rejected": 2,
-        "reasons": {
-          "other_sport": 1,
-          "no_commit_event": 1
-        }
+        "rejected": 0,
+        "reasons": {}
       }
     },
     "outcome": {
-      "acceptedEvidence": 1,
-      "rejectedCandidates": 1,
-      "brandNewOffers": 1
+      "acceptedEvidence": 0,
+      "rejectedCandidates": 2,
+      "brandNewOffers": 0
     }
   },
   "migrationVersion": 3,
   "liveDeploymentAt": "2026-08-31T05:54:03.884Z",
   "lastDecisionCoverage": {
-    "total": 11,
-    "decided": 11,
+    "total": 5,
+    "decided": 5,
     "complete": true
   },
   "backfillAnchorAt": "2026-08-30T04:51:01.000Z",
@@ -68340,24 +68337,24 @@
     "2126879220152283172"
   ],
   "apifySearch": {
-    "records": 15,
-    "from": "2026-11-29T02:56:47.335Z",
-    "to": "2026-11-29T04:11:41.067Z",
+    "records": 6,
+    "from": "2026-11-29T03:56:48.944Z",
+    "to": "2026-11-29T05:11:48.944Z",
     "cost": 0,
     "atLimit": false,
     "excludedRows": 0,
     "budgetDay": "2026-11-29",
     "used": 3300,
-    "at": "2026-11-29T04:11:41.067Z",
-    "through": "2026-11-29T04:11:41.067Z",
+    "at": "2026-11-29T05:11:48.944Z",
+    "through": "2026-11-29T05:11:48.944Z",
     "gaps": [],
     "expiredThrough": null
   },
   "collectionMode": "public",
   "publicRecruiting": {
-    "at": "2026-11-29T04:11:41.067Z",
-    "latestAt": "2026-11-29T03:59:22.000Z",
-    "records": 101,
+    "at": "2026-11-29T05:11:48.944Z",
+    "latestAt": "2026-11-29T05:11:39.000Z",
+    "records": 105,
     "sources": {
       "https://sticktothemodel.com/college-recruiting/live": {
         "records": 123,
@@ -68365,7 +68362,7 @@
         "incompleteGroups": []
       },
       "https://profilefb.com/api/logos": {
-        "records": 347,
+        "records": 351,
         "unknownSchools": [
           "Alabama A&M",
           "Alcorn State",
@@ -68455,21 +68452,21 @@
         "error": "247Sports recruit list is missing"
       },
       "apify": {
-        "records": 15,
-        "from": "2026-11-29T02:56:47.335Z",
-        "to": "2026-11-29T04:11:41.067Z",
+        "records": 6,
+        "from": "2026-11-29T03:56:48.944Z",
+        "to": "2026-11-29T05:11:48.944Z",
         "cost": 0,
         "atLimit": false,
         "excludedRows": 0,
         "budgetDay": "2026-11-29",
         "used": 3300,
-        "at": "2026-11-29T04:11:41.067Z",
-        "through": "2026-11-29T04:11:41.067Z",
+        "at": "2026-11-29T05:11:48.944Z",
+        "through": "2026-11-29T05:11:48.944Z",
         "gaps": [],
         "expiredThrough": null
       }
     },
-    "newOffers": 1,
-    "newCommitEvents": 0
+    "newOffers": 0,
+    "newCommitEvents": 1
   }
 }
