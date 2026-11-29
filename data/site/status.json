@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-11-28T23:11:57.739Z",
+  "generatedAt": "2026-11-29T00:11:57.942Z",
   "collectionMode": "public",
   "publicRecruiting": {
-    "at": "2026-11-28T23:11:44.627Z",
-    "latestAt": "2026-11-28T23:11:26.000Z",
-    "records": 86,
+    "at": "2026-11-29T00:11:43.320Z",
+    "latestAt": "2026-11-29T00:11:14.000Z",
+    "records": 89,
     "sources": {
       "https://sticktothemodel.com/college-recruiting/live": {
-        "records": 167,
+        "records": 123,
         "unknownSchools": [],
         "incompleteGroups": []
       },
       "https://profilefb.com/api/logos": {
-        "records": 459,
+        "records": 335,
         "unknownSchools": [
           "Alabama A&M",
           "Alcorn State",
@@ -24,11 +24,9 @@
           "Central Connecticut",
           "Charleston Southern",
           "Chattanooga",
-          "Columbia",
           "Dartmouth",
           "Drake",
           "East Tennessee State",
-          "East Texas A&M",
           "Eastern Illinois",
           "Florida A&M",
           "Furman",
@@ -43,7 +41,6 @@
           "Maine",
           "McNeese State",
           "Mercer",
-          "Merrimack",
           "Mississippi Valley State",
           "Montana State",
           "New Hampshire",
@@ -73,8 +70,6 @@
           "UT Martin",
           "Utah Tech",
           "VMI",
-          "Valparaiso",
-          "Villanova",
           "Weber State",
           "West Georgia",
           "Western Carolina",
@@ -90,12 +85,12 @@
         "incompleteGroups": []
       },
       "https://commitodds.com/commits/": {
-        "records": 5,
+        "records": 4,
         "unknownSchools": [],
         "incompleteGroups": []
       },
       "https://commitodds.com/decommits/": {
-        "records": 4,
+        "records": 3,
         "unknownSchools": [],
         "incompleteGroups": []
       },
@@ -103,32 +98,25 @@
         "error": "247Sports recruit list is missing"
       },
       "https://247sports.com/Season/2027-Football/Decommits/": {
-        "records": 48,
-        "unknownSchools": [
-          "Chattanooga",
-          "Montana State"
-        ],
-        "incompleteGroups": [
-          "The latest page ends inside the seven-day window"
-        ]
+        "error": "247Sports recruit list is missing"
       },
       "apify": {
-        "records": 39,
-        "from": "2026-11-28T21:56:55.423Z",
-        "to": "2026-11-28T23:11:44.627Z",
-        "cost": 0.0018,
+        "records": 47,
+        "from": "2026-11-28T22:56:44.627Z",
+        "to": "2026-11-29T00:11:43.320Z",
+        "cost": 0,
         "atLimit": false,
         "excludedRows": 0,
-        "budgetDay": "2026-11-28",
-        "used": 12600,
-        "at": "2026-11-28T23:11:44.627Z",
-        "through": "2026-11-28T23:11:44.627Z",
+        "budgetDay": "2026-11-29",
+        "used": 0,
+        "at": "2026-11-29T00:11:43.320Z",
+        "through": "2026-11-29T00:11:43.320Z",
         "gaps": [],
         "expiredThrough": null
       }
     },
-    "newOffers": 7,
-    "newCommitEvents": 3
+    "newOffers": 5,
+    "newCommitEvents": 0
   },
   "searchCredentials": 0,
   "searchConfigured": true,
@@ -137,7 +125,7 @@
   "lastBlockedAt": "2026-10-28T12:01:49.197Z",
   "warmedUp": true,
   "searchCoverage": {
-    "at": "2026-11-28T23:11:44.627Z"
+    "at": "2026-11-29T00:11:43.320Z"
   },
   "backfillCoverage": {
     "at": "2026-08-31T10:07:06.083Z",
@@ -159,8 +147,8 @@
   "staleSchools": [],
   "liveStaleness": null,
   "decisionCoverage": {
-    "total": 27,
-    "decided": 27,
+    "total": 38,
+    "decided": 38,
     "complete": true
   },
   "pending": {
@@ -171,7 +159,7 @@
   },
   "paginationBacklog": 0,
   "quality": {
-    "completeOffers": 5385,
+    "completeOffers": 5390,
     "incompleteOffers": 0
   },
   "frozenProfiles": [],
@@ -189,52 +177,51 @@
       "lag": null
     },
     "apify:search": {
-      "at": "2026-11-28T23:11:57.151Z",
-      "got": 39,
-      "new": 27,
+      "at": "2026-11-29T00:11:57.335Z",
+      "got": 47,
+      "new": 38,
       "lag": 0.01
     }
   },
   "audit": {
-    "at": "2026-11-28T23:11:44.627Z",
+    "at": "2026-11-29T00:11:43.320Z",
     "mode": "public",
     "collection": {
-      "returned": 39,
-      "kept": 27,
-      "duplicate": 12,
+      "returned": 47,
+      "kept": 38,
+      "duplicate": 9,
       "tooOld": 0,
       "future": 0,
       "invalid": 0
     },
     "prefilter": {
-      "accepted": 7,
-      "rejected": 20,
+      "accepted": 6,
+      "rejected": 32,
       "reasons": {
-        "non_fbs_offer_target": 6,
-        "no_fbs_school": 7,
-        "no_offer_term": 7
+        "no_fbs_school": 12,
+        "non_fbs_offer_target": 5,
+        "no_offer_term": 15
       }
     },
     "extraction": {
-      "accepted": 7,
-      "rejected": 7,
+      "accepted": 5,
+      "rejected": 5,
       "reasons": {
-        "author_not_recruit:no recruit fields": 6,
-        "school_not_resolved_confidently": 1
+        "author_not_recruit:no recruit fields": 5
       }
     },
     "publicRecruiting": {
-      "at": "2026-11-28T23:11:44.627Z",
-      "latestAt": "2026-11-28T23:11:26.000Z",
-      "records": 86,
+      "at": "2026-11-29T00:11:43.320Z",
+      "latestAt": "2026-11-29T00:11:14.000Z",
+      "records": 89,
       "sources": {
         "https://sticktothemodel.com/college-recruiting/live": {
-          "records": 167,
+          "records": 123,
           "unknownSchools": [],
           "incompleteGroups": []
         },
         "https://profilefb.com/api/logos": {
-          "records": 459,
+          "records": 335,
           "unknownSchools": [
             "Alabama A&M",
             "Alcorn State",
@@ -246,11 +233,9 @@
             "Central Connecticut",
             "Charleston Southern",
             "Chattanooga",
-            "Columbia",
             "Dartmouth",
             "Drake",
             "East Tennessee State",
-            "East Texas A&M",
             "Eastern Illinois",
             "Florida A&M",
             "Furman",
@@ -265,7 +250,6 @@
             "Maine",
             "McNeese State",
             "Mercer",
-            "Merrimack",
             "Mississippi Valley State",
             "Montana State",
             "New Hampshire",
@@ -295,8 +279,6 @@
             "UT Martin",
             "Utah Tech",
             "VMI",
-            "Valparaiso",
-            "Villanova",
             "Weber State",
             "West Georgia",
             "Western Carolina",
@@ -312,12 +294,12 @@
           "incompleteGroups": []
         },
         "https://commitodds.com/commits/": {
-          "records": 5,
+          "records": 4,
           "unknownSchools": [],
           "incompleteGroups": []
         },
         "https://commitodds.com/decommits/": {
-          "records": 4,
+          "records": 3,
           "unknownSchools": [],
           "incompleteGroups": []
         },
@@ -325,51 +307,47 @@
           "error": "247Sports recruit list is missing"
         },
         "https://247sports.com/Season/2027-Football/Decommits/": {
-          "records": 48,
-          "unknownSchools": [
-            "Chattanooga",
-            "Montana State"
-          ],
-          "incompleteGroups": [
-            "The latest page ends inside the seven-day window"
-          ]
+          "error": "247Sports recruit list is missing"
         },
         "apify": {
-          "records": 39,
-          "from": "2026-11-28T21:56:55.423Z",
-          "to": "2026-11-28T23:11:44.627Z",
-          "cost": 0.0018,
+          "records": 47,
+          "from": "2026-11-28T22:56:44.627Z",
+          "to": "2026-11-29T00:11:43.320Z",
+          "cost": 0,
           "atLimit": false,
           "excludedRows": 0,
-          "budgetDay": "2026-11-28",
-          "used": 12600,
-          "at": "2026-11-28T23:11:44.627Z",
-          "through": "2026-11-28T23:11:44.627Z",
+          "budgetDay": "2026-11-29",
+          "used": 0,
+          "at": "2026-11-29T00:11:43.320Z",
+          "through": "2026-11-29T00:11:43.320Z",
           "gaps": [],
           "expiredThrough": null
         }
       },
-      "newOffers": 7,
-      "newCommitEvents": 3
+      "newOffers": 5,
+      "newCommitEvents": 0
     },
     "commits": {
       "stats": {
-        "candidates": 29,
-        "accepted": 3,
-        "rejected": 4,
+        "candidates": 35,
+        "accepted": 4,
+        "rejected": 7,
         "reasons": {
-          "reporter_missing_player_name": 2,
-          "no_commit_event": 2
+          "no_football_context": 1,
+          "no_commit_event": 3,
+          "reporter_missing_player_name": 1,
+          "roundup_too_long": 1,
+          "list_post": 1
         }
       }
     },
     "outcome": {
-      "acceptedEvidence": 7,
-      "rejectedCandidates": 7,
-      "brandNewOffers": 7
+      "acceptedEvidence": 5,
+      "rejectedCandidates": 5,
+      "brandNewOffers": 5
     }
   },
   "log": [
-    "status rebuilt locally from current store on 2026-11-28T23:11:57.739Z"
+    "status rebuilt locally from current store on 2026-11-29T00:11:57.943Z"
   ]
 }
