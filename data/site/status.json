@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-11-29T22:12:14.588Z",
+  "generatedAt": "2026-11-29T23:12:06.856Z",
   "collectionMode": "public",
   "publicRecruiting": {
-    "at": "2026-11-29T22:12:01.659Z",
-    "latestAt": "2026-11-29T22:10:37.000Z",
-    "records": 144,
+    "at": "2026-11-29T23:11:52.968Z",
+    "latestAt": "2026-11-29T23:11:07.000Z",
+    "records": 149,
     "sources": {
       "https://sticktothemodel.com/college-recruiting/live": {
         "records": 123,
@@ -17,6 +17,7 @@
           "Alabama A&M",
           "Alcorn State",
           "Arkansas-Pine Bluff",
+          "BENIL",
           "Bethune-Cookman",
           "Brown",
           "Bryant",
@@ -103,25 +104,33 @@
         "error": "247Sports recruit list is missing"
       },
       "https://247sports.com/Season/2027-Football/Decommits/": {
-        "error": "247Sports recruit list is missing"
+        "records": 47,
+        "unknownSchools": [
+          "Chattanooga",
+          "Montana State",
+          "Wofford"
+        ],
+        "incompleteGroups": [
+          "The latest page ends inside the seven-day window"
+        ]
       },
       "apify": {
         "records": 42,
-        "from": "2026-11-29T20:57:01.659Z",
-        "to": "2026-11-29T22:12:01.659Z",
-        "cost": 0,
+        "from": "2026-11-29T21:57:01.659Z",
+        "to": "2026-11-29T23:11:52.968Z",
+        "cost": 0.0018,
         "atLimit": false,
         "excludedRows": 0,
         "budgetDay": "2026-11-29",
-        "used": 5250,
-        "at": "2026-11-29T22:12:01.659Z",
-        "through": "2026-11-29T22:12:01.659Z",
+        "used": 7050,
+        "at": "2026-11-29T23:11:52.968Z",
+        "through": "2026-11-29T23:11:52.968Z",
         "gaps": [],
         "expiredThrough": null
       }
     },
-    "newOffers": 3,
-    "newCommitEvents": 0
+    "newOffers": 0,
+    "newCommitEvents": 4
   },
   "searchCredentials": 0,
   "searchConfigured": true,
@@ -130,7 +139,7 @@
   "lastBlockedAt": "2026-10-28T12:01:49.197Z",
   "warmedUp": true,
   "searchCoverage": {
-    "at": "2026-11-29T22:12:01.659Z"
+    "at": "2026-11-29T23:11:52.968Z"
   },
   "backfillCoverage": {
     "at": "2026-08-31T10:07:06.083Z",
@@ -152,12 +161,12 @@
   "staleSchools": [],
   "liveStaleness": null,
   "decisionCoverage": {
-    "total": 37,
-    "decided": 37,
+    "total": 33,
+    "decided": 33,
     "complete": true
   },
   "pending": {
-    "total": 49
+    "total": 48
   },
   "profileResolution": {
     "cached": 111
@@ -182,44 +191,44 @@
       "lag": null
     },
     "apify:search": {
-      "at": "2026-11-29T22:12:14.143Z",
+      "at": "2026-11-29T23:12:06.352Z",
       "got": 42,
-      "new": 37,
-      "lag": 0.03
+      "new": 33,
+      "lag": 0.02
     }
   },
   "audit": {
-    "at": "2026-11-29T22:12:01.659Z",
+    "at": "2026-11-29T23:11:52.968Z",
     "mode": "public",
     "collection": {
       "returned": 42,
-      "kept": 37,
-      "duplicate": 5,
+      "kept": 33,
+      "duplicate": 9,
       "tooOld": 0,
       "future": 0,
       "invalid": 0
     },
     "prefilter": {
-      "accepted": 5,
-      "rejected": 32,
+      "accepted": 3,
+      "rejected": 30,
       "reasons": {
-        "no_fbs_school": 15,
-        "non_fbs_offer_target": 10,
-        "no_offer_term": 7
+        "hard_negative": 2,
+        "no_fbs_school": 16,
+        "non_fbs_offer_target": 3,
+        "no_offer_term": 9
       }
     },
     "extraction": {
-      "accepted": 3,
-      "rejected": 4,
+      "accepted": 0,
+      "rejected": 3,
       "reasons": {
-        "author_not_recruit:no recruit fields": 3,
-        "player_display_name_unusable": 1
+        "author_not_recruit:no recruit fields": 3
       }
     },
     "publicRecruiting": {
-      "at": "2026-11-29T22:12:01.659Z",
-      "latestAt": "2026-11-29T22:10:37.000Z",
-      "records": 144,
+      "at": "2026-11-29T23:11:52.968Z",
+      "latestAt": "2026-11-29T23:11:07.000Z",
+      "records": 149,
       "sources": {
         "https://sticktothemodel.com/college-recruiting/live": {
           "records": 123,
@@ -232,6 +241,7 @@
             "Alabama A&M",
             "Alcorn State",
             "Arkansas-Pine Bluff",
+            "BENIL",
             "Bethune-Cookman",
             "Brown",
             "Bryant",
@@ -318,43 +328,54 @@
           "error": "247Sports recruit list is missing"
         },
         "https://247sports.com/Season/2027-Football/Decommits/": {
-          "error": "247Sports recruit list is missing"
+          "records": 47,
+          "unknownSchools": [
+            "Chattanooga",
+            "Montana State",
+            "Wofford"
+          ],
+          "incompleteGroups": [
+            "The latest page ends inside the seven-day window"
+          ]
         },
         "apify": {
           "records": 42,
-          "from": "2026-11-29T20:57:01.659Z",
-          "to": "2026-11-29T22:12:01.659Z",
-          "cost": 0,
+          "from": "2026-11-29T21:57:01.659Z",
+          "to": "2026-11-29T23:11:52.968Z",
+          "cost": 0.0018,
           "atLimit": false,
           "excludedRows": 0,
           "budgetDay": "2026-11-29",
-          "used": 5250,
-          "at": "2026-11-29T22:12:01.659Z",
-          "through": "2026-11-29T22:12:01.659Z",
+          "used": 7050,
+          "at": "2026-11-29T23:11:52.968Z",
+          "through": "2026-11-29T23:11:52.968Z",
           "gaps": [],
           "expiredThrough": null
         }
       },
-      "newOffers": 3,
-      "newCommitEvents": 0
+      "newOffers": 0,
+      "newCommitEvents": 4
     },
     "commits": {
       "stats": {
-        "candidates": 43,
+        "candidates": 51,
         "accepted": 4,
-        "rejected": 1,
+        "rejected": 7,
         "reasons": {
-          "no_football_context": 1
+          "no_commit_event": 2,
+          "commit_school_not_tagged": 1,
+          "reporter_missing_player_name": 3,
+          "reporter_missing_class_year": 1
         }
       }
     },
     "outcome": {
-      "acceptedEvidence": 3,
-      "rejectedCandidates": 4,
-      "brandNewOffers": 3
+      "acceptedEvidence": 0,
+      "rejectedCandidates": 3,
+      "brandNewOffers": 0
     }
   },
   "log": [
-    "status rebuilt locally from current store on 2026-11-29T22:12:14.589Z"
+    "status rebuilt locally from current store on 2026-11-29T23:12:06.856Z"
   ]
 }
