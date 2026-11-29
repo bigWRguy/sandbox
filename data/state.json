@@ -1,42 +1,5 @@
 {
   "seenPostIds": [
-    "2118374796748623925",
-    "2118372906245754947",
-    "2118363993723068876",
-    "2118363046015897974",
-    "2118350694490989041",
-    "2118365757533032797",
-    "2118377189158883771",
-    "2118379296003674187",
-    "2118377037199192433",
-    "2118375555863126480",
-    "2118375341244952779",
-    "2118367355453489411",
-    "2118362933239726369",
-    "2118360427482489298",
-    "2117770195158667643",
-    "2118360034908205395",
-    "2118029867379802465",
-    "2118348790209953801",
-    "2118002832830087284",
-    "2118358928656625696",
-    "2118357674521722896",
-    "2118372419417088195",
-    "2118370668156768436",
-    "2118354826568638635",
-    "2118371732809519453",
-    "2118368564734304667",
-    "2118372886998065165",
-    "2118349548007633237",
-    "2118372912268796074",
-    "2118378826803892672",
-    "2118376887617495214",
-    "2118376543928123441",
-    "2118374298322649434",
-    "2118373987491238109",
-    "2118373255891263948",
-    "2118123838953378063",
-    "2118372955793010761",
     "2118348635335221625",
     "2118376544221700311",
     "2118376385647436118",
@@ -59999,7 +59962,44 @@
     "2126833878375846213",
     "2126832260666319234",
     "2126844184027959569",
-    "2126837148494233969"
+    "2126837148494233969",
+    "2126851606704804305",
+    "2126851601016951215",
+    "2126851046689644823",
+    "2126849203775127576",
+    "2126848777919009170",
+    "2126848582796083420",
+    "2126847822788190543",
+    "2126847855705117044",
+    "2126847178345701499",
+    "2126860895498490138",
+    "2126857301562945925",
+    "2126857242352001312",
+    "2126855942356758702",
+    "2126853876708266487",
+    "2126853688748544355",
+    "2126853174174847477",
+    "2126860721925284103",
+    "2126859445112287384",
+    "2126859433099894882",
+    "2126859154900066739",
+    "2126858876171481323",
+    "2126858861491421421",
+    "2126858637750497409",
+    "2126858588417036708",
+    "2126858394678231299",
+    "2126856421417668755",
+    "2126855931715780869",
+    "2126855320785817701",
+    "2126855162585354459",
+    "2126854982691688450",
+    "2126852731130290595",
+    "2126848811192463461",
+    "2126848618376397225",
+    "2126848008008384899",
+    "2126847960503714018",
+    "2126847062280896841",
+    "2126846893049209279"
   ],
   "cursors": {
     "profile": 0
@@ -60018,10 +60018,10 @@
       "lag": null
     },
     "apify:search": {
-      "at": "2026-11-29T01:12:06.918Z",
-      "got": 56,
-      "new": 44,
-      "lag": 0.03
+      "at": "2026-11-29T02:11:57.143Z",
+      "got": 51,
+      "new": 37,
+      "lag": 0.05
     }
   },
   "firstRunAt": "2026-08-27T16:41:04.652Z",
@@ -61811,38 +61811,37 @@
     "requests": 2
   },
   "lastAudit": {
-    "at": "2026-11-29T01:11:51.204Z",
+    "at": "2026-11-29T02:11:43.422Z",
     "mode": "public",
     "collection": {
-      "returned": 56,
-      "kept": 44,
-      "duplicate": 12,
+      "returned": 51,
+      "kept": 37,
+      "duplicate": 14,
       "tooOld": 0,
       "future": 0,
       "invalid": 0
     },
     "prefilter": {
-      "accepted": 8,
-      "rejected": 36,
+      "accepted": 4,
+      "rejected": 33,
       "reasons": {
-        "non_fbs_offer_target": 9,
+        "non_fbs_offer_target": 4,
         "no_fbs_school": 7,
-        "no_offer_term": 20
+        "hard_negative": 1,
+        "no_offer_term": 21
       }
     },
     "extraction": {
-      "accepted": 6,
-      "rejected": 8,
+      "accepted": 2,
+      "rejected": 4,
       "reasons": {
-        "player_missing_class_year": 1,
-        "author_not_recruit:no recruit fields": 6,
-        "reporter_missing_player_name": 1
+        "author_not_recruit:no recruit fields": 4
       }
     },
     "publicRecruiting": {
-      "at": "2026-11-29T01:11:51.204Z",
-      "latestAt": "2026-11-29T01:10:08.000Z",
-      "records": 95,
+      "at": "2026-11-29T02:11:43.422Z",
+      "latestAt": "2026-11-29T02:08:47.000Z",
+      "records": 103,
       "sources": {
         "https://sticktothemodel.com/college-recruiting/live": {
           "records": 123,
@@ -61850,7 +61849,7 @@
           "incompleteGroups": []
         },
         "https://profilefb.com/api/logos": {
-          "records": 341,
+          "records": 343,
           "unknownSchools": [
             "Alabama A&M",
             "Alcorn State",
@@ -61934,50 +61933,69 @@
           "incompleteGroups": []
         },
         "https://247sports.com/Season/2027-Football/Commits/": {
-          "error": "247Sports recruit list is missing"
+          "records": 45,
+          "unknownSchools": [
+            "LIU",
+            "Northern Iowa",
+            "Sacramento State",
+            "South Carolina State",
+            "West Georgia"
+          ],
+          "incompleteGroups": [
+            "The latest page ends inside the seven-day window"
+          ]
         },
         "https://247sports.com/Season/2027-Football/Decommits/": {
-          "error": "247Sports recruit list is missing"
+          "records": 48,
+          "unknownSchools": [
+            "Chattanooga",
+            "Montana State"
+          ],
+          "incompleteGroups": []
         },
         "apify": {
-          "records": 56,
-          "from": "2026-11-28T23:56:51.204Z",
-          "to": "2026-11-29T01:11:51.204Z",
-          "cost": 0,
+          "records": 51,
+          "from": "2026-11-29T00:56:51.204Z",
+          "to": "2026-11-29T02:11:43.422Z",
+          "cost": 0.0032999999999999995,
           "atLimit": false,
           "excludedRows": 0,
           "budgetDay": "2026-11-29",
-          "used": 0,
-          "at": "2026-11-29T01:11:51.204Z",
-          "through": "2026-11-29T01:11:51.204Z",
+          "used": 3300,
+          "at": "2026-11-29T02:11:43.422Z",
+          "through": "2026-11-29T02:11:43.422Z",
           "gaps": [],
           "expiredThrough": null
         }
       },
-      "newOffers": 6,
-      "newCommitEvents": 3
+      "newOffers": 2,
+      "newCommitEvents": 1
     },
     "commits": {
       "stats": {
-        "candidates": 37,
-        "accepted": 8,
-        "rejected": 5,
+        "candidates": 50,
+        "accepted": 5,
+        "rejected": 16,
         "reasons": {
-          "reporter_missing_player_name": 5
+          "no_football_context": 7,
+          "other_sport": 4,
+          "roundup_too_long": 1,
+          "no_commit_event": 3,
+          "unresolved_commit_target": 1
         }
       }
     },
     "outcome": {
-      "acceptedEvidence": 6,
-      "rejectedCandidates": 8,
-      "brandNewOffers": 6
+      "acceptedEvidence": 2,
+      "rejectedCandidates": 4,
+      "brandNewOffers": 2
     }
   },
   "migrationVersion": 3,
   "liveDeploymentAt": "2026-08-31T05:54:03.884Z",
   "lastDecisionCoverage": {
-    "total": 44,
-    "decided": 44,
+    "total": 37,
+    "decided": 37,
     "complete": true
   },
   "backfillAnchorAt": "2026-08-30T04:51:01.000Z",
@@ -68307,27 +68325,47 @@
     "2126839142931644649",
     "2126839139181920536",
     "2126838727473590451",
-    "2126833878375846213"
+    "2126833878375846213",
+    "2126860721925284103",
+    "2126859445112287384",
+    "2126859433099894882",
+    "2126859154900066739",
+    "2126858876171481323",
+    "2126858861491421421",
+    "2126858637750497409",
+    "2126858588417036708",
+    "2126858394678231299",
+    "2126856421417668755",
+    "2126855931715780869",
+    "2126855320785817701",
+    "2126855162585354459",
+    "2126854982691688450",
+    "2126852731130290595",
+    "2126848811192463461",
+    "2126848618376397225",
+    "2126848008008384899",
+    "2126847062280896841",
+    "2126846893049209279"
   ],
   "apifySearch": {
-    "records": 56,
-    "from": "2026-11-28T23:56:51.204Z",
-    "to": "2026-11-29T01:11:51.204Z",
-    "cost": 0,
+    "records": 51,
+    "from": "2026-11-29T00:56:51.204Z",
+    "to": "2026-11-29T02:11:43.422Z",
+    "cost": 0.0032999999999999995,
     "atLimit": false,
     "excludedRows": 0,
     "budgetDay": "2026-11-29",
-    "used": 0,
-    "at": "2026-11-29T01:11:51.204Z",
-    "through": "2026-11-29T01:11:51.204Z",
+    "used": 3300,
+    "at": "2026-11-29T02:11:43.422Z",
+    "through": "2026-11-29T02:11:43.422Z",
     "gaps": [],
     "expiredThrough": null
   },
   "collectionMode": "public",
   "publicRecruiting": {
-    "at": "2026-11-29T01:11:51.204Z",
-    "latestAt": "2026-11-29T01:10:08.000Z",
-    "records": 95,
+    "at": "2026-11-29T02:11:43.422Z",
+    "latestAt": "2026-11-29T02:08:47.000Z",
+    "records": 103,
     "sources": {
       "https://sticktothemodel.com/college-recruiting/live": {
         "records": 123,
@@ -68335,7 +68373,7 @@
         "incompleteGroups": []
       },
       "https://profilefb.com/api/logos": {
-        "records": 341,
+        "records": 343,
         "unknownSchools": [
           "Alabama A&M",
           "Alcorn State",
@@ -68419,27 +68457,42 @@
         "incompleteGroups": []
       },
       "https://247sports.com/Season/2027-Football/Commits/": {
-        "error": "247Sports recruit list is missing"
+        "records": 45,
+        "unknownSchools": [
+          "LIU",
+          "Northern Iowa",
+          "Sacramento State",
+          "South Carolina State",
+          "West Georgia"
+        ],
+        "incompleteGroups": [
+          "The latest page ends inside the seven-day window"
+        ]
       },
       "https://247sports.com/Season/2027-Football/Decommits/": {
-        "error": "247Sports recruit list is missing"
+        "records": 48,
+        "unknownSchools": [
+          "Chattanooga",
+          "Montana State"
+        ],
+        "incompleteGroups": []
       },
       "apify": {
-        "records": 56,
-        "from": "2026-11-28T23:56:51.204Z",
-        "to": "2026-11-29T01:11:51.204Z",
-        "cost": 0,
+        "records": 51,
+        "from": "2026-11-29T00:56:51.204Z",
+        "to": "2026-11-29T02:11:43.422Z",
+        "cost": 0.0032999999999999995,
         "atLimit": false,
         "excludedRows": 0,
         "budgetDay": "2026-11-29",
-        "used": 0,
-        "at": "2026-11-29T01:11:51.204Z",
-        "through": "2026-11-29T01:11:51.204Z",
+        "used": 3300,
+        "at": "2026-11-29T02:11:43.422Z",
+        "through": "2026-11-29T02:11:43.422Z",
         "gaps": [],
         "expiredThrough": null
       }
     },
-    "newOffers": 6,
-    "newCommitEvents": 3
+    "newOffers": 2,
+    "newCommitEvents": 1
   }
 }
