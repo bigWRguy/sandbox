@@ -1,12 +1,5 @@
 {
   "seenPostIds": [
-    "2118373516580147512",
-    "2118372174935289876",
-    "2118363860713259491",
-    "2118349817176825966",
-    "2118382837334179955",
-    "2118377071399329814",
-    "2118376950691438833",
     "2118375879881404685",
     "2118374690217771482",
     "2118369540769734997",
@@ -59999,7 +59992,14 @@
     "2126892291227078956",
     "2126891380278714604",
     "2126901702129521128",
-    "2126906914638311724"
+    "2126906914638311724",
+    "2126911010384801892",
+    "2126910127559303185",
+    "2126919068334575630",
+    "2126918169994420438",
+    "2126913483337814486",
+    "2126917830612586596",
+    "2126911598245622010"
   ],
   "cursors": {
     "profile": 0
@@ -60018,10 +60018,10 @@
       "lag": null
     },
     "apify:search": {
-      "at": "2026-11-29T05:11:57.551Z",
-      "got": 6,
-      "new": 5,
-      "lag": 0.01
+      "at": "2026-11-29T06:12:13.801Z",
+      "got": 8,
+      "new": 7,
+      "lag": 0.2
     }
   },
   "firstRunAt": "2026-08-27T16:41:04.652Z",
@@ -61811,11 +61811,11 @@
     "requests": 2
   },
   "lastAudit": {
-    "at": "2026-11-29T05:11:48.944Z",
+    "at": "2026-11-29T06:12:03.765Z",
     "mode": "public",
     "collection": {
-      "returned": 6,
-      "kept": 5,
+      "returned": 8,
+      "kept": 7,
       "duplicate": 1,
       "tooOld": 0,
       "future": 0,
@@ -61823,11 +61823,11 @@
     },
     "prefilter": {
       "accepted": 2,
-      "rejected": 3,
+      "rejected": 5,
       "reasons": {
-        "non_fbs_offer_target": 1,
+        "non_fbs_offer_target": 2,
         "no_fbs_school": 1,
-        "no_offer_term": 1
+        "no_offer_term": 2
       }
     },
     "extraction": {
@@ -61838,9 +61838,9 @@
       }
     },
     "publicRecruiting": {
-      "at": "2026-11-29T05:11:48.944Z",
-      "latestAt": "2026-11-29T05:11:39.000Z",
-      "records": 105,
+      "at": "2026-11-29T06:12:03.765Z",
+      "latestAt": "2026-11-29T05:59:56.000Z",
+      "records": 107,
       "sources": {
         "https://sticktothemodel.com/college-recruiting/live": {
           "records": 123,
@@ -61935,19 +61935,24 @@
           "error": "247Sports recruit list is missing"
         },
         "https://247sports.com/Season/2027-Football/Decommits/": {
-          "error": "247Sports recruit list is missing"
+          "records": 48,
+          "unknownSchools": [
+            "Chattanooga",
+            "Montana State"
+          ],
+          "incompleteGroups": []
         },
         "apify": {
-          "records": 6,
-          "from": "2026-11-29T03:56:48.944Z",
-          "to": "2026-11-29T05:11:48.944Z",
+          "records": 8,
+          "from": "2026-11-29T04:57:03.765Z",
+          "to": "2026-11-29T06:12:03.765Z",
           "cost": 0,
           "atLimit": false,
           "excludedRows": 0,
           "budgetDay": "2026-11-29",
           "used": 3300,
-          "at": "2026-11-29T05:11:48.944Z",
-          "through": "2026-11-29T05:11:48.944Z",
+          "at": "2026-11-29T06:12:03.765Z",
+          "through": "2026-11-29T06:12:03.765Z",
           "gaps": [],
           "expiredThrough": null
         }
@@ -61957,10 +61962,13 @@
     },
     "commits": {
       "stats": {
-        "candidates": 28,
+        "candidates": 32,
         "accepted": 1,
-        "rejected": 0,
-        "reasons": {}
+        "rejected": 2,
+        "reasons": {
+          "no_commit_event": 1,
+          "other_sport": 1
+        }
       }
     },
     "outcome": {
@@ -61972,8 +61980,8 @@
   "migrationVersion": 3,
   "liveDeploymentAt": "2026-08-31T05:54:03.884Z",
   "lastDecisionCoverage": {
-    "total": 5,
-    "decided": 5,
+    "total": 7,
+    "decided": 7,
     "complete": true
   },
   "backfillAnchorAt": "2026-08-30T04:51:01.000Z",
@@ -68334,27 +68342,29 @@
     "2126861640457171173",
     "2126888723631730761",
     "2126885774150823945",
-    "2126879220152283172"
+    "2126879220152283172",
+    "2126917830612586596",
+    "2126911598245622010"
   ],
   "apifySearch": {
-    "records": 6,
-    "from": "2026-11-29T03:56:48.944Z",
-    "to": "2026-11-29T05:11:48.944Z",
+    "records": 8,
+    "from": "2026-11-29T04:57:03.765Z",
+    "to": "2026-11-29T06:12:03.765Z",
     "cost": 0,
     "atLimit": false,
     "excludedRows": 0,
     "budgetDay": "2026-11-29",
     "used": 3300,
-    "at": "2026-11-29T05:11:48.944Z",
-    "through": "2026-11-29T05:11:48.944Z",
+    "at": "2026-11-29T06:12:03.765Z",
+    "through": "2026-11-29T06:12:03.765Z",
     "gaps": [],
     "expiredThrough": null
   },
   "collectionMode": "public",
   "publicRecruiting": {
-    "at": "2026-11-29T05:11:48.944Z",
-    "latestAt": "2026-11-29T05:11:39.000Z",
-    "records": 105,
+    "at": "2026-11-29T06:12:03.765Z",
+    "latestAt": "2026-11-29T05:59:56.000Z",
+    "records": 107,
     "sources": {
       "https://sticktothemodel.com/college-recruiting/live": {
         "records": 123,
@@ -68449,19 +68459,24 @@
         "error": "247Sports recruit list is missing"
       },
       "https://247sports.com/Season/2027-Football/Decommits/": {
-        "error": "247Sports recruit list is missing"
+        "records": 48,
+        "unknownSchools": [
+          "Chattanooga",
+          "Montana State"
+        ],
+        "incompleteGroups": []
       },
       "apify": {
-        "records": 6,
-        "from": "2026-11-29T03:56:48.944Z",
-        "to": "2026-11-29T05:11:48.944Z",
+        "records": 8,
+        "from": "2026-11-29T04:57:03.765Z",
+        "to": "2026-11-29T06:12:03.765Z",
         "cost": 0,
         "atLimit": false,
         "excludedRows": 0,
         "budgetDay": "2026-11-29",
         "used": 3300,
-        "at": "2026-11-29T05:11:48.944Z",
-        "through": "2026-11-29T05:11:48.944Z",
+        "at": "2026-11-29T06:12:03.765Z",
+        "through": "2026-11-29T06:12:03.765Z",
         "gaps": [],
         "expiredThrough": null
       }
