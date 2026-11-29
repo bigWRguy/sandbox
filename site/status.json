@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-11-29T00:11:57.942Z",
+  "generatedAt": "2026-11-29T01:12:07.574Z",
   "collectionMode": "public",
   "publicRecruiting": {
-    "at": "2026-11-29T00:11:43.320Z",
-    "latestAt": "2026-11-29T00:11:14.000Z",
-    "records": 89,
+    "at": "2026-11-29T01:11:51.204Z",
+    "latestAt": "2026-11-29T01:10:08.000Z",
+    "records": 95,
     "sources": {
       "https://sticktothemodel.com/college-recruiting/live": {
         "records": 123,
@@ -12,7 +12,7 @@
         "incompleteGroups": []
       },
       "https://profilefb.com/api/logos": {
-        "records": 335,
+        "records": 341,
         "unknownSchools": [
           "Alabama A&M",
           "Alcorn State",
@@ -26,6 +26,7 @@
           "Chattanooga",
           "Dartmouth",
           "Drake",
+          "EDIN",
           "East Tennessee State",
           "Eastern Illinois",
           "Florida A&M",
@@ -101,22 +102,22 @@
         "error": "247Sports recruit list is missing"
       },
       "apify": {
-        "records": 47,
-        "from": "2026-11-28T22:56:44.627Z",
-        "to": "2026-11-29T00:11:43.320Z",
+        "records": 56,
+        "from": "2026-11-28T23:56:51.204Z",
+        "to": "2026-11-29T01:11:51.204Z",
         "cost": 0,
         "atLimit": false,
         "excludedRows": 0,
         "budgetDay": "2026-11-29",
         "used": 0,
-        "at": "2026-11-29T00:11:43.320Z",
-        "through": "2026-11-29T00:11:43.320Z",
+        "at": "2026-11-29T01:11:51.204Z",
+        "through": "2026-11-29T01:11:51.204Z",
         "gaps": [],
         "expiredThrough": null
       }
     },
-    "newOffers": 5,
-    "newCommitEvents": 0
+    "newOffers": 6,
+    "newCommitEvents": 3
   },
   "searchCredentials": 0,
   "searchConfigured": true,
@@ -125,7 +126,7 @@
   "lastBlockedAt": "2026-10-28T12:01:49.197Z",
   "warmedUp": true,
   "searchCoverage": {
-    "at": "2026-11-29T00:11:43.320Z"
+    "at": "2026-11-29T01:11:51.204Z"
   },
   "backfillCoverage": {
     "at": "2026-08-31T10:07:06.083Z",
@@ -147,8 +148,8 @@
   "staleSchools": [],
   "liveStaleness": null,
   "decisionCoverage": {
-    "total": 38,
-    "decided": 38,
+    "total": 44,
+    "decided": 44,
     "complete": true
   },
   "pending": {
@@ -159,7 +160,7 @@
   },
   "paginationBacklog": 0,
   "quality": {
-    "completeOffers": 5390,
+    "completeOffers": 5396,
     "incompleteOffers": 0
   },
   "frozenProfiles": [],
@@ -177,43 +178,45 @@
       "lag": null
     },
     "apify:search": {
-      "at": "2026-11-29T00:11:57.335Z",
-      "got": 47,
-      "new": 38,
-      "lag": 0.01
+      "at": "2026-11-29T01:12:06.918Z",
+      "got": 56,
+      "new": 44,
+      "lag": 0.03
     }
   },
   "audit": {
-    "at": "2026-11-29T00:11:43.320Z",
+    "at": "2026-11-29T01:11:51.204Z",
     "mode": "public",
     "collection": {
-      "returned": 47,
-      "kept": 38,
-      "duplicate": 9,
+      "returned": 56,
+      "kept": 44,
+      "duplicate": 12,
       "tooOld": 0,
       "future": 0,
       "invalid": 0
     },
     "prefilter": {
-      "accepted": 6,
-      "rejected": 32,
+      "accepted": 8,
+      "rejected": 36,
       "reasons": {
-        "no_fbs_school": 12,
-        "non_fbs_offer_target": 5,
-        "no_offer_term": 15
+        "non_fbs_offer_target": 9,
+        "no_fbs_school": 7,
+        "no_offer_term": 20
       }
     },
     "extraction": {
-      "accepted": 5,
-      "rejected": 5,
+      "accepted": 6,
+      "rejected": 8,
       "reasons": {
-        "author_not_recruit:no recruit fields": 5
+        "player_missing_class_year": 1,
+        "author_not_recruit:no recruit fields": 6,
+        "reporter_missing_player_name": 1
       }
     },
     "publicRecruiting": {
-      "at": "2026-11-29T00:11:43.320Z",
-      "latestAt": "2026-11-29T00:11:14.000Z",
-      "records": 89,
+      "at": "2026-11-29T01:11:51.204Z",
+      "latestAt": "2026-11-29T01:10:08.000Z",
+      "records": 95,
       "sources": {
         "https://sticktothemodel.com/college-recruiting/live": {
           "records": 123,
@@ -221,7 +224,7 @@
           "incompleteGroups": []
         },
         "https://profilefb.com/api/logos": {
-          "records": 335,
+          "records": 341,
           "unknownSchools": [
             "Alabama A&M",
             "Alcorn State",
@@ -235,6 +238,7 @@
             "Chattanooga",
             "Dartmouth",
             "Drake",
+            "EDIN",
             "East Tennessee State",
             "Eastern Illinois",
             "Florida A&M",
@@ -310,44 +314,40 @@
           "error": "247Sports recruit list is missing"
         },
         "apify": {
-          "records": 47,
-          "from": "2026-11-28T22:56:44.627Z",
-          "to": "2026-11-29T00:11:43.320Z",
+          "records": 56,
+          "from": "2026-11-28T23:56:51.204Z",
+          "to": "2026-11-29T01:11:51.204Z",
           "cost": 0,
           "atLimit": false,
           "excludedRows": 0,
           "budgetDay": "2026-11-29",
           "used": 0,
-          "at": "2026-11-29T00:11:43.320Z",
-          "through": "2026-11-29T00:11:43.320Z",
+          "at": "2026-11-29T01:11:51.204Z",
+          "through": "2026-11-29T01:11:51.204Z",
           "gaps": [],
           "expiredThrough": null
         }
       },
-      "newOffers": 5,
-      "newCommitEvents": 0
+      "newOffers": 6,
+      "newCommitEvents": 3
     },
     "commits": {
       "stats": {
-        "candidates": 35,
-        "accepted": 4,
-        "rejected": 7,
+        "candidates": 37,
+        "accepted": 8,
+        "rejected": 5,
         "reasons": {
-          "no_football_context": 1,
-          "no_commit_event": 3,
-          "reporter_missing_player_name": 1,
-          "roundup_too_long": 1,
-          "list_post": 1
+          "reporter_missing_player_name": 5
         }
       }
     },
     "outcome": {
-      "acceptedEvidence": 5,
-      "rejectedCandidates": 5,
-      "brandNewOffers": 5
+      "acceptedEvidence": 6,
+      "rejectedCandidates": 8,
+      "brandNewOffers": 6
     }
   },
   "log": [
-    "status rebuilt locally from current store on 2026-11-29T00:11:57.943Z"
+    "status rebuilt locally from current store on 2026-11-29T01:12:07.574Z"
   ]
 }
