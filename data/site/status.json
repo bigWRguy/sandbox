@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-11-30T10:56:55.408Z",
+  "generatedAt": "2026-11-30T11:57:28.719Z",
   "collectionMode": "public",
   "publicRecruiting": {
-    "at": "2026-11-30T10:56:46.546Z",
-    "latestAt": "2026-11-30T10:52:24.000Z",
-    "records": 168,
+    "at": "2026-11-30T11:57:21.434Z",
+    "latestAt": "2026-11-30T11:45:02.000Z",
+    "records": 178,
     "sources": {
       "https://sticktothemodel.com/college-recruiting/live": {
         "records": 85,
@@ -106,28 +106,37 @@
         "incompleteGroups": []
       },
       "https://247sports.com/Season/2027-Football/Commits/": {
-        "error": "247Sports recruit list is missing"
+        "records": 46,
+        "unknownSchools": [
+          "LIU",
+          "Northern Iowa",
+          "Sacramento State",
+          "Stephen F. Austin"
+        ],
+        "incompleteGroups": [
+          "The latest page ends inside the seven-day window"
+        ]
       },
       "https://247sports.com/Season/2027-Football/Decommits/": {
         "error": "247Sports recruit list is missing"
       },
       "apify": {
-        "records": 3,
-        "from": "2026-11-30T09:41:46.546Z",
-        "to": "2026-11-30T10:56:46.546Z",
+        "records": 5,
+        "from": "2026-11-30T10:42:21.434Z",
+        "to": "2026-11-30T11:57:21.434Z",
         "cost": 0,
         "atLimit": false,
         "excludedRows": 0,
         "budgetDay": "2026-11-30",
         "used": 1350,
-        "at": "2026-11-30T10:56:46.546Z",
-        "through": "2026-11-30T10:56:46.546Z",
+        "at": "2026-11-30T11:57:21.434Z",
+        "through": "2026-11-30T11:57:21.434Z",
         "gaps": [],
         "expiredThrough": null
       }
     },
     "newOffers": 0,
-    "newCommitEvents": 0
+    "newCommitEvents": 1
   },
   "searchCredentials": 0,
   "searchConfigured": true,
@@ -136,7 +145,7 @@
   "lastBlockedAt": "2026-10-28T12:01:49.197Z",
   "warmedUp": true,
   "searchCoverage": {
-    "at": "2026-11-30T10:56:46.546Z"
+    "at": "2026-11-30T11:57:21.434Z"
   },
   "backfillCoverage": {
     "at": "2026-08-31T10:07:06.083Z",
@@ -158,8 +167,8 @@
   "staleSchools": [],
   "liveStaleness": null,
   "decisionCoverage": {
-    "total": 3,
-    "decided": 3,
+    "total": 4,
+    "decided": 4,
     "complete": true
   },
   "pending": {
@@ -188,27 +197,28 @@
       "lag": null
     },
     "apify:search": {
-      "at": "2026-11-30T10:56:54.855Z",
-      "got": 3,
-      "new": 3,
-      "lag": 0.08
+      "at": "2026-11-30T11:57:28.338Z",
+      "got": 5,
+      "new": 4,
+      "lag": 0.21
     }
   },
   "audit": {
-    "at": "2026-11-30T10:56:46.546Z",
+    "at": "2026-11-30T11:57:21.434Z",
     "mode": "public",
     "collection": {
-      "returned": 3,
-      "kept": 3,
-      "duplicate": 0,
+      "returned": 5,
+      "kept": 4,
+      "duplicate": 1,
       "tooOld": 0,
       "future": 0,
       "invalid": 0
     },
     "prefilter": {
       "accepted": 0,
-      "rejected": 3,
+      "rejected": 4,
       "reasons": {
+        "no_fbs_school": 1,
         "no_offer_term": 3
       }
     },
@@ -218,9 +228,9 @@
       "reasons": {}
     },
     "publicRecruiting": {
-      "at": "2026-11-30T10:56:46.546Z",
-      "latestAt": "2026-11-30T10:52:24.000Z",
-      "records": 168,
+      "at": "2026-11-30T11:57:21.434Z",
+      "latestAt": "2026-11-30T11:45:02.000Z",
+      "records": 178,
       "sources": {
         "https://sticktothemodel.com/college-recruiting/live": {
           "records": 85,
@@ -322,33 +332,42 @@
           "incompleteGroups": []
         },
         "https://247sports.com/Season/2027-Football/Commits/": {
-          "error": "247Sports recruit list is missing"
+          "records": 46,
+          "unknownSchools": [
+            "LIU",
+            "Northern Iowa",
+            "Sacramento State",
+            "Stephen F. Austin"
+          ],
+          "incompleteGroups": [
+            "The latest page ends inside the seven-day window"
+          ]
         },
         "https://247sports.com/Season/2027-Football/Decommits/": {
           "error": "247Sports recruit list is missing"
         },
         "apify": {
-          "records": 3,
-          "from": "2026-11-30T09:41:46.546Z",
-          "to": "2026-11-30T10:56:46.546Z",
+          "records": 5,
+          "from": "2026-11-30T10:42:21.434Z",
+          "to": "2026-11-30T11:57:21.434Z",
           "cost": 0,
           "atLimit": false,
           "excludedRows": 0,
           "budgetDay": "2026-11-30",
           "used": 1350,
-          "at": "2026-11-30T10:56:46.546Z",
-          "through": "2026-11-30T10:56:46.546Z",
+          "at": "2026-11-30T11:57:21.434Z",
+          "through": "2026-11-30T11:57:21.434Z",
           "gaps": [],
           "expiredThrough": null
         }
       },
       "newOffers": 0,
-      "newCommitEvents": 0
+      "newCommitEvents": 1
     },
     "commits": {
       "stats": {
-        "candidates": 46,
-        "accepted": 0,
+        "candidates": 56,
+        "accepted": 1,
         "rejected": 0,
         "reasons": {}
       }
@@ -360,6 +379,6 @@
     }
   },
   "log": [
-    "status rebuilt locally from current store on 2026-11-30T10:56:55.408Z"
+    "status rebuilt locally from current store on 2026-11-30T11:57:28.720Z"
   ]
 }
