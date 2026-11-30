@@ -1,8 +1,5 @@
 {
   "seenPostIds": [
-    "2118386808342114678",
-    "2118384134758469927",
-    "2118378762110677485",
     "2118385583244685357",
     "2118384715786858655",
     "2118404193396596994",
@@ -59999,7 +59996,10 @@
     "2127306236110819515",
     "2127322410357830032",
     "2127312841535631688",
-    "2127329470356860992"
+    "2127329470356860992",
+    "2127355055720288700",
+    "2127349424510661044",
+    "2127341812540928033"
   ],
   "cursors": {
     "profile": 0
@@ -60018,10 +60018,10 @@
       "lag": null
     },
     "apify:search": {
-      "at": "2026-11-30T09:56:54.086Z",
-      "got": 2,
-      "new": 1,
-      "lag": 0.77
+      "at": "2026-11-30T10:56:54.855Z",
+      "got": 3,
+      "new": 3,
+      "lag": 0.08
     }
   },
   "firstRunAt": "2026-08-27T16:41:04.652Z",
@@ -61811,21 +61811,21 @@
     "requests": 2
   },
   "lastAudit": {
-    "at": "2026-11-30T09:56:44.422Z",
+    "at": "2026-11-30T10:56:46.546Z",
     "mode": "public",
     "collection": {
-      "returned": 2,
-      "kept": 1,
-      "duplicate": 1,
+      "returned": 3,
+      "kept": 3,
+      "duplicate": 0,
       "tooOld": 0,
       "future": 0,
       "invalid": 0
     },
     "prefilter": {
       "accepted": 0,
-      "rejected": 1,
+      "rejected": 3,
       "reasons": {
-        "no_offer_term": 1
+        "no_offer_term": 3
       }
     },
     "extraction": {
@@ -61834,9 +61834,9 @@
       "reasons": {}
     },
     "publicRecruiting": {
-      "at": "2026-11-30T09:56:44.422Z",
-      "latestAt": "2026-11-30T09:10:44.000Z",
-      "records": 172,
+      "at": "2026-11-30T10:56:46.546Z",
+      "latestAt": "2026-11-30T10:52:24.000Z",
+      "records": 168,
       "sources": {
         "https://sticktothemodel.com/college-recruiting/live": {
           "records": 85,
@@ -61941,25 +61941,19 @@
           "error": "247Sports recruit list is missing"
         },
         "https://247sports.com/Season/2027-Football/Decommits/": {
-          "records": 47,
-          "unknownSchools": [
-            "Chattanooga",
-            "Montana State",
-            "Wofford"
-          ],
-          "incompleteGroups": []
+          "error": "247Sports recruit list is missing"
         },
         "apify": {
-          "records": 2,
-          "from": "2026-11-30T08:41:44.421Z",
-          "to": "2026-11-30T09:56:44.421Z",
+          "records": 3,
+          "from": "2026-11-30T09:41:46.546Z",
+          "to": "2026-11-30T10:56:46.546Z",
           "cost": 0,
           "atLimit": false,
           "excludedRows": 0,
           "budgetDay": "2026-11-30",
           "used": 1350,
-          "at": "2026-11-30T09:56:44.421Z",
-          "through": "2026-11-30T09:56:44.421Z",
+          "at": "2026-11-30T10:56:46.546Z",
+          "through": "2026-11-30T10:56:46.546Z",
           "gaps": [],
           "expiredThrough": null
         }
@@ -61969,12 +61963,10 @@
     },
     "commits": {
       "stats": {
-        "candidates": 51,
+        "candidates": 46,
         "accepted": 0,
-        "rejected": 1,
-        "reasons": {
-          "reporter_missing_player_name": 1
-        }
+        "rejected": 0,
+        "reasons": {}
       }
     },
     "outcome": {
@@ -61986,8 +61978,8 @@
   "migrationVersion": 3,
   "liveDeploymentAt": "2026-08-31T05:54:03.884Z",
   "lastDecisionCoverage": {
-    "total": 1,
-    "decided": 1,
+    "total": 3,
+    "decided": 3,
     "complete": true
   },
   "backfillAnchorAt": "2026-08-30T04:51:01.000Z",
@@ -68424,24 +68416,24 @@
     "2127329470356860992"
   ],
   "apifySearch": {
-    "records": 2,
-    "from": "2026-11-30T08:41:44.421Z",
-    "to": "2026-11-30T09:56:44.421Z",
+    "records": 3,
+    "from": "2026-11-30T09:41:46.546Z",
+    "to": "2026-11-30T10:56:46.546Z",
     "cost": 0,
     "atLimit": false,
     "excludedRows": 0,
     "budgetDay": "2026-11-30",
     "used": 1350,
-    "at": "2026-11-30T09:56:44.421Z",
-    "through": "2026-11-30T09:56:44.421Z",
+    "at": "2026-11-30T10:56:46.546Z",
+    "through": "2026-11-30T10:56:46.546Z",
     "gaps": [],
     "expiredThrough": null
   },
   "collectionMode": "public",
   "publicRecruiting": {
-    "at": "2026-11-30T09:56:44.422Z",
-    "latestAt": "2026-11-30T09:10:44.000Z",
-    "records": 172,
+    "at": "2026-11-30T10:56:46.546Z",
+    "latestAt": "2026-11-30T10:52:24.000Z",
+    "records": 168,
     "sources": {
       "https://sticktothemodel.com/college-recruiting/live": {
         "records": 85,
@@ -68546,25 +68538,19 @@
         "error": "247Sports recruit list is missing"
       },
       "https://247sports.com/Season/2027-Football/Decommits/": {
-        "records": 47,
-        "unknownSchools": [
-          "Chattanooga",
-          "Montana State",
-          "Wofford"
-        ],
-        "incompleteGroups": []
+        "error": "247Sports recruit list is missing"
       },
       "apify": {
-        "records": 2,
-        "from": "2026-11-30T08:41:44.421Z",
-        "to": "2026-11-30T09:56:44.421Z",
+        "records": 3,
+        "from": "2026-11-30T09:41:46.546Z",
+        "to": "2026-11-30T10:56:46.546Z",
         "cost": 0,
         "atLimit": false,
         "excludedRows": 0,
         "budgetDay": "2026-11-30",
         "used": 1350,
-        "at": "2026-11-30T09:56:44.421Z",
-        "through": "2026-11-30T09:56:44.421Z",
+        "at": "2026-11-30T10:56:46.546Z",
+        "through": "2026-11-30T10:56:46.546Z",
         "gaps": [],
         "expiredThrough": null
       }
