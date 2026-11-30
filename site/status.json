@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-11-30T08:56:50.379Z",
+  "generatedAt": "2026-11-30T09:56:54.528Z",
   "collectionMode": "public",
   "publicRecruiting": {
-    "at": "2026-11-30T08:56:42.937Z",
-    "latestAt": "2026-11-30T08:42:41.000Z",
-    "records": 168,
+    "at": "2026-11-30T09:56:44.422Z",
+    "latestAt": "2026-11-30T09:10:44.000Z",
+    "records": 172,
     "sources": {
       "https://sticktothemodel.com/college-recruiting/live": {
         "records": 85,
@@ -109,19 +109,25 @@
         "error": "247Sports recruit list is missing"
       },
       "https://247sports.com/Season/2027-Football/Decommits/": {
-        "error": "247Sports recruit list is missing"
+        "records": 47,
+        "unknownSchools": [
+          "Chattanooga",
+          "Montana State",
+          "Wofford"
+        ],
+        "incompleteGroups": []
       },
       "apify": {
-        "records": 3,
-        "from": "2026-11-30T07:41:50.341Z",
-        "to": "2026-11-30T08:56:42.937Z",
+        "records": 2,
+        "from": "2026-11-30T08:41:44.421Z",
+        "to": "2026-11-30T09:56:44.421Z",
         "cost": 0,
         "atLimit": false,
         "excludedRows": 0,
         "budgetDay": "2026-11-30",
         "used": 1350,
-        "at": "2026-11-30T08:56:42.937Z",
-        "through": "2026-11-30T08:56:42.937Z",
+        "at": "2026-11-30T09:56:44.421Z",
+        "through": "2026-11-30T09:56:44.421Z",
         "gaps": [],
         "expiredThrough": null
       }
@@ -136,7 +142,7 @@
   "lastBlockedAt": "2026-10-28T12:01:49.197Z",
   "warmedUp": true,
   "searchCoverage": {
-    "at": "2026-11-30T08:56:42.937Z"
+    "at": "2026-11-30T09:56:44.422Z"
   },
   "backfillCoverage": {
     "at": "2026-08-31T10:07:06.083Z",
@@ -158,8 +164,8 @@
   "staleSchools": [],
   "liveStaleness": null,
   "decisionCoverage": {
-    "total": 2,
-    "decided": 2,
+    "total": 1,
+    "decided": 1,
     "complete": true
   },
   "pending": {
@@ -188,18 +194,18 @@
       "lag": null
     },
     "apify:search": {
-      "at": "2026-11-30T08:56:49.927Z",
-      "got": 3,
-      "new": 2,
-      "lag": 0.24
+      "at": "2026-11-30T09:56:54.086Z",
+      "got": 2,
+      "new": 1,
+      "lag": 0.77
     }
   },
   "audit": {
-    "at": "2026-11-30T08:56:42.937Z",
+    "at": "2026-11-30T09:56:44.422Z",
     "mode": "public",
     "collection": {
-      "returned": 3,
-      "kept": 2,
+      "returned": 2,
+      "kept": 1,
       "duplicate": 1,
       "tooOld": 0,
       "future": 0,
@@ -207,9 +213,8 @@
     },
     "prefilter": {
       "accepted": 0,
-      "rejected": 2,
+      "rejected": 1,
       "reasons": {
-        "no_fbs_school": 1,
         "no_offer_term": 1
       }
     },
@@ -219,9 +224,9 @@
       "reasons": {}
     },
     "publicRecruiting": {
-      "at": "2026-11-30T08:56:42.937Z",
-      "latestAt": "2026-11-30T08:42:41.000Z",
-      "records": 168,
+      "at": "2026-11-30T09:56:44.422Z",
+      "latestAt": "2026-11-30T09:10:44.000Z",
+      "records": 172,
       "sources": {
         "https://sticktothemodel.com/college-recruiting/live": {
           "records": 85,
@@ -326,19 +331,25 @@
           "error": "247Sports recruit list is missing"
         },
         "https://247sports.com/Season/2027-Football/Decommits/": {
-          "error": "247Sports recruit list is missing"
+          "records": 47,
+          "unknownSchools": [
+            "Chattanooga",
+            "Montana State",
+            "Wofford"
+          ],
+          "incompleteGroups": []
         },
         "apify": {
-          "records": 3,
-          "from": "2026-11-30T07:41:50.341Z",
-          "to": "2026-11-30T08:56:42.937Z",
+          "records": 2,
+          "from": "2026-11-30T08:41:44.421Z",
+          "to": "2026-11-30T09:56:44.421Z",
           "cost": 0,
           "atLimit": false,
           "excludedRows": 0,
           "budgetDay": "2026-11-30",
           "used": 1350,
-          "at": "2026-11-30T08:56:42.937Z",
-          "through": "2026-11-30T08:56:42.937Z",
+          "at": "2026-11-30T09:56:44.421Z",
+          "through": "2026-11-30T09:56:44.421Z",
           "gaps": [],
           "expiredThrough": null
         }
@@ -348,10 +359,12 @@
     },
     "commits": {
       "stats": {
-        "candidates": 46,
+        "candidates": 51,
         "accepted": 0,
-        "rejected": 0,
-        "reasons": {}
+        "rejected": 1,
+        "reasons": {
+          "reporter_missing_player_name": 1
+        }
       }
     },
     "outcome": {
@@ -361,6 +374,6 @@
     }
   },
   "log": [
-    "status rebuilt locally from current store on 2026-11-30T08:56:50.380Z"
+    "status rebuilt locally from current store on 2026-11-30T09:56:54.529Z"
   ]
 }
