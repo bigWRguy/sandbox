@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-11-30T02:06:31.953Z",
+  "generatedAt": "2026-11-30T02:56:56.814Z",
   "collectionMode": "public",
   "publicRecruiting": {
-    "at": "2026-11-30T02:06:22.253Z",
-    "latestAt": "2026-11-30T02:04:46.000Z",
-    "records": 174,
+    "at": "2026-11-30T02:56:54.750Z",
+    "latestAt": "2026-11-29T00:00:00.000Z",
+    "records": 165,
     "sources": {
       "https://sticktothemodel.com/college-recruiting/live": {
         "records": 85,
@@ -12,8 +12,9 @@
         "incompleteGroups": []
       },
       "https://profilefb.com/api/logos": {
-        "records": 367,
+        "records": 369,
         "unknownSchools": [
+          "ANGST",
           "Alabama A&M",
           "Alabama State",
           "Alcorn State",
@@ -104,25 +105,10 @@
         "incompleteGroups": []
       },
       "https://247sports.com/Season/2027-Football/Commits/": {
-        "records": 46,
-        "unknownSchools": [
-          "LIU",
-          "Northern Iowa",
-          "Sacramento State",
-          "Stephen F. Austin"
-        ],
-        "incompleteGroups": [
-          "The latest page ends inside the seven-day window"
-        ]
+        "error": "247Sports recruit list is missing"
       },
       "https://247sports.com/Season/2027-Football/Decommits/": {
-        "records": 47,
-        "unknownSchools": [
-          "Chattanooga",
-          "Montana State",
-          "Wofford"
-        ],
-        "incompleteGroups": []
+        "error": "247Sports recruit list is missing"
       },
       "apify": {
         "records": 39,
@@ -139,8 +125,8 @@
         "expiredThrough": null
       }
     },
-    "newOffers": 1,
-    "newCommitEvents": 1
+    "newOffers": 2,
+    "newCommitEvents": 0
   },
   "searchCredentials": 0,
   "searchConfigured": true,
@@ -149,7 +135,7 @@
   "lastBlockedAt": "2026-10-28T12:01:49.197Z",
   "warmedUp": true,
   "searchCoverage": {
-    "at": "2026-11-30T02:06:22.253Z"
+    "at": "2026-11-30T02:56:54.750Z"
   },
   "backfillCoverage": {
     "at": "2026-08-31T10:07:06.083Z",
@@ -176,14 +162,14 @@
     "complete": true
   },
   "pending": {
-    "total": 45
+    "total": 132
   },
   "profileResolution": {
     "cached": 111
   },
   "paginationBacklog": 0,
   "quality": {
-    "completeOffers": 5445,
+    "completeOffers": 5447,
     "incompleteOffers": 0
   },
   "frozenProfiles": [],
@@ -208,36 +194,30 @@
     }
   },
   "audit": {
-    "at": "2026-11-30T02:06:22.253Z",
+    "at": "2026-11-30T02:56:54.750Z",
     "mode": "public",
     "collection": {
-      "returned": 39,
-      "kept": 31,
-      "duplicate": 8,
+      "returned": 0,
+      "kept": 0,
+      "duplicate": 0,
       "tooOld": 0,
       "future": 0,
       "invalid": 0
     },
     "prefilter": {
-      "accepted": 1,
-      "rejected": 30,
-      "reasons": {
-        "no_fbs_school": 12,
-        "non_fbs_offer_target": 11,
-        "no_offer_term": 7
-      }
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {}
     },
     "extraction": {
-      "accepted": 1,
-      "rejected": 1,
-      "reasons": {
-        "author_not_recruit:no recruit fields": 1
-      }
+      "accepted": 2,
+      "rejected": 0,
+      "reasons": {}
     },
     "publicRecruiting": {
-      "at": "2026-11-30T02:06:22.253Z",
-      "latestAt": "2026-11-30T02:04:46.000Z",
-      "records": 174,
+      "at": "2026-11-30T02:56:54.750Z",
+      "latestAt": "2026-11-29T00:00:00.000Z",
+      "records": 165,
       "sources": {
         "https://sticktothemodel.com/college-recruiting/live": {
           "records": 85,
@@ -245,8 +225,9 @@
           "incompleteGroups": []
         },
         "https://profilefb.com/api/logos": {
-          "records": 367,
+          "records": 369,
           "unknownSchools": [
+            "ANGST",
             "Alabama A&M",
             "Alabama State",
             "Alcorn State",
@@ -337,25 +318,10 @@
           "incompleteGroups": []
         },
         "https://247sports.com/Season/2027-Football/Commits/": {
-          "records": 46,
-          "unknownSchools": [
-            "LIU",
-            "Northern Iowa",
-            "Sacramento State",
-            "Stephen F. Austin"
-          ],
-          "incompleteGroups": [
-            "The latest page ends inside the seven-day window"
-          ]
+          "error": "247Sports recruit list is missing"
         },
         "https://247sports.com/Season/2027-Football/Decommits/": {
-          "records": 47,
-          "unknownSchools": [
-            "Chattanooga",
-            "Montana State",
-            "Wofford"
-          ],
-          "incompleteGroups": []
+          "error": "247Sports recruit list is missing"
         },
         "apify": {
           "records": 39,
@@ -372,26 +338,24 @@
           "expiredThrough": null
         }
       },
-      "newOffers": 1,
-      "newCommitEvents": 1
+      "newOffers": 2,
+      "newCommitEvents": 0
     },
     "commits": {
       "stats": {
-        "candidates": 62,
-        "accepted": 5,
-        "rejected": 1,
-        "reasons": {
-          "roundup_too_long": 1
-        }
+        "candidates": 46,
+        "accepted": 0,
+        "rejected": 0,
+        "reasons": {}
       }
     },
     "outcome": {
-      "acceptedEvidence": 1,
-      "rejectedCandidates": 1,
-      "brandNewOffers": 1
+      "acceptedEvidence": 2,
+      "rejectedCandidates": 0,
+      "brandNewOffers": 2
     }
   },
   "log": [
-    "status rebuilt locally from current store on 2026-11-30T02:06:31.953Z"
+    "status rebuilt locally from current store on 2026-11-30T02:56:56.815Z"
   ]
 }
