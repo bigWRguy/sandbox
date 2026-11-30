@@ -1,36 +1,5 @@
 {
   "seenPostIds": [
-    "2118400027764949097",
-    "2118375984218927398",
-    "2118397994404122724",
-    "2118397240821559350",
-    "2118392561706713114",
-    "2118389610795720824",
-    "2118388123021225984",
-    "2118387698553499832",
-    "2118386968568672609",
-    "2118381987157483775",
-    "2118381451880120523",
-    "2118379976273932491",
-    "2118379851640176729",
-    "2118369108831961238",
-    "2118368682451816660",
-    "2118368597005496634",
-    "2118372256573485229",
-    "2118371558871695716",
-    "2118368174009971045",
-    "2118403287242444974",
-    "2118381119624409155",
-    "2118402970094293089",
-    "2118393535850275294",
-    "2118388218034868504",
-    "2118374436395176166",
-    "2118372779649364329",
-    "2118406236408353197",
-    "2118402184744419680",
-    "2118391336588214706",
-    "2118388726288261159",
-    "2118406191185346842",
     "2118406010096288072",
     "2118403878316388470",
     "2118402359504318631",
@@ -59999,7 +59968,38 @@
     "2127203241557667951",
     "2127202857967570967",
     "2127202612823118308",
-    "2127202524687897031"
+    "2127202524687897031",
+    "2127213763099259380",
+    "2127213708095201484",
+    "2127213471825875266",
+    "2127213269425520646",
+    "2127213078521803073",
+    "2127212478408827270",
+    "2127212307050803403",
+    "2127211878770196838",
+    "2127210939569045943",
+    "2127210422310949005",
+    "2127209806465548714",
+    "2127209441347142037",
+    "2127222274235465739",
+    "2127221772953219372",
+    "2127221598553887121",
+    "2127221323378176440",
+    "2127219415607308630",
+    "2127217327334904248",
+    "2127216597874188614",
+    "2127216424657801504",
+    "2127216204796305491",
+    "2127216127202021389",
+    "2127215106232627674",
+    "2127214691567210526",
+    "2127220399490376066",
+    "2127217495438155908",
+    "2127213525978263798",
+    "2127213213917798412",
+    "2127211157320777845",
+    "2127209997813637323",
+    "2127209747955024373"
   ],
   "cursors": {
     "profile": 0
@@ -60018,10 +60018,10 @@
       "lag": null
     },
     "apify:search": {
-      "at": "2026-11-30T01:11:56.341Z",
+      "at": "2026-11-30T02:06:31.498Z",
       "got": 39,
       "new": 31,
-      "lag": 0.02
+      "lag": 0.03
     }
   },
   "firstRunAt": "2026-08-27T16:41:04.652Z",
@@ -61811,7 +61811,7 @@
     "requests": 2
   },
   "lastAudit": {
-    "at": "2026-11-30T01:11:43.721Z",
+    "at": "2026-11-30T02:06:22.253Z",
     "mode": "public",
     "collection": {
       "returned": 39,
@@ -61822,26 +61822,25 @@
       "invalid": 0
     },
     "prefilter": {
-      "accepted": 4,
-      "rejected": 27,
+      "accepted": 1,
+      "rejected": 30,
       "reasons": {
-        "non_fbs_offer_target": 10,
-        "no_fbs_school": 10,
-        "hard_negative": 1,
-        "no_offer_term": 6
+        "no_fbs_school": 12,
+        "non_fbs_offer_target": 11,
+        "no_offer_term": 7
       }
     },
     "extraction": {
-      "accepted": 5,
-      "rejected": 4,
+      "accepted": 1,
+      "rejected": 1,
       "reasons": {
-        "author_not_recruit:no recruit fields": 4
+        "author_not_recruit:no recruit fields": 1
       }
     },
     "publicRecruiting": {
-      "at": "2026-11-30T01:11:43.721Z",
-      "latestAt": "2026-11-30T01:10:37.000Z",
-      "records": 172,
+      "at": "2026-11-30T02:06:22.253Z",
+      "latestAt": "2026-11-30T02:04:46.000Z",
+      "records": 174,
       "sources": {
         "https://sticktothemodel.com/college-recruiting/live": {
           "records": 85,
@@ -61849,11 +61848,13 @@
           "incompleteGroups": []
         },
         "https://profilefb.com/api/logos": {
-          "records": 366,
+          "records": 367,
           "unknownSchools": [
             "Alabama A&M",
+            "Alabama State",
             "Alcorn State",
             "Arkansas-Pine Bluff",
+            "BHST",
             "Bethune-Cookman",
             "Brown",
             "Bryant",
@@ -61873,6 +61874,7 @@
             "Grambling",
             "Hampton",
             "Idaho State",
+            "Incarnate Word",
             "Jackson State",
             "Lafayette",
             "Maine",
@@ -61960,39 +61962,36 @@
         },
         "apify": {
           "records": 39,
-          "from": "2026-11-29T23:56:53.194Z",
-          "to": "2026-11-30T01:11:43.721Z",
+          "from": "2026-11-30T00:56:43.721Z",
+          "to": "2026-11-30T02:06:22.253Z",
           "cost": 0,
           "atLimit": false,
           "excludedRows": 0,
           "budgetDay": "2026-11-30",
           "used": 1350,
-          "at": "2026-11-30T01:11:43.721Z",
-          "through": "2026-11-30T01:11:43.721Z",
+          "at": "2026-11-30T02:06:22.253Z",
+          "through": "2026-11-30T02:06:22.253Z",
           "gaps": [],
           "expiredThrough": null
         }
       },
-      "newOffers": 5,
-      "newCommitEvents": 4
+      "newOffers": 1,
+      "newCommitEvents": 1
     },
     "commits": {
       "stats": {
-        "candidates": 61,
+        "candidates": 62,
         "accepted": 5,
-        "rejected": 4,
+        "rejected": 1,
         "reasons": {
-          "roundup_too_long": 1,
-          "no_football_context": 1,
-          "reporter_missing_player_name": 1,
-          "reporter_missing_class_year": 1
+          "roundup_too_long": 1
         }
       }
     },
     "outcome": {
-      "acceptedEvidence": 5,
-      "rejectedCandidates": 4,
-      "brandNewOffers": 5
+      "acceptedEvidence": 1,
+      "rejectedCandidates": 1,
+      "brandNewOffers": 1
     }
   },
   "migrationVersion": 3,
@@ -68418,27 +68417,32 @@
     "2127205070555025651",
     "2127203241557667951",
     "2127202612823118308",
-    "2127202524687897031"
+    "2127202524687897031",
+    "2127220399490376066",
+    "2127217495438155908",
+    "2127213525978263798",
+    "2127209997813637323",
+    "2127209747955024373"
   ],
   "apifySearch": {
     "records": 39,
-    "from": "2026-11-29T23:56:53.194Z",
-    "to": "2026-11-30T01:11:43.721Z",
+    "from": "2026-11-30T00:56:43.721Z",
+    "to": "2026-11-30T02:06:22.253Z",
     "cost": 0,
     "atLimit": false,
     "excludedRows": 0,
     "budgetDay": "2026-11-30",
     "used": 1350,
-    "at": "2026-11-30T01:11:43.721Z",
-    "through": "2026-11-30T01:11:43.721Z",
+    "at": "2026-11-30T02:06:22.253Z",
+    "through": "2026-11-30T02:06:22.253Z",
     "gaps": [],
     "expiredThrough": null
   },
   "collectionMode": "public",
   "publicRecruiting": {
-    "at": "2026-11-30T01:11:43.721Z",
-    "latestAt": "2026-11-30T01:10:37.000Z",
-    "records": 172,
+    "at": "2026-11-30T02:06:22.253Z",
+    "latestAt": "2026-11-30T02:04:46.000Z",
+    "records": 174,
     "sources": {
       "https://sticktothemodel.com/college-recruiting/live": {
         "records": 85,
@@ -68446,11 +68450,13 @@
         "incompleteGroups": []
       },
       "https://profilefb.com/api/logos": {
-        "records": 366,
+        "records": 367,
         "unknownSchools": [
           "Alabama A&M",
+          "Alabama State",
           "Alcorn State",
           "Arkansas-Pine Bluff",
+          "BHST",
           "Bethune-Cookman",
           "Brown",
           "Bryant",
@@ -68470,6 +68476,7 @@
           "Grambling",
           "Hampton",
           "Idaho State",
+          "Incarnate Word",
           "Jackson State",
           "Lafayette",
           "Maine",
@@ -68557,20 +68564,20 @@
       },
       "apify": {
         "records": 39,
-        "from": "2026-11-29T23:56:53.194Z",
-        "to": "2026-11-30T01:11:43.721Z",
+        "from": "2026-11-30T00:56:43.721Z",
+        "to": "2026-11-30T02:06:22.253Z",
         "cost": 0,
         "atLimit": false,
         "excludedRows": 0,
         "budgetDay": "2026-11-30",
         "used": 1350,
-        "at": "2026-11-30T01:11:43.721Z",
-        "through": "2026-11-30T01:11:43.721Z",
+        "at": "2026-11-30T02:06:22.253Z",
+        "through": "2026-11-30T02:06:22.253Z",
         "gaps": [],
         "expiredThrough": null
       }
     },
-    "newOffers": 5,
-    "newCommitEvents": 4
+    "newOffers": 1,
+    "newCommitEvents": 1
   }
 }
