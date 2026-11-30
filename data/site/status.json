@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-11-30T18:57:01.845Z",
+  "generatedAt": "2026-11-30T19:57:20.356Z",
   "collectionMode": "public",
   "publicRecruiting": {
-    "at": "2026-11-30T18:56:37.121Z",
-    "latestAt": "2026-11-30T18:56:03.000Z",
-    "records": 206,
+    "at": "2026-11-30T19:56:53.900Z",
+    "latestAt": "2026-11-30T19:56:12.000Z",
+    "records": 198,
     "sources": {
       "https://sticktothemodel.com/college-recruiting/live": {
         "records": 88,
@@ -12,7 +12,7 @@
         "incompleteGroups": []
       },
       "https://profilefb.com/api/logos": {
-        "records": 392,
+        "records": 402,
         "unknownSchools": [
           "Alabama A&M",
           "Alabama State",
@@ -42,7 +42,6 @@
           "Idaho State",
           "Incarnate Word",
           "Jackson State",
-          "KILG",
           "Lafayette",
           "Maine",
           "Marist",
@@ -109,39 +108,28 @@
         "incompleteGroups": []
       },
       "https://247sports.com/Season/2027-Football/Commits/": {
-        "records": 44,
-        "unknownSchools": [
-          "LIU",
-          "Mercer",
-          "Montana State",
-          "Northern Iowa",
-          "Portland State",
-          "Stephen F. Austin"
-        ],
-        "incompleteGroups": [
-          "The latest page ends inside the seven-day window"
-        ]
+        "error": "247Sports recruit list is missing"
       },
       "https://247sports.com/Season/2027-Football/Decommits/": {
         "error": "247Sports recruit list is missing"
       },
       "apify": {
-        "records": 91,
-        "from": "2026-11-30T17:41:54.533Z",
-        "to": "2026-11-30T18:56:37.121Z",
-        "cost": 0.01215,
+        "records": 96,
+        "from": "2026-11-30T18:41:53.900Z",
+        "to": "2026-11-30T19:56:53.900Z",
+        "cost": 0.0048,
         "atLimit": false,
         "excludedRows": 0,
         "budgetDay": "2026-11-30",
-        "used": 24450,
-        "at": "2026-11-30T18:56:37.121Z",
-        "through": "2026-11-30T18:56:37.121Z",
+        "used": 29250,
+        "at": "2026-11-30T19:56:53.900Z",
+        "through": "2026-11-30T19:56:53.900Z",
         "gaps": [],
         "expiredThrough": null
       }
     },
-    "newOffers": 1,
-    "newCommitEvents": 8
+    "newOffers": 3,
+    "newCommitEvents": 6
   },
   "searchCredentials": 0,
   "searchConfigured": true,
@@ -150,7 +138,7 @@
   "lastBlockedAt": "2026-10-28T12:01:49.197Z",
   "warmedUp": true,
   "searchCoverage": {
-    "at": "2026-11-30T18:56:37.121Z"
+    "at": "2026-11-30T19:56:53.900Z"
   },
   "backfillCoverage": {
     "at": "2026-08-31T10:07:06.083Z",
@@ -172,8 +160,8 @@
   "staleSchools": [],
   "liveStaleness": null,
   "decisionCoverage": {
-    "total": 76,
-    "decided": 76,
+    "total": 79,
+    "decided": 79,
     "complete": true
   },
   "pending": {
@@ -184,7 +172,7 @@
   },
   "paginationBacklog": 0,
   "quality": {
-    "completeOffers": 5459,
+    "completeOffers": 5462,
     "incompleteOffers": 0
   },
   "frozenProfiles": [],
@@ -202,45 +190,46 @@
       "lag": null
     },
     "apify:search": {
-      "at": "2026-11-30T18:57:01.284Z",
-      "got": 91,
-      "new": 76,
+      "at": "2026-11-30T19:57:19.649Z",
+      "got": 96,
+      "new": 79,
       "lag": 0.02
     }
   },
   "audit": {
-    "at": "2026-11-30T18:56:37.121Z",
+    "at": "2026-11-30T19:56:53.900Z",
     "mode": "public",
     "collection": {
-      "returned": 91,
-      "kept": 76,
-      "duplicate": 15,
+      "returned": 96,
+      "kept": 79,
+      "duplicate": 17,
       "tooOld": 0,
       "future": 0,
       "invalid": 0
     },
     "prefilter": {
-      "accepted": 4,
+      "accepted": 7,
       "rejected": 72,
       "reasons": {
-        "non_fbs_offer_target": 28,
-        "no_fbs_school": 26,
+        "no_fbs_school": 25,
+        "non_fbs_offer_target": 16,
         "hard_negative": 4,
-        "no_offer_term": 14
+        "no_offer_term": 27
       }
     },
     "extraction": {
-      "accepted": 1,
-      "rejected": 4,
+      "accepted": 3,
+      "rejected": 6,
       "reasons": {
+        "author_not_recruit:no recruit fields": 4,
         "school_not_resolved_confidently": 1,
-        "author_not_recruit:no recruit fields": 3
+        "player_display_name_unusable": 1
       }
     },
     "publicRecruiting": {
-      "at": "2026-11-30T18:56:37.121Z",
-      "latestAt": "2026-11-30T18:56:03.000Z",
-      "records": 206,
+      "at": "2026-11-30T19:56:53.900Z",
+      "latestAt": "2026-11-30T19:56:12.000Z",
+      "records": 198,
       "sources": {
         "https://sticktothemodel.com/college-recruiting/live": {
           "records": 88,
@@ -248,7 +237,7 @@
           "incompleteGroups": []
         },
         "https://profilefb.com/api/logos": {
-          "records": 392,
+          "records": 402,
           "unknownSchools": [
             "Alabama A&M",
             "Alabama State",
@@ -278,7 +267,6 @@
             "Idaho State",
             "Incarnate Word",
             "Jackson State",
-            "KILG",
             "Lafayette",
             "Maine",
             "Marist",
@@ -345,58 +333,51 @@
           "incompleteGroups": []
         },
         "https://247sports.com/Season/2027-Football/Commits/": {
-          "records": 44,
-          "unknownSchools": [
-            "LIU",
-            "Mercer",
-            "Montana State",
-            "Northern Iowa",
-            "Portland State",
-            "Stephen F. Austin"
-          ],
-          "incompleteGroups": [
-            "The latest page ends inside the seven-day window"
-          ]
+          "error": "247Sports recruit list is missing"
         },
         "https://247sports.com/Season/2027-Football/Decommits/": {
           "error": "247Sports recruit list is missing"
         },
         "apify": {
-          "records": 91,
-          "from": "2026-11-30T17:41:54.533Z",
-          "to": "2026-11-30T18:56:37.121Z",
-          "cost": 0.01215,
+          "records": 96,
+          "from": "2026-11-30T18:41:53.900Z",
+          "to": "2026-11-30T19:56:53.900Z",
+          "cost": 0.0048,
           "atLimit": false,
           "excludedRows": 0,
           "budgetDay": "2026-11-30",
-          "used": 24450,
-          "at": "2026-11-30T18:56:37.121Z",
-          "through": "2026-11-30T18:56:37.121Z",
+          "used": 29250,
+          "at": "2026-11-30T19:56:53.900Z",
+          "through": "2026-11-30T19:56:53.900Z",
           "gaps": [],
           "expiredThrough": null
         }
       },
-      "newOffers": 1,
-      "newCommitEvents": 8
+      "newOffers": 3,
+      "newCommitEvents": 6
     },
     "commits": {
       "stats": {
         "candidates": 89,
-        "accepted": 12,
-        "rejected": 7,
+        "accepted": 16,
+        "rejected": 11,
         "reasons": {
-          "reporter_missing_player_name": 5,
-          "no_commit_event": 2
+          "no_football_context": 3,
+          "reporter_missing_player_name": 3,
+          "roundup_too_long": 1,
+          "explicit_non_fbs_target": 1,
+          "no_commit_event": 2,
+          "reporter_missing_class_year": 1
         }
       }
     },
     "outcome": {
-      "acceptedEvidence": 1,
-      "rejectedCandidates": 4,
-      "brandNewOffers": 1
+      "acceptedEvidence": 3,
+      "rejectedCandidates": 6,
+      "brandNewOffers": 3
     }
   },
   "log": [
-    "status rebuilt locally from current store on 2026-11-30T18:57:01.845Z"
+    "status rebuilt locally from current store on 2026-11-30T19:57:20.357Z"
   ]
 }
