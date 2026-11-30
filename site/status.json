@@ -1,23 +1,22 @@
 {
-  "generatedAt": "2026-11-29T23:12:06.856Z",
+  "generatedAt": "2026-11-30T00:12:09.398Z",
   "collectionMode": "public",
   "publicRecruiting": {
-    "at": "2026-11-29T23:11:52.968Z",
-    "latestAt": "2026-11-29T23:11:07.000Z",
-    "records": 149,
+    "at": "2026-11-30T00:11:53.194Z",
+    "latestAt": "2026-11-30T00:09:15.000Z",
+    "records": 157,
     "sources": {
       "https://sticktothemodel.com/college-recruiting/live": {
-        "records": 123,
+        "records": 85,
         "unknownSchools": [],
         "incompleteGroups": []
       },
       "https://profilefb.com/api/logos": {
-        "records": 391,
+        "records": 357,
         "unknownSchools": [
           "Alabama A&M",
           "Alcorn State",
           "Arkansas-Pine Bluff",
-          "BENIL",
           "Bethune-Cookman",
           "Brown",
           "Bryant",
@@ -39,7 +38,6 @@
           "Idaho State",
           "Jackson State",
           "Lafayette",
-          "Lindenwood",
           "Maine",
           "McNeese State",
           "Mercer",
@@ -53,7 +51,9 @@
           "North Carolina A&T",
           "Northern Arizona",
           "Northern Iowa",
+          "Northwestern State",
           "Penn",
+          "Portland State",
           "Prairie View A&M",
           "Presbyterian",
           "Princeton",
@@ -86,12 +86,12 @@
         "incompleteGroups": []
       },
       "https://commitodds.com/offers/": {
-        "records": 2,
+        "records": 1,
         "unknownSchools": [],
         "incompleteGroups": []
       },
       "https://commitodds.com/commits/": {
-        "records": 5,
+        "records": 4,
         "unknownSchools": [],
         "incompleteGroups": []
       },
@@ -110,27 +110,25 @@
           "Montana State",
           "Wofford"
         ],
-        "incompleteGroups": [
-          "The latest page ends inside the seven-day window"
-        ]
+        "incompleteGroups": []
       },
       "apify": {
-        "records": 42,
-        "from": "2026-11-29T21:57:01.659Z",
-        "to": "2026-11-29T23:11:52.968Z",
-        "cost": 0.0018,
+        "records": 45,
+        "from": "2026-11-29T22:56:53.194Z",
+        "to": "2026-11-30T00:11:53.194Z",
+        "cost": 0.0013499999999999999,
         "atLimit": false,
         "excludedRows": 0,
-        "budgetDay": "2026-11-29",
-        "used": 7050,
-        "at": "2026-11-29T23:11:52.968Z",
-        "through": "2026-11-29T23:11:52.968Z",
+        "budgetDay": "2026-11-30",
+        "used": 1350,
+        "at": "2026-11-30T00:11:53.194Z",
+        "through": "2026-11-30T00:11:53.194Z",
         "gaps": [],
         "expiredThrough": null
       }
     },
-    "newOffers": 0,
-    "newCommitEvents": 4
+    "newOffers": 5,
+    "newCommitEvents": 3
   },
   "searchCredentials": 0,
   "searchConfigured": true,
@@ -139,7 +137,7 @@
   "lastBlockedAt": "2026-10-28T12:01:49.197Z",
   "warmedUp": true,
   "searchCoverage": {
-    "at": "2026-11-29T23:11:52.968Z"
+    "at": "2026-11-30T00:11:53.194Z"
   },
   "backfillCoverage": {
     "at": "2026-08-31T10:07:06.083Z",
@@ -161,19 +159,19 @@
   "staleSchools": [],
   "liveStaleness": null,
   "decisionCoverage": {
-    "total": 33,
-    "decided": 33,
+    "total": 34,
+    "decided": 34,
     "complete": true
   },
   "pending": {
-    "total": 48
+    "total": 46
   },
   "profileResolution": {
     "cached": 111
   },
   "paginationBacklog": 0,
   "quality": {
-    "completeOffers": 5434,
+    "completeOffers": 5439,
     "incompleteOffers": 0
   },
   "frozenProfiles": [],
@@ -191,57 +189,56 @@
       "lag": null
     },
     "apify:search": {
-      "at": "2026-11-29T23:12:06.352Z",
-      "got": 42,
-      "new": 33,
-      "lag": 0.02
+      "at": "2026-11-30T00:12:08.959Z",
+      "got": 45,
+      "new": 34,
+      "lag": 0.05
     }
   },
   "audit": {
-    "at": "2026-11-29T23:11:52.968Z",
+    "at": "2026-11-30T00:11:53.194Z",
     "mode": "public",
     "collection": {
-      "returned": 42,
-      "kept": 33,
-      "duplicate": 9,
+      "returned": 45,
+      "kept": 34,
+      "duplicate": 11,
       "tooOld": 0,
       "future": 0,
       "invalid": 0
     },
     "prefilter": {
-      "accepted": 3,
+      "accepted": 4,
       "rejected": 30,
       "reasons": {
-        "hard_negative": 2,
-        "no_fbs_school": 16,
-        "non_fbs_offer_target": 3,
+        "no_fbs_school": 13,
+        "non_fbs_offer_target": 5,
+        "hard_negative": 3,
         "no_offer_term": 9
       }
     },
     "extraction": {
-      "accepted": 0,
-      "rejected": 3,
+      "accepted": 5,
+      "rejected": 4,
       "reasons": {
-        "author_not_recruit:no recruit fields": 3
+        "author_not_recruit:no recruit fields": 4
       }
     },
     "publicRecruiting": {
-      "at": "2026-11-29T23:11:52.968Z",
-      "latestAt": "2026-11-29T23:11:07.000Z",
-      "records": 149,
+      "at": "2026-11-30T00:11:53.194Z",
+      "latestAt": "2026-11-30T00:09:15.000Z",
+      "records": 157,
       "sources": {
         "https://sticktothemodel.com/college-recruiting/live": {
-          "records": 123,
+          "records": 85,
           "unknownSchools": [],
           "incompleteGroups": []
         },
         "https://profilefb.com/api/logos": {
-          "records": 391,
+          "records": 357,
           "unknownSchools": [
             "Alabama A&M",
             "Alcorn State",
             "Arkansas-Pine Bluff",
-            "BENIL",
             "Bethune-Cookman",
             "Brown",
             "Bryant",
@@ -263,7 +260,6 @@
             "Idaho State",
             "Jackson State",
             "Lafayette",
-            "Lindenwood",
             "Maine",
             "McNeese State",
             "Mercer",
@@ -277,7 +273,9 @@
             "North Carolina A&T",
             "Northern Arizona",
             "Northern Iowa",
+            "Northwestern State",
             "Penn",
+            "Portland State",
             "Prairie View A&M",
             "Presbyterian",
             "Princeton",
@@ -310,12 +308,12 @@
           "incompleteGroups": []
         },
         "https://commitodds.com/offers/": {
-          "records": 2,
+          "records": 1,
           "unknownSchools": [],
           "incompleteGroups": []
         },
         "https://commitodds.com/commits/": {
-          "records": 5,
+          "records": 4,
           "unknownSchools": [],
           "incompleteGroups": []
         },
@@ -334,48 +332,43 @@
             "Montana State",
             "Wofford"
           ],
-          "incompleteGroups": [
-            "The latest page ends inside the seven-day window"
-          ]
+          "incompleteGroups": []
         },
         "apify": {
-          "records": 42,
-          "from": "2026-11-29T21:57:01.659Z",
-          "to": "2026-11-29T23:11:52.968Z",
-          "cost": 0.0018,
+          "records": 45,
+          "from": "2026-11-29T22:56:53.194Z",
+          "to": "2026-11-30T00:11:53.194Z",
+          "cost": 0.0013499999999999999,
           "atLimit": false,
           "excludedRows": 0,
-          "budgetDay": "2026-11-29",
-          "used": 7050,
-          "at": "2026-11-29T23:11:52.968Z",
-          "through": "2026-11-29T23:11:52.968Z",
+          "budgetDay": "2026-11-30",
+          "used": 1350,
+          "at": "2026-11-30T00:11:53.194Z",
+          "through": "2026-11-30T00:11:53.194Z",
           "gaps": [],
           "expiredThrough": null
         }
       },
-      "newOffers": 0,
-      "newCommitEvents": 4
+      "newOffers": 5,
+      "newCommitEvents": 3
     },
     "commits": {
       "stats": {
-        "candidates": 51,
+        "candidates": 50,
         "accepted": 4,
-        "rejected": 7,
+        "rejected": 1,
         "reasons": {
-          "no_commit_event": 2,
-          "commit_school_not_tagged": 1,
-          "reporter_missing_player_name": 3,
-          "reporter_missing_class_year": 1
+          "other_sport": 1
         }
       }
     },
     "outcome": {
-      "acceptedEvidence": 0,
-      "rejectedCandidates": 3,
-      "brandNewOffers": 0
+      "acceptedEvidence": 5,
+      "rejectedCandidates": 4,
+      "brandNewOffers": 5
     }
   },
   "log": [
-    "status rebuilt locally from current store on 2026-11-29T23:12:06.856Z"
+    "status rebuilt locally from current store on 2026-11-30T00:12:09.398Z"
   ]
 }
