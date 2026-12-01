@@ -9,12 +9,15 @@ import { collectApify } from './collect/apify.js';
 import { allJobs, commitJobsDue } from './collect/queries.js';
 import { xLaneState, xLaneAfter } from './collect/x-lane.js';
 import { timelineTargets, fetchTimelines, rememberPolled, busyReporters, TIMELINE_MAX_AGE } from './collect/timelines.js';
-import { commitCandidate, newCommitDb, processCommits, upsertCommit, buildCommitView } from './commits.js';
+import { commitCandidate, newCommitDb, processCommits, upsertCommit, buildCommitView, playerStatus } from './commits.js';
+import { ingestSignings } from './signings.js';
+import { signCandidate } from './extract/signed.js';
+import { signingCycle, signingDays, earlyStart } from './signing-calendar.js';
 import { ingestOffers, hydrate, isOfferCandidate, playersNeedingProfiles, enrichPlayers } from './ingest.js';
 import { openLedger, upsert, mergeDuplicates, isVerified } from './ledger.js';
 import { settlePositions } from './resolve/coaches.js';
 import { fillPositions, fillListed } from './resolve/positions.js';
-import { SCHOOLS } from './resolve/schools.js';
+import { SCHOOLS, HANDLES } from './resolve/schools.js';
 import { decorateOffers } from './resolve/tiers.js';
 import { buildAffiliations } from './resolve/affiliations.js';
 import { newProfileCache, lookupProfiles } from './resolve/profiles.js';
@@ -64,7 +67,14 @@ export function migrateState(state) {
   return state;
 }
 
-async function collect(state, { nowMs, inputPosts, dryRun, log, db, known, profiles }) {
+export function signingTargets(db, cdb, nowMs) {
+  const days = signingDays(nowMs);
+  if (!days) return null;
+  const unsigned = new Set(cdb.events.filter((e) => playerStatus(cdb, e.playerId).state === 'committed').map((e) => e.playerId));
+  return { programs: [...HANDLES.keys()], players: db.players.filter((p) => p.handle && p.classYear === days.cycle && unsigned.has(p.id)).map((p) => p.handle) };
+}
+
+async function collect(state, { nowMs, inputPosts, dryRun, log, db, cdb, known, profiles }) {
   const sources = {};
   const posts = new Map();
   const add = (list) => { for (const post of list) if (post?.id && !posts.has(post.id)) posts.set(post.id, post); };
@@ -92,9 +102,9 @@ async function collect(state, { nowMs, inputPosts, dryRun, log, db, known, profi
   const token = process.env.APIFY_TOKEN;
   const apifyJob = token && !dryRun
     ? collectApify({ token, state: state.apify, nowMs, capUsd: Number(process.env.OFFERWIRE_APIFY_CAP_USD || 4.5), log,
-      sources: busyReporters(db.offers, db.players, nowMs) }) : null;
+      signingUsd: Number(process.env.OFFERWIRE_SIGNING_USD || 0.3), sources: busyReporters(db.offers, db.players, nowMs) }) : null;
   const targets = dryRun || process.env.OFFERWIRE_TIMELINES === '0' ? []
-    : timelineTargets({ offers: db.offers, players: db.players, known, polled: state.timelines, nowMs });
+    : timelineTargets({ offers: db.offers, players: db.players, known, polled: state.timelines, nowMs, signing: signingTargets(db, cdb, nowMs) });
   const [apify, trackers, timelines] = await Promise.allSettled([apifyJob,
     dryRun || process.env.OFFERWIRE_TRACKERS === '0' ? null : fetchPublicRecruiting(new Date(nowMs)),
     targets.length ? fetchTimelines(targets, { profiles }) : null]);
@@ -161,12 +171,19 @@ export async function main(argv = process.argv.slice(2)) {
   const pending = readJson('pending.json', { version: 2, candidates: {} });
 
   log('collect:');
-  const { posts, sources, records, directory } = await collect(state, { nowMs: started, inputPosts, dryRun, log, db, known, profiles });
+  const { posts, sources, records, directory } = await collect(state, { nowMs: started, inputPosts, dryRun, log, db, cdb, known, profiles });
   const maxAge = inputPosts ? Infinity : RECENT_MS;
   const offerSet = freshPosts(posts.filter(isOfferCandidate), state.seenPostIds, started, maxAge);
   const commitSet = freshPosts(posts.filter(commitCandidate), state.seenCommitPostIds, started, maxAge);
   state.seenPostIds = offerSet.seen.slice(-60000);
   state.seenCommitPostIds = commitSet.seen.slice(-40000);
+  const cycle = signingCycle(started);
+  const signMaxAge = inputPosts ? Infinity : Math.max(RECENT_MS, cycle ? Math.min(started - earlyStart(cycle), 10 * 864e5) : 0);
+  const signSet = freshPosts(posts.filter(signCandidate), state.seenSignPostIds, started, signMaxAge);
+  state.seenSignPostIds = signSet.seen.slice(-40000);
+  const signRetries = Object.values(pending.signings || {}).filter((c) => c.post && Date.parse(c.expiresAt) > started).map((c) => c.post);
+  const signIds = new Set(signSet.fresh.map((p) => p.id));
+  const signPosts = [...signSet.fresh, ...signRetries.filter((p) => !signIds.has(p.id))];
   const retries = Object.values(pending.candidates || {}).filter((c) => c.post && Date.parse(c.expiresAt) > started).map((c) => c.post);
   const retryIds = new Set(offerSet.fresh.map((p) => p.id));
   const offerPosts = [...offerSet.fresh, ...retries.filter((p) => !retryIds.has(p.id))];
@@ -203,6 +220,8 @@ export async function main(argv = process.argv.slice(2)) {
   }
   log(`  commits: ${commitStats.candidates} candidates, ${commitStats.accepted} accepted, ${cdb.newEvents.length} new events (${cdb.events.length} total)`);
   if (records.length) log(`  trackers: ${records.length} records, ${trackerOffers} offers not already found`);
+  const signings = await ingestSignings(signPosts, { cdb, db, affiliations, known, profiles, observedAt }, lookup);
+  if (signPosts.length) log(`  signings: ${signings.stats.candidates} candidates, ${signings.stats.accepted} accepted, ${signings.stats.events} new signings, ${signings.waiting.length} waiting`);
 
   log('profiles:');
   await lookup(playersNeedingProfiles(db, profiles, ENRICH_PER_RUN));
@@ -243,6 +262,12 @@ export async function main(argv = process.argv.slice(2)) {
   }
   const kept = Object.entries(nextPending).sort((a, b) => b[1].createdAt.localeCompare(a[1].createdAt)).slice(0, PENDING_MAX);
 
+  const nextSignings = {};
+  for (const post of signings.waiting) {
+    const expiresAt = pending.signings?.[post.id]?.expiresAt || new Date(started + PENDING_TTL).toISOString();
+    nextSignings[post.id] = { post: slim(post), createdAt: post.createdAt, expiresAt };
+  }
+
   const succeeded = Object.values(sources).some((s) => s.ok);
   const searchOk = !!(sources.apify?.ok || sources.x?.ok || sources.import?.ok);
   state.failedRuns = succeeded ? 0 : (state.failedRuns || 0) + 1;
@@ -251,6 +276,7 @@ export async function main(argv = process.argv.slice(2)) {
     at: observedAt, sources: Object.fromEntries(Object.entries(sources).map(([k, v]) => [k, { ...v, detail: undefined }])),
     offers: { ...offers.stats, samples: offers.stats.samples.slice(0, 12) },
     commits: { candidates: commitStats.candidates, accepted: commitStats.accepted, reasons: commitStats.reasons },
+    signings: { candidates: signings.stats.candidates, accepted: signings.stats.accepted, events: signings.stats.events, reasons: signings.stats.reasons },
     trackers: { records: records.length, newOffers: trackerOffers }, lookups,
   };
   state.lastAudit = { ...audit, offers: { ...audit.offers, samples: undefined } };
@@ -263,6 +289,7 @@ export async function main(argv = process.argv.slice(2)) {
 
   if (offerSet.fresh.length) appendNdjson(`raw/${day}.ndjson`, offerSet.fresh.map(slim));
   if (commitSet.fresh.length) appendNdjson(`raw/commits-${day}.ndjson`, commitSet.fresh.map(slim));
+  if (signSet.fresh.length) appendNdjson(`raw/signed-${day}.ndjson`, signSet.fresh.map(slim));
   appendNdjson(`audit/${day}.ndjson`, [audit]);
   appendNdjson(`decisions/${day}.ndjson`, [...offers.decisions.values()].map((d) => ({ ...d, at: observedAt })));
   if (db.review.length) appendNdjson('review.ndjson', db.review);
@@ -270,12 +297,12 @@ export async function main(argv = process.argv.slice(2)) {
   db.offers.sort((a, b) => new Date(b.offeredAt) - new Date(a.offeredAt));
   writeJson('offers.json', db.offers);
   writeJson('players.json', db.players);
-  writeJson('removed.json', { ...removed, blocked: [...db.blocked].sort(), offers: [...(removed.offers || []), ...db.removed] });
+  writeJson('removed.json', { ...removed, blocked: [...db.blocked].sort(), offers: [...(removed.offers || []), ...db.removed], players: [...(removed.players || []), ...(db.mergedPlayers || [])] });
   writeJson('commits.json', cdb.events);
   writeJson('watchlist.json', wl);
   writeJson('affiliations.json', affiliations);
   writeJson('profiles.json', profiles);
-  writeJson('pending.json', { version: 2, candidates: Object.fromEntries(kept) });
+  writeJson('pending.json', { version: 2, candidates: Object.fromEntries(kept), signings: Object.fromEntries(Object.entries(nextSignings).slice(-PENDING_MAX)) });
   writeJson('staff.json', staff);
   writeJson('coachbios.json', bios);
   writeSite(db, cdb, { observedAt, state, sources, audit, lines, pending: kept.length, runMs: Date.now() - started, wl });

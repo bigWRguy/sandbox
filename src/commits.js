@@ -9,6 +9,7 @@ import { looksLikeRecruit, cleanPersonName, nameKey } from './resolve/players.js
 import { byId, findSchools, SCHOOLS } from './resolve/schools.js';
 import { tierOf } from './resolve/tiers.js';
 import { ensurePlayer, schoolOnlyFromPlayerName } from './resolve/ledger.js';
+import { statusOf } from '../site/logic.js';
 
 const ORG_AUTHOR = new RegExp(NEVER_THE_RECRUIT.source + '|american|radar|rankings|classic', 'i');
 const DAY = 864e5;
@@ -30,13 +31,13 @@ export function newCommitDb(events = []) {
   return { events, eventMap, newEvents: [] };
 }
 
+export function playerStatus(cdb, playerId) {
+  return statusOf(cdb.events.filter((e) => e.playerId === playerId)
+    .map((e) => ({ kind: e.kind, school: e.schoolId, at: Date.parse(e.at) })));
+}
+
 export function currentCommitSchool(cdb, playerId) {
-  let latest = null;
-  for (const e of cdb.events) {
-    if (e.playerId !== playerId) continue;
-    if (!latest || new Date(e.at) > new Date(latest.at)) latest = e;
-  }
-  return latest && latest.kind === 'commit' ? latest.schoolId : null;
+  return playerStatus(cdb, playerId).school;
 }
 
 function knownPlayerByName(db, name) {
@@ -254,12 +255,13 @@ export function processCommits(posts, { cdb, db, affiliations, known, observedAt
 
 export function buildCommitView(cdb, db, limit = 5000) {
   const playerById = new Map(db.players.map((p) => [p.id, p]));
+  const moves = cdb.events.filter((e) => e.kind !== 'signed');
   const latestByPlayer = new Map();
-  for (const e of cdb.events) {
+  for (const e of moves) {
     const cur = latestByPlayer.get(e.playerId);
     if (!cur || new Date(e.at) > new Date(cur.at)) latestByPlayer.set(e.playerId, e);
   }
-  const rows = [...cdb.events].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, limit).map((e) => {
+  const rows = [...moves].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, limit).map((e) => {
     const p = playerById.get(e.playerId) || {};
     const school = byId.get(e.schoolId);
     const from = e.flipFrom ? byId.get(e.flipFrom) : null;
@@ -287,10 +289,11 @@ export function buildCommitView(cdb, db, limit = 5000) {
   return {
     generatedAt: new Date().toISOString(),
     counts: {
-      events: cdb.events.length,
-      commits: cdb.events.filter((e) => e.kind === 'commit').length,
-      decommits: cdb.events.filter((e) => e.kind === 'decommit').length,
-      players: new Set(cdb.events.map((e) => e.playerId)).size,
+      events: moves.length,
+      commits: moves.filter((e) => e.kind === 'commit').length,
+      decommits: moves.filter((e) => e.kind === 'decommit').length,
+      signed: cdb.events.length - moves.length,
+      players: new Set(moves.map((e) => e.playerId)).size,
     },
     events: rows,
   };

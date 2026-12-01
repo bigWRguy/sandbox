@@ -1,6 +1,7 @@
 import { byId } from './resolve/schools.js';
 import { tierOf } from './resolve/tiers.js';
 import { looksLikeRecruit } from './resolve/players.js';
+import { statusOf } from '../site/logic.js';
 
 const JUCO = /\bjucos?\b|junior college|community college/i;
 const FEED = 'public recruiting feed';
@@ -63,7 +64,19 @@ export function buildBoard(offers, players, commits, generatedAt = new Date().to
     })];
   }).sort((a, b) => b.t - a.t);
   const offerRows = rows(offers, 'offeredAt', (row) => ({ u: !row.evidence.some((e) => e.attribution?.check === 'confirmed') }));
-  const commitRows = rows(commits, 'at', (row) => ({ d: row.kind === 'decommit', f: row.flipFrom }));
+  const commitRows = rows(commits, 'at', (row) => ({ d: row.kind === 'decommit', g: row.kind === 'signed', f: row.flipFrom }));
+  const moves = new Map();
+  for (const row of commits) {
+    if (!moves.has(row.playerId)) moves.set(row.playerId, []);
+    moves.get(row.playerId).push({ kind: row.kind, school: row.schoolId, at: Date.parse(row.at) });
+  }
+  for (const [id, events] of moves) {
+    if (!index.has(id)) continue;
+    const status = statusOf(events);
+    if (status.state === 'open') continue;
+    Object.assign(list[index.get(id)], { x: status.state === 'signed' ? 's' : 'c', xs: status.school });
+    used.add(status.school);
+  }
   for (const row of commitRows) if (row.f) used.add(row.f);
   const schools = Object.fromEntries([...used].sort().map((id) => {
     const school = byId.get(id);

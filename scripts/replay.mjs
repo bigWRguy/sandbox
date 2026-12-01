@@ -5,6 +5,8 @@ import { DATA, readJson, writeJson } from '../src/lib/store.js';
 import { ingestOffers, isOfferCandidate, hydrate, enrichPlayers, playersNeedingProfiles } from '../src/ingest.js';
 import { openLedger, mergeDuplicates } from '../src/ledger.js';
 import { commitCandidate, newCommitDb, processCommits } from '../src/commits.js';
+import { ingestSignings } from '../src/signings.js';
+import { signCandidate } from '../src/extract/signed.js';
 import { knownAccounts, writeSite } from '../src/pipeline.js';
 import { buildAffiliations } from '../src/resolve/affiliations.js';
 import { newProfileCache, lookupProfiles } from '../src/resolve/profiles.js';
@@ -34,9 +36,10 @@ const before = { offers: db.offers.length, players: db.players.length, commits: 
 
 const offerPosts = new Map();
 const commitPosts = new Map();
+const signPosts = new Map();
 const rawDir = path.join(DATA, 'raw');
 for (const file of fs.existsSync(rawDir) ? fs.readdirSync(rawDir).sort() : []) {
-  const day = file.replace(/^commits-/, '').slice(0, 10);
+  const day = file.match(/\d{4}-\d{2}-\d{2}/)?.[0] || '';
   if (day < from || day > to) continue;
   const lines = readline.createInterface({ input: fs.createReadStream(path.join(rawDir, file)), crlfDelay: Infinity });
   for await (const line of lines) {
@@ -46,6 +49,7 @@ for (const file of fs.existsSync(rawDir) ? fs.readdirSync(rawDir).sort() : []) {
     if (!post.id || !post.createdAt) continue;
     if (!offerPosts.has(post.id) && isOfferCandidate(post)) offerPosts.set(post.id, post);
     if (!commitPosts.has(post.id) && commitCandidate(post)) commitPosts.set(post.id, post);
+    if (!signPosts.has(post.id) && signCandidate(post)) signPosts.set(post.id, post);
   }
 }
 const ordered = (map) => [...map.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
@@ -70,6 +74,8 @@ console.log(`pass 2: ${second.stats.accepted} more posts recorded, ${db.newOffer
 
 const commits = processCommits(ordered(commitPosts).map((p) => hydrate(p, profiles)), { cdb, db, affiliations, known, observedAt, audit: {} });
 console.log(`commits: ${commits.accepted} accepted, ${cdb.newEvents.length} new events`);
+const signings = await ingestSignings(ordered(signPosts), { cdb, db, affiliations, known, profiles, observedAt }, lookup);
+console.log(`signings: ${signPosts.size} posts, ${signings.stats.accepted} accepted, ${signings.stats.events} new signings`);
 
 const swept = pruneOffers(db.offers, staff, known, bios, bioVeto);
 db.offers = swept.kept;
@@ -100,7 +106,7 @@ if (write) {
   db.offers.sort((a, b) => new Date(b.offeredAt) - new Date(a.offeredAt));
   writeJson('offers.json', db.offers);
   writeJson('players.json', db.players);
-  writeJson('removed.json', { ...removed, blocked: [...db.blocked].sort(), offers: [...(removed.offers || []), ...db.removed] });
+  writeJson('removed.json', { ...removed, blocked: [...db.blocked].sort(), offers: [...(removed.offers || []), ...db.removed], players: [...(removed.players || []), ...(db.mergedPlayers || [])] });
   writeJson('commits.json', cdb.events);
   writeJson('affiliations.json', affiliations);
   writeJson('staff.json', staff);

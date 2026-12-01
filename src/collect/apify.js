@@ -1,18 +1,20 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { normalizeApifyPosts } from './apify-posts.js';
-import { tierQueries, withWindow } from './apify-queries.js';
+import { tierQueries, signingQueries, withWindow } from './apify-queries.js';
+import { signingDays } from '../signing-calendar.js';
 
 const API = 'https://api.apify.com/v2';
 export const ACTOR = 'Z5bVbtCKG1DTk1oVb';
 export const PRICE_USD = 0.00015;
 export const TIER_ORDER = ['offers', 'commits', 'extra'];
-const DEFAULT_RATE = { offers: 25, commits: 10, extra: 12 };
+const DEFAULT_RATE = { offers: 25, commits: 10, extra: 12, signing: 400 };
 const HOUR = 3600e3;
 const DAY = 864e5;
 const LAG = 4 * 60e3;
 const MIN_WINDOW = 20 * 60e3;
 const MAX_WINDOW = 12 * HOUR;
 const MAX_AGE = 48 * HOUR;
+const SIGNING_MAX_AGE = 6 * DAY;
 const FIRST_WINDOW = 2 * HOUR;
 const MIN_CHARGE = 0.002;
 const TIER_SHARE = { offers: 1, commits: 0.3, extra: 0.35 };
@@ -36,11 +38,20 @@ export function budgetPlan({ usedUsd, capUsd, cycleEnd, nowMs, spentToday = 0 })
   return { remainingUsd: remaining, daysLeft, dailyUsd, allowanceUsd: Math.max(0, Math.min(remaining, released - spentToday)) };
 }
 
-export function tierWindow(prior = {}, nowMs, tier, allowanceUsd, queryCount = 1) {
+export function signingAllowance({ days, nowMs, spent = 0, dailyUsd, remainingUsd }) {
+  if (!days) return 0;
+  const target = nowMs - days.start < 3 * DAY ? dailyUsd : dailyUsd / 4;
+  const released = target * Math.min(1, dayShare(nowMs) + 0.25) - spent;
+  return Math.max(0, Math.min(released, remainingUsd * 0.25));
+}
+
+export function tierWindow(prior = {}, nowMs, tier, allowanceUsd, queryCount = 1, start = null) {
   const to = nowMs - LAG;
   const through = Date.parse(prior.through);
   let from = Number.isFinite(through) ? through : to - FIRST_WINDOW;
-  const expired = from < to - MAX_AGE ? to - MAX_AGE : null;
+  if (start && (!Number.isFinite(through) || through < start)) from = start;
+  const maxAge = start ? SIGNING_MAX_AGE : MAX_AGE;
+  const expired = from < to - maxAge ? to - maxAge : null;
   if (expired) from = expired;
   if (to - from < MIN_WINDOW) return { skip: 'not_due', from, to, expired };
   const rate = Math.max(prior.rate > 0 ? prior.rate : DEFAULT_RATE[tier], DEFAULT_RATE[tier] / 2);
@@ -102,7 +113,7 @@ async function searchAll(request, queries, options) {
     message: first.message, skipped: skippedQueries(again.message, missed).length };
 }
 
-export async function collectApify({ token, state = {}, nowMs = Date.now(), capUsd = 4.5, fetchImpl = fetch, log = () => {}, sources = [] }) {
+export async function collectApify({ token, state = {}, nowMs = Date.now(), capUsd = 4.5, signingUsd = 0.3, fetchImpl = fetch, log = () => {}, sources = [] }) {
   const request = client(token, fetchImpl);
   const usage = await accountUsage(request);
   const day = new Date(nowMs).toISOString().slice(0, 10);
@@ -110,18 +121,22 @@ export async function collectApify({ token, state = {}, nowMs = Date.now(), capU
   const next = { ...state, day, spentToday: spend, tierSpend: state.day === day ? { ...(state.tierSpend || {}) } : {},
     tiers: { ...(state.tiers || {}) }, lastError: null };
   const cap = Math.min(capUsd, usage.accountCapUsd ?? capUsd);
-  const plan = budgetPlan({ usedUsd: usage.usedUsd, capUsd: cap, cycleEnd: usage.cycleEnd, nowMs, spentToday: spend });
+  const plan = budgetPlan({ usedUsd: usage.usedUsd, capUsd: cap, cycleEnd: usage.cycleEnd, nowMs, spentToday: Math.max(0, spend - (next.tierSpend.signing || 0)) });
+  const days = signingDays(nowMs);
   next.budget = { usedUsd: +usage.usedUsd.toFixed(4), capUsd: cap, cycleEnd: usage.cycleEnd, dailyUsd: +plan.dailyUsd.toFixed(4), checkedAt: new Date(nowMs).toISOString() };
   log(`  apify: $${usage.usedUsd.toFixed(2)} of $${cap.toFixed(2)} used this cycle, ${plan.daysLeft} day(s) left, $${plan.allowanceUsd.toFixed(4)} available now`);
-  const queries = tierQueries(sources);
+  const queries = { ...tierQueries(sources), signing: days ? signingQueries() : [] };
   const posts = new Map();
   let allowance = plan.allowanceUsd;
-  for (const tier of TIER_ORDER) {
+  let remaining = plan.remainingUsd;
+  for (const tier of days ? ['signing', ...TIER_ORDER] : TIER_ORDER) {
     const prior = next.tiers[tier] || {};
     const released = plan.dailyUsd * Math.min(1, dayShare(nowMs) + 0.12);
-    const tierAllowance = tier === 'offers' ? allowance : Math.min(allowance, Math.max(0, released * TIER_SHARE[tier] - (next.tierSpend[tier] || 0)));
-    const window = tierWindow(prior, nowMs, tier, tierAllowance, queries[tier].length);
-    if (window.expired) log(`  apify ${tier}: posts older than 48h before ${new Date(window.expired).toISOString()} were never searched`);
+    const tierAllowance = tier === 'signing'
+      ? signingAllowance({ days, nowMs, spent: next.tierSpend.signing || 0, dailyUsd: signingUsd, remainingUsd: remaining })
+      : tier === 'offers' ? Math.min(allowance, remaining) : Math.min(allowance, remaining, Math.max(0, released * TIER_SHARE[tier] - (next.tierSpend[tier] || 0)));
+    const window = tierWindow(prior, nowMs, tier, tierAllowance, queries[tier].length, tier === 'signing' ? days.start : null);
+    if (window.expired) log(`  apify ${tier}: posts before ${new Date(window.expired).toISOString()} were too old and never searched`);
     if (window.skip) {
       next.tiers[tier] = { ...prior, through: new Date(window.from).toISOString(), skipped: window.skip };
       if (window.skip === 'budget') log(`  apify ${tier}: waiting for budget (window kept from ${new Date(window.from).toISOString()})`);
@@ -138,7 +153,8 @@ export async function collectApify({ token, state = {}, nowMs = Date.now(), capU
       break;
     }
     const cost = result.rows.length * PRICE_USD;
-    allowance = Math.max(0, allowance - cost);
+    if (tier !== 'signing') allowance = Math.max(0, allowance - cost);
+    remaining = Math.max(0, remaining - cost);
     next.spentToday = +(next.spentToday + cost).toFixed(5);
     next.tierSpend[tier] = +((next.tierSpend[tier] || 0) + cost).toFixed(5);
     const perInput = new Map();

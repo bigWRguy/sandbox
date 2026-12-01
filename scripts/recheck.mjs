@@ -123,7 +123,7 @@ for (const event of cdb.events) {
     || cdb.events.some((other) => other.playerId === event.playerId && other.flipFrom === event.schoolId);
   const evidence = [];
   for (const item of event.evidence) {
-    if (item.via === 'public recruiting feed' || flip) { evidence.push(item); continue; }
+    if (item.via === 'public recruiting feed' || flip || item.attribution?.schoolEvidenceType === 'official_account') { evidence.push(item); continue; }
     const result = verifySchool(fullText(item), event.schoolId, 'commit');
     if (result) evidence.push({ ...item, attribution: { ...item.attribution, check: result.check } });
   }
@@ -271,7 +271,7 @@ if (write) {
   writeJson('offers.json', db.offers);
   writeJson('players.json', db.players);
   writeJson('commits.json', cdb.events);
-  writeJson('removed.json', { ...removed, blocked: [...db.blocked].sort(), offers: [...(removed.offers || []), ...db.removed] });
+  writeJson('removed.json', { ...removed, blocked: [...db.blocked].sort(), offers: [...(removed.offers || []), ...db.removed], players: [...(removed.players || []), ...(db.mergedPlayers || [])] });
   const state = readJson('state.json', {});
   writeSite(db, cdb, { observedAt: state.collectedAt || observedAt, state, sources: { recheck: { ok: true } }, audit: state.lastAudit || { sources: {} }, lines: [`records rechecked ${observedAt}`], pending: 0, runMs: 0, wl: readJson('watchlist.json', { handles: {} }) });
   console.log('written');

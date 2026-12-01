@@ -148,6 +148,7 @@ function mergeRepeatedIds(db) {
   for (const player of db.players) {
     const kept = first.get(player.id);
     if (!kept) { first.set(player.id, player); players.push(player); continue; }
+    (db.mergedPlayers ||= []).push({ ...player, reason: 'repeated_id', mergedInto: kept.id });
     mergeInto(kept, player);
     kept.aliases = [...new Set([...(kept.aliases || []), ...(player.aliases || [])])];
   }
@@ -168,6 +169,8 @@ export function mergeDuplicates(db, commits = []) {
       || (b.handle ? 1 : 0) - (a.handle ? 1 : 0) || (counts.get(b.id) || 0) - (counts.get(a.id) || 0));
     const keep = ranked[0];
     for (const other of ranked.slice(1)) {
+      (db.mergedPlayers ||= []).push({ ...other, reason: 'merged_into', mergedInto: keep.id });
+      keep.mergedIds = [...new Set([...(keep.mergedIds || []), other.id, ...(other.mergedIds || [])])];
       mergeInto(keep, other);
       keep.aliases = [...new Set([...(keep.aliases || []), ...(other.aliases || [])])];
       if (other.firstSeen < keep.firstSeen) keep.firstSeen = other.firstSeen;

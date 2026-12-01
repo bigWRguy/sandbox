@@ -7,6 +7,8 @@ import { pathToFileURL } from 'node:url';
 const root = path.resolve(import.meta.dirname, '..');
 const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'smoke-'));
 for (const dir of ['src', 'config']) fs.cpSync(path.join(root, dir), path.join(sandbox, dir), { recursive: true });
+fs.mkdirSync(path.join(sandbox, 'site'));
+fs.copyFileSync(path.join(root, 'site', 'logic.js'), path.join(sandbox, 'site', 'logic.js'));
 fs.writeFileSync(path.join(sandbox, 'package.json'), '{"type":"module"}');
 fs.mkdirSync(path.join(sandbox, 'data'));
 const write = (name, value) => fs.writeFileSync(path.join(sandbox, 'data', name), JSON.stringify(value));

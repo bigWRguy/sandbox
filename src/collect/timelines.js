@@ -30,7 +30,7 @@ export function reportingAccounts(offers, players, known = new Set(), nowMs = Da
   return [...new Set([...busyReporters(offers, players, nowMs).slice(0, 40), ...known])];
 }
 
-export function timelineTargets({ offers, players, known, polled = {}, nowMs = Date.now(), sources = 25, recruits = 80 }) {
+export function timelineTargets({ offers, players, known, polled = {}, nowMs = Date.now(), sources = 25, recruits = 80, signing = null }) {
   const due = (handle, every) => nowMs - (Date.parse(polled[handle]) || 0) >= every;
   const oldestFirst = (a, b) => (Date.parse(polled[a]) || 0) - (Date.parse(polled[b]) || 0);
   const reporters = reportingAccounts(offers, players, known, nowMs).filter((h) => due(h, SOURCE_REFRESH)).sort(oldestFirst).slice(0, sources);
@@ -39,11 +39,15 @@ export function timelineTargets({ offers, players, known, polled = {}, nowMs = D
     const at = Date.parse(offer.offeredAt);
     if (nowMs - at <= ACTIVE_WINDOW && at > (latest.get(offer.playerId) || 0)) latest.set(offer.playerId, at);
   }
-  const taken = new Set(reporters);
+  const urgent = signing ? [
+    ...signing.programs.map((h) => h.toLowerCase()).filter((h) => due(h, 3 * 3600e3)).sort(oldestFirst).slice(0, 70),
+    ...signing.players.filter((h) => due(h, 8 * 3600e3)).sort(oldestFirst).slice(0, 60),
+  ] : [];
+  const taken = new Set([...urgent, ...reporters]);
   const active = players.filter((p) => p.handle && latest.has(p.id) && !taken.has(p.handle) && due(p.handle, PLAYER_REFRESH))
     .sort((a, b) => oldestFirst(a.handle, b.handle) || latest.get(b.id) - latest.get(a.id))
-    .slice(0, recruits).map((p) => p.handle);
-  return [...reporters, ...active];
+    .slice(0, signing ? recruits / 2 : recruits).map((p) => p.handle);
+  return [...new Set([...urgent, ...reporters, ...active])];
 }
 
 export function timelinePost(status) {

@@ -64,4 +64,14 @@ export function tierQueries(sources = []) {
   };
 }
 
+export function signingQueries() {
+  const official = SCHOOLS.flatMap((s) => [s.handle, ...s.altHandles]).map((h) => 'from:' + h);
+  const mentions = SCHOOLS.map((s) => '@' + s.handle);
+  return [
+    ...packQueries('(signed OR signing OR signee OR welcome OR NLI OR "letter of intent")', official),
+    ...packQueries('(signed OR "letter of intent")', mentions, '-basketball -baseball -softball -volleyball -soccer'),
+    single(['"officially signed"', '"signed my letter of intent"', '"signed my NLI"', '"i have signed"', '"signed to play football"', '"pen to paper"'], FOOTBALL + ' ' + OTHER_SPORTS),
+  ];
+}
+
 export const withWindow = (query, from, to) => `${query} since_time:${Math.floor(from / 1000)} until_time:${Math.floor(to / 1000)}`;
