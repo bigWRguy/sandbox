@@ -1,37 +1,35 @@
 {
-  "generatedAt": "2026-11-30T23:57:11.206Z",
+  "generatedAt": "2026-12-01T00:57:03.601Z",
   "collectionMode": "public",
   "publicRecruiting": {
-    "at": "2026-11-30T23:56:48.085Z",
-    "latestAt": "2026-11-30T23:56:11.000Z",
-    "records": 237,
+    "at": "2026-12-01T00:56:44.241Z",
+    "latestAt": "2026-12-01T00:56:41.000Z",
+    "records": 224,
     "sources": {
       "https://sticktothemodel.com/college-recruiting/live": {
-        "records": 88,
+        "records": 65,
         "unknownSchools": [],
         "incompleteGroups": []
       },
       "https://profilefb.com/api/logos": {
-        "records": 413,
+        "records": 368,
         "unknownSchools": [
-          "Alabama A&M",
           "Alabama State",
           "Alcorn State",
           "Arkansas-Pine Bluff",
-          "BETHY",
-          "BLINN",
+          "BHST",
           "Bethune-Cookman",
-          "Brown",
           "Bryant",
           "Butler",
+          "CRWN",
           "Cal Poly",
           "Central Arkansas",
           "Central Connecticut",
           "Charleston Southern",
           "Chattanooga",
           "Dartmouth",
+          "Delaware State",
           "Drake",
-          "East Tennessee State",
           "Eastern Illinois",
           "Eastern Kentucky",
           "Florida A&M",
@@ -39,16 +37,13 @@
           "Gardner-Webb",
           "Georgetown",
           "Grambling",
-          "Hampton",
           "Howard",
           "Idaho State",
           "Incarnate Word",
           "Jackson State",
-          "KILG",
           "Lafayette",
           "Maine",
           "Marist",
-          "McNeese State",
           "Mercer",
           "Mercyhurst",
           "Mississippi Valley State",
@@ -66,7 +61,6 @@
           "Northwestern State",
           "Penn",
           "Portland State",
-          "Prairie View A&M",
           "Presbyterian",
           "Princeton",
           "Rhode Island",
@@ -83,7 +77,6 @@
           "Stonehill",
           "Stony Brook",
           "Tennessee State",
-          "Texas Southern",
           "Towson",
           "UT Martin",
           "Utah Tech",
@@ -113,15 +106,7 @@
         "incompleteGroups": []
       },
       "https://247sports.com/Season/2027-Football/Commits/": {
-        "records": 47,
-        "unknownSchools": [
-          "Montana State",
-          "Portland State",
-          "Stephen F. Austin"
-        ],
-        "incompleteGroups": [
-          "The latest page ends inside the seven-day window"
-        ]
+        "error": "247Sports recruit list is missing"
       },
       "https://247sports.com/Season/2027-Football/Decommits/": {
         "records": 43,
@@ -140,21 +125,21 @@
       },
       "apify": {
         "records": 96,
-        "from": "2026-11-30T22:42:00.582Z",
-        "to": "2026-11-30T23:56:48.085Z",
-        "cost": 0.010199999999999999,
+        "from": "2026-11-30T23:41:48.085Z",
+        "to": "2026-12-01T00:56:44.241Z",
+        "cost": 0.006599999999999999,
         "atLimit": false,
         "excludedRows": 0,
-        "budgetDay": "2026-11-30",
-        "used": 61350,
-        "at": "2026-11-30T23:56:48.085Z",
-        "through": "2026-11-30T23:56:48.085Z",
+        "budgetDay": "2026-12-01",
+        "used": 6600,
+        "at": "2026-12-01T00:56:44.241Z",
+        "through": "2026-12-01T00:56:44.241Z",
         "gaps": [],
         "expiredThrough": null
       }
     },
-    "newOffers": 1,
-    "newCommitEvents": 3
+    "newOffers": 2,
+    "newCommitEvents": 5
   },
   "searchCredentials": 0,
   "searchConfigured": true,
@@ -163,7 +148,7 @@
   "lastBlockedAt": "2026-10-28T12:01:49.197Z",
   "warmedUp": true,
   "searchCoverage": {
-    "at": "2026-11-30T23:56:48.085Z"
+    "at": "2026-12-01T00:56:44.241Z"
   },
   "backfillCoverage": {
     "at": "2026-08-31T10:07:06.083Z",
@@ -185,19 +170,19 @@
   "staleSchools": [],
   "liveStaleness": null,
   "decisionCoverage": {
-    "total": 80,
-    "decided": 80,
+    "total": 86,
+    "decided": 86,
     "complete": true
   },
   "pending": {
-    "total": 39
+    "total": 37
   },
   "profileResolution": {
     "cached": 111
   },
   "paginationBacklog": 0,
   "quality": {
-    "completeOffers": 5471,
+    "completeOffers": 5473,
     "incompleteOffers": 0
   },
   "frozenProfiles": [],
@@ -215,72 +200,70 @@
       "lag": null
     },
     "apify:search": {
-      "at": "2026-11-30T23:57:10.551Z",
+      "at": "2026-12-01T00:57:03.097Z",
       "got": 96,
-      "new": 80,
-      "lag": 0.02
+      "new": 86,
+      "lag": 0.01
     }
   },
   "audit": {
-    "at": "2026-11-30T23:56:48.085Z",
+    "at": "2026-12-01T00:56:44.241Z",
     "mode": "public",
     "collection": {
       "returned": 96,
-      "kept": 80,
-      "duplicate": 16,
+      "kept": 86,
+      "duplicate": 10,
       "tooOld": 0,
       "future": 0,
       "invalid": 0
     },
     "prefilter": {
-      "accepted": 7,
-      "rejected": 73,
+      "accepted": 4,
+      "rejected": 82,
       "reasons": {
-        "non_fbs_offer_target": 28,
-        "no_fbs_school": 37,
-        "hard_negative": 5,
-        "no_offer_term": 3
+        "no_fbs_school": 41,
+        "non_fbs_offer_target": 27,
+        "hard_negative": 1,
+        "no_offer_term": 13
       }
     },
     "extraction": {
-      "accepted": 1,
-      "rejected": 7,
+      "accepted": 2,
+      "rejected": 4,
       "reasons": {
-        "author_not_recruit:no recruit fields": 5,
-        "school_not_resolved_confidently": 2
+        "author_not_recruit:no recruit fields": 3,
+        "player_display_name_unusable": 1
       }
     },
     "publicRecruiting": {
-      "at": "2026-11-30T23:56:48.085Z",
-      "latestAt": "2026-11-30T23:56:11.000Z",
-      "records": 237,
+      "at": "2026-12-01T00:56:44.241Z",
+      "latestAt": "2026-12-01T00:56:41.000Z",
+      "records": 224,
       "sources": {
         "https://sticktothemodel.com/college-recruiting/live": {
-          "records": 88,
+          "records": 65,
           "unknownSchools": [],
           "incompleteGroups": []
         },
         "https://profilefb.com/api/logos": {
-          "records": 413,
+          "records": 368,
           "unknownSchools": [
-            "Alabama A&M",
             "Alabama State",
             "Alcorn State",
             "Arkansas-Pine Bluff",
-            "BETHY",
-            "BLINN",
+            "BHST",
             "Bethune-Cookman",
-            "Brown",
             "Bryant",
             "Butler",
+            "CRWN",
             "Cal Poly",
             "Central Arkansas",
             "Central Connecticut",
             "Charleston Southern",
             "Chattanooga",
             "Dartmouth",
+            "Delaware State",
             "Drake",
-            "East Tennessee State",
             "Eastern Illinois",
             "Eastern Kentucky",
             "Florida A&M",
@@ -288,16 +271,13 @@
             "Gardner-Webb",
             "Georgetown",
             "Grambling",
-            "Hampton",
             "Howard",
             "Idaho State",
             "Incarnate Word",
             "Jackson State",
-            "KILG",
             "Lafayette",
             "Maine",
             "Marist",
-            "McNeese State",
             "Mercer",
             "Mercyhurst",
             "Mississippi Valley State",
@@ -315,7 +295,6 @@
             "Northwestern State",
             "Penn",
             "Portland State",
-            "Prairie View A&M",
             "Presbyterian",
             "Princeton",
             "Rhode Island",
@@ -332,7 +311,6 @@
             "Stonehill",
             "Stony Brook",
             "Tennessee State",
-            "Texas Southern",
             "Towson",
             "UT Martin",
             "Utah Tech",
@@ -362,15 +340,7 @@
           "incompleteGroups": []
         },
         "https://247sports.com/Season/2027-Football/Commits/": {
-          "records": 47,
-          "unknownSchools": [
-            "Montana State",
-            "Portland State",
-            "Stephen F. Austin"
-          ],
-          "incompleteGroups": [
-            "The latest page ends inside the seven-day window"
-          ]
+          "error": "247Sports recruit list is missing"
         },
         "https://247sports.com/Season/2027-Football/Decommits/": {
           "records": 43,
@@ -389,39 +359,42 @@
         },
         "apify": {
           "records": 96,
-          "from": "2026-11-30T22:42:00.582Z",
-          "to": "2026-11-30T23:56:48.085Z",
-          "cost": 0.010199999999999999,
+          "from": "2026-11-30T23:41:48.085Z",
+          "to": "2026-12-01T00:56:44.241Z",
+          "cost": 0.006599999999999999,
           "atLimit": false,
           "excludedRows": 0,
-          "budgetDay": "2026-11-30",
-          "used": 61350,
-          "at": "2026-11-30T23:56:48.085Z",
-          "through": "2026-11-30T23:56:48.085Z",
+          "budgetDay": "2026-12-01",
+          "used": 6600,
+          "at": "2026-12-01T00:56:44.241Z",
+          "through": "2026-12-01T00:56:44.241Z",
           "gaps": [],
           "expiredThrough": null
         }
       },
-      "newOffers": 1,
-      "newCommitEvents": 3
+      "newOffers": 2,
+      "newCommitEvents": 5
     },
     "commits": {
       "stats": {
-        "candidates": 98,
-        "accepted": 2,
-        "rejected": 1,
+        "candidates": 92,
+        "accepted": 6,
+        "rejected": 6,
         "reasons": {
-          "reporter_missing_class_year": 1
+          "juco_or_transfer": 2,
+          "no_commit_event": 1,
+          "no_football_context": 1,
+          "reporter_missing_player_name": 2
         }
       }
     },
     "outcome": {
-      "acceptedEvidence": 1,
-      "rejectedCandidates": 7,
-      "brandNewOffers": 1
+      "acceptedEvidence": 2,
+      "rejectedCandidates": 4,
+      "brandNewOffers": 2
     }
   },
   "log": [
-    "status rebuilt locally from current store on 2026-11-30T23:57:11.206Z"
+    "status rebuilt locally from current store on 2026-12-01T00:57:03.601Z"
   ]
 }
