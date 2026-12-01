@@ -9,6 +9,7 @@ const FUTURE = /\b(?:will|won'?t|gonna|going\s+to|plans?\s+to|planning\s+to|set\
 const STALE = new RegExp(String.raw`\b(?:mid|early|late)[-\s]+(?:${MONTHS}|summer|spring|winter|fall)\b|\b(?:this|last)\s+(?:summer|spring|winter|offseason|year|month)\b|\b(?:in|on|back\s+in|during|since|originally)\s+(?:${MONTHS})\b|\b\d+\s+(?:days?|weeks?|months?|years?)\s+ago\b|\bsince\b|\bback\s+in\b|\bearlier\s+this\b|\bover\s+the\s+summer\b|\bprevious(?:ly)?\b|\bformer(?:ly)?\b|\boriginally\b`, 'i');
 
 const STATUS_BEFORE = /\b(?:is|are|was|were|be|been|being|currently|already|still|remains?|remained|previously|formerly|who(?:'s|’s)?|that(?:'s|’s)?|which|once|ever|never|not|until|unless|if|when|whether|should|would|could)\s*(?:\w+\s+){0,2}$/i;
+const SPECULATION = /\bwhere\s+(?:does|do|will|should)\b|\bvote\s+(?:in|below)\b|\bwho\s+lands\b/i;
 const FIRST_PERSON_BEFORE = /\b(?:i|i'm|i’m|im|i\s+am|am)\s*(?:\w+\s+){0,2}$/i;
 const PERFECT_BEFORE = /\b(?:has|have|just|officially|verbally|now|also|had)\s+(?:verbally\s+)?$/i;
 const NAME_BEFORE = /\b[A-Z][\p{L}'’.-]+\s+[A-Z][\p{L}'’.-]+(?:\s+(?:Jr\.?|Sr\.?|II|III|IV))?\s*$/u;
@@ -48,7 +49,7 @@ export function commitSignals(text, voice) {
   const out = [];
   for (const [index, sentence] of sentences(src).entries()) {
     if (!COMMIT_HINT.test(sentence)) continue;
-    if (FUTURE.test(sentence)) continue;
+    if (FUTURE.test(sentence) || SPECULATION.test(sentence)) continue;
     if (/\?\s*$/.test(sentence) && QUESTION_START.test(sentence)) continue;
 
     const guard = (m, { needsPerfectOrName = false } = {}) => {
