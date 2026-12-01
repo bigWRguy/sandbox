@@ -1,36 +1,5 @@
 {
   "seenPostIds": [
-    "2118457294199341549",
-    "2118455424991068447",
-    "2118455380317475111",
-    "2118455204567978266",
-    "2118452573888020936",
-    "2118452160279241146",
-    "2118451746599039130",
-    "2118451511273619769",
-    "2118450511234150864",
-    "2118448797441225132",
-    "2118447942214328777",
-    "2118446001656660252",
-    "2118445063269392685",
-    "2118457868294979829",
-    "2118436500626956718",
-    "2118478447664402686",
-    "2118347439946252630",
-    "2118466285629567260",
-    "2118481695666024861",
-    "2118480792988823833",
-    "2118480261323145271",
-    "2118479535389733266",
-    "2118478469025902627",
-    "2118474706466509004",
-    "2118392392378147059",
-    "2118473841966027103",
-    "2118466169753473056",
-    "2118466168037990499",
-    "2118465591816372278",
-    "2118464843514880347",
-    "2118460892635595162",
     "2118458580726931469",
     "2118457721192419451",
     "2118455964319764895",
@@ -59999,7 +59968,38 @@
     "2127603794544415095",
     "2127601959053959391",
     "2127601590496330039",
-    "2127599961437082056"
+    "2127599961437082056",
+    "2127614477600460949",
+    "2127613893249749327",
+    "2127613680216940683",
+    "2127613226472849907",
+    "2127611067169677424",
+    "2127610409662529790",
+    "2127610051087274149",
+    "2127609960557375605",
+    "2127609696702058509",
+    "2127623816331600287",
+    "2127621604771533277",
+    "2127621488018952316",
+    "2127621337011396796",
+    "2127621100305781230",
+    "2127620339488473377",
+    "2127619758963225037",
+    "2127618941325643823",
+    "2127618871872061564",
+    "2127617573823136198",
+    "2127617496647606558",
+    "2127615966741926247",
+    "2127615556618502481",
+    "2127615409742549443",
+    "2127615242838642855",
+    "2127614923408609513",
+    "2127623846950023272",
+    "2127623465427755475",
+    "2127623328818966639",
+    "2127614394485834030",
+    "2127614206996299962",
+    "2127611233910116390"
   ],
   "cursors": {
     "profile": 0
@@ -60018,10 +60018,10 @@
       "lag": null
     },
     "apify:search": {
-      "at": "2026-12-01T03:42:28.653Z",
-      "got": 54,
-      "new": 44,
-      "lag": 0.01
+      "at": "2026-12-01T04:42:08.036Z",
+      "got": 44,
+      "new": 31,
+      "lag": 0.03
     }
   },
   "firstRunAt": "2026-08-27T16:41:04.652Z",
@@ -61811,37 +61811,37 @@
     "requests": 2
   },
   "lastAudit": {
-    "at": "2026-12-01T03:42:11.406Z",
+    "at": "2026-12-01T04:41:57.062Z",
     "mode": "public",
     "collection": {
-      "returned": 54,
-      "kept": 44,
-      "duplicate": 10,
+      "returned": 44,
+      "kept": 31,
+      "duplicate": 13,
       "tooOld": 0,
       "future": 0,
       "invalid": 0
     },
     "prefilter": {
-      "accepted": 1,
-      "rejected": 43,
+      "accepted": 2,
+      "rejected": 29,
       "reasons": {
-        "non_fbs_offer_target": 14,
-        "no_fbs_school": 21,
+        "no_fbs_school": 14,
+        "non_fbs_offer_target": 8,
         "hard_negative": 2,
-        "no_offer_term": 6
+        "no_offer_term": 5
       }
     },
     "extraction": {
-      "accepted": 0,
-      "rejected": 1,
+      "accepted": 1,
+      "rejected": 2,
       "reasons": {
-        "author_not_recruit:no recruit fields": 1
+        "author_not_recruit:no recruit fields": 2
       }
     },
     "publicRecruiting": {
-      "at": "2026-12-01T03:42:11.406Z",
-      "latestAt": "2026-12-01T03:42:08.000Z",
-      "records": 248,
+      "at": "2026-12-01T04:41:57.062Z",
+      "latestAt": "2026-12-01T04:40:29.000Z",
+      "records": 239,
       "sources": {
         "https://sticktothemodel.com/college-recruiting/live": {
           "records": 65,
@@ -61849,7 +61849,7 @@
           "incompleteGroups": []
         },
         "https://profilefb.com/api/logos": {
-          "records": 379,
+          "records": 380,
           "unknownSchools": [
             "Alabama State",
             "Alcorn State",
@@ -61864,6 +61864,7 @@
             "Charleston Southern",
             "Chattanooga",
             "Dartmouth",
+            "Dayton",
             "Delaware State",
             "Drake",
             "Eastern Illinois",
@@ -61942,60 +61943,62 @@
           "incompleteGroups": []
         },
         "https://247sports.com/Season/2027-Football/Commits/": {
-          "records": 47,
+          "error": "247Sports recruit list is missing"
+        },
+        "https://247sports.com/Season/2027-Football/Decommits/": {
+          "records": 44,
           "unknownSchools": [
-            "Montana State",
-            "Portland State",
-            "Stephen F. Austin"
+            "Furman",
+            "Incarnate Word",
+            "Mercer",
+            "North Carolina A&T",
+            "Wofford",
+            "Youngstown State"
           ],
           "incompleteGroups": [
             "The latest page ends inside the seven-day window"
           ]
         },
-        "https://247sports.com/Season/2027-Football/Decommits/": {
-          "error": "247Sports recruit list is missing"
-        },
         "apify": {
-          "records": 54,
-          "from": "2026-12-01T02:36:31.656Z",
-          "to": "2026-12-01T03:42:11.406Z",
-          "cost": 0.0026999999999999997,
+          "records": 44,
+          "from": "2026-12-01T03:27:11.406Z",
+          "to": "2026-12-01T04:41:57.062Z",
+          "cost": 0.00225,
           "atLimit": false,
           "excludedRows": 0,
           "budgetDay": "2026-12-01",
-          "used": 21150,
-          "at": "2026-12-01T03:42:11.406Z",
-          "through": "2026-12-01T03:42:11.406Z",
+          "used": 23400,
+          "at": "2026-12-01T04:41:57.062Z",
+          "through": "2026-12-01T04:41:57.062Z",
           "gaps": [],
           "expiredThrough": null
         }
       },
-      "newOffers": 0,
-      "newCommitEvents": 1
+      "newOffers": 1,
+      "newCommitEvents": 5
     },
     "commits": {
       "stats": {
-        "candidates": 103,
-        "accepted": 1,
-        "rejected": 5,
+        "candidates": 92,
+        "accepted": 4,
+        "rejected": 2,
         "reasons": {
-          "no_football_context": 2,
-          "reporter_missing_player_name": 2,
-          "reporter_missing_class_year": 1
+          "no_football_context": 1,
+          "reporter_missing_player_name": 1
         }
       }
     },
     "outcome": {
-      "acceptedEvidence": 0,
-      "rejectedCandidates": 1,
-      "brandNewOffers": 0
+      "acceptedEvidence": 1,
+      "rejectedCandidates": 2,
+      "brandNewOffers": 1
     }
   },
   "migrationVersion": 3,
   "liveDeploymentAt": "2026-08-31T05:54:03.884Z",
   "lastDecisionCoverage": {
-    "total": 44,
-    "decided": 44,
+    "total": 31,
+    "decided": 31,
     "complete": true
   },
   "backfillAnchorAt": "2026-08-30T04:51:01.000Z",
@@ -68585,27 +68588,31 @@
     "2127603794544415095",
     "2127601959053959391",
     "2127601590496330039",
-    "2127599961437082056"
+    "2127599961437082056",
+    "2127623465427755475",
+    "2127623328818966639",
+    "2127614394485834030",
+    "2127614206996299962"
   ],
   "apifySearch": {
-    "records": 54,
-    "from": "2026-12-01T02:36:31.656Z",
-    "to": "2026-12-01T03:42:11.406Z",
-    "cost": 0.0026999999999999997,
+    "records": 44,
+    "from": "2026-12-01T03:27:11.406Z",
+    "to": "2026-12-01T04:41:57.062Z",
+    "cost": 0.00225,
     "atLimit": false,
     "excludedRows": 0,
     "budgetDay": "2026-12-01",
-    "used": 21150,
-    "at": "2026-12-01T03:42:11.406Z",
-    "through": "2026-12-01T03:42:11.406Z",
+    "used": 23400,
+    "at": "2026-12-01T04:41:57.062Z",
+    "through": "2026-12-01T04:41:57.062Z",
     "gaps": [],
     "expiredThrough": null
   },
   "collectionMode": "public",
   "publicRecruiting": {
-    "at": "2026-12-01T03:42:11.406Z",
-    "latestAt": "2026-12-01T03:42:08.000Z",
-    "records": 248,
+    "at": "2026-12-01T04:41:57.062Z",
+    "latestAt": "2026-12-01T04:40:29.000Z",
+    "records": 239,
     "sources": {
       "https://sticktothemodel.com/college-recruiting/live": {
         "records": 65,
@@ -68613,7 +68620,7 @@
         "incompleteGroups": []
       },
       "https://profilefb.com/api/logos": {
-        "records": 379,
+        "records": 380,
         "unknownSchools": [
           "Alabama State",
           "Alcorn State",
@@ -68628,6 +68635,7 @@
           "Charleston Southern",
           "Chattanooga",
           "Dartmouth",
+          "Dayton",
           "Delaware State",
           "Drake",
           "Eastern Illinois",
@@ -68706,35 +68714,38 @@
         "incompleteGroups": []
       },
       "https://247sports.com/Season/2027-Football/Commits/": {
-        "records": 47,
+        "error": "247Sports recruit list is missing"
+      },
+      "https://247sports.com/Season/2027-Football/Decommits/": {
+        "records": 44,
         "unknownSchools": [
-          "Montana State",
-          "Portland State",
-          "Stephen F. Austin"
+          "Furman",
+          "Incarnate Word",
+          "Mercer",
+          "North Carolina A&T",
+          "Wofford",
+          "Youngstown State"
         ],
         "incompleteGroups": [
           "The latest page ends inside the seven-day window"
         ]
       },
-      "https://247sports.com/Season/2027-Football/Decommits/": {
-        "error": "247Sports recruit list is missing"
-      },
       "apify": {
-        "records": 54,
-        "from": "2026-12-01T02:36:31.656Z",
-        "to": "2026-12-01T03:42:11.406Z",
-        "cost": 0.0026999999999999997,
+        "records": 44,
+        "from": "2026-12-01T03:27:11.406Z",
+        "to": "2026-12-01T04:41:57.062Z",
+        "cost": 0.00225,
         "atLimit": false,
         "excludedRows": 0,
         "budgetDay": "2026-12-01",
-        "used": 21150,
-        "at": "2026-12-01T03:42:11.406Z",
-        "through": "2026-12-01T03:42:11.406Z",
+        "used": 23400,
+        "at": "2026-12-01T04:41:57.062Z",
+        "through": "2026-12-01T04:41:57.062Z",
         "gaps": [],
         "expiredThrough": null
       }
     },
-    "newOffers": 0,
-    "newCommitEvents": 1
+    "newOffers": 1,
+    "newCommitEvents": 5
   }
 }
