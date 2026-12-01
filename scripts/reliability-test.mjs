@@ -129,6 +129,22 @@ const cut = await collectApify({ token: 'fixture', state: {}, nowMs: noon, capUs
 assert.equal(cut.state.tiers.offers.truncated, true);
 assert.equal(cut.state.tiers.offers.through, new Date(noon - 4 * 60e3 - 2 * 3600e3).toISOString(), 'a truncated window is kept for a repeat');
 
+let attempt = 0;
+const asked = [];
+const flaky = async (url, options) => {
+  if (url.includes('/runs?')) {
+    const input = JSON.parse(options.body).searchQueries;
+    asked.push(input.length);
+    const failed = attempt++ === 0 ? `Done: 0 items from ${input.length - 1} of ${input.length} input(s). Skipped: ${input[2]} (200 Response was not valid JSON)` : 'Done';
+    return Response.json({ data: { id: 'run', status: 'SUCCEEDED', statusMessage: failed, defaultDatasetId: 'set' } });
+  }
+  return fakeApify(0.5, [])(url, options);
+};
+const healed = await collectApify({ token: 'fixture', state: {}, nowMs: noon, capUsd: 4.5, fetchImpl: flaky });
+assert.equal(asked[1], 1, 'only the failed search is run again');
+assert.equal(healed.state.tiers.offers.skippedQueries, 0);
+assert.equal(healed.state.tiers.offers.through, new Date(noon - 4 * 60e3).toISOString());
+
 const lane = xLaneState(null, [{ id: 's:abc' }], noon);
 assert.equal(lane.eligible, true);
 const refused = xLaneAfter(null, lane, { ok: false, errors: ['alabama: SearchTimeline HTTP 404 (slice left pending)'] }, noon);

@@ -43,7 +43,7 @@ export function tierWindow(prior = {}, nowMs, tier, allowanceUsd, queryCount = 1
   const expired = from < to - MAX_AGE ? to - MAX_AGE : null;
   if (expired) from = expired;
   if (to - from < MIN_WINDOW) return { skip: 'not_due', from, to, expired };
-  const rate = prior.rate > 0 ? prior.rate : DEFAULT_RATE[tier];
+  const rate = Math.max(prior.rate > 0 ? prior.rate : DEFAULT_RATE[tier], DEFAULT_RATE[tier] / 2);
   const affordableHours = (allowanceUsd / PRICE_USD) / (rate * 1.25);
   const span = Math.min(to - from, MAX_WINDOW, affordableHours * HOUR);
   if (allowanceUsd < MIN_CHARGE || span < MIN_WINDOW) return { skip: 'budget', from, to, expired };
@@ -89,6 +89,19 @@ export async function runSearch(request, queries, { perQuery, chargeUsd, waitMs 
   return { rows, status: run.status, message: run.statusMessage || '' };
 }
 
+export const skippedQueries = (message, queries) => (/skipped/i.test(message || '') ? queries.filter((q) => message.includes(q.slice(0, 90))) : []);
+
+async function searchAll(request, queries, options) {
+  const first = await runSearch(request, queries, options);
+  const missed = skippedQueries(first.message, queries);
+  if (!missed.length) return { ...first, skipped: 0 };
+  const left = options.chargeUsd - first.rows.length * PRICE_USD;
+  if (left < PRICE_USD) return { ...first, skipped: missed.length };
+  const again = await runSearch(request, missed, { ...options, chargeUsd: left });
+  return { rows: [...first.rows, ...again.rows], status: again.status === 'SUCCEEDED' ? first.status : again.status,
+    message: first.message, skipped: skippedQueries(again.message, missed).length };
+}
+
 export async function collectApify({ token, state = {}, nowMs = Date.now(), capUsd = 4.5, fetchImpl = fetch, log = () => {} }) {
   const request = client(token, fetchImpl);
   const usage = await accountUsage(request);
@@ -117,7 +130,7 @@ export async function collectApify({ token, state = {}, nowMs = Date.now(), capU
     const chargeUsd = Math.min(tierAllowance, Math.max(MIN_CHARGE, window.perQuery * PRICE_USD * 8));
     let result;
     try {
-      result = await runSearch(request, queries[tier].map((q) => withWindow(q, window.from, window.to)), { perQuery: window.perQuery, chargeUsd });
+      result = await searchAll(request, queries[tier].map((q) => withWindow(q, window.from, window.to)), { perQuery: window.perQuery, chargeUsd });
     } catch (error) {
       next.lastError = `${tier}: ${error.message}`;
       next.tiers[tier] = { ...prior, through: new Date(window.from).toISOString(), error: error.message };
@@ -137,15 +150,16 @@ export async function collectApify({ token, state = {}, nowMs = Date.now(), capU
     const found = normalizeApifyPosts(result.rows);
     for (const post of found) posts.set(post.id, post);
     const rate = Math.max(1, result.rows.length / window.hours);
-    const retries = truncated ? (prior.retries || 0) + 1 : 0;
+    const incomplete = truncated || result.skipped > 0;
+    const retries = incomplete ? (prior.retries || 0) + 1 : 0;
     const giveUp = retries >= 3;
     next.tiers[tier] = {
-      through: new Date(truncated && !giveUp ? window.from : window.to).toISOString(),
+      through: new Date(incomplete && !giveUp ? window.from : window.to).toISOString(),
       rate: +(truncated ? Math.max(prior.rate || DEFAULT_RATE[tier], rate) * 1.7 : (prior.rate || rate) * 0.6 + rate * 0.4).toFixed(2),
       retries: giveUp ? 0 : retries,
-      lastItems: result.rows.length, lastHours: +window.hours.toFixed(2), lastRunAt: new Date(nowMs).toISOString(), truncated,
+      lastItems: result.rows.length, lastHours: +window.hours.toFixed(2), lastRunAt: new Date(nowMs).toISOString(), truncated, skippedQueries: result.skipped,
     };
-    log(`  apify ${tier}: ${result.rows.length} results, ${found.length} posts for ${window.hours.toFixed(1)}h ($${cost.toFixed(4)})${truncated ? (giveUp ? ', truncated; moving on' : ', truncated; window will be repeated in smaller pieces') : ''}`);
+    log(`  apify ${tier}: ${result.rows.length} results, ${found.length} posts for ${window.hours.toFixed(1)}h ($${cost.toFixed(4)})${truncated ? (giveUp ? ', truncated; moving on' : ', truncated; window will be repeated in smaller pieces') : ''}${result.skipped ? `, ${result.skipped} search(es) failed${giveUp ? '; moving on' : '; window kept'}` : ''}`);
     if (charged && tier === 'offers') break;
   }
   return { posts: [...posts.values()], state: next };
