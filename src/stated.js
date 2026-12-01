@@ -17,7 +17,7 @@ const scopeOf = (words) => {
 };
 
 export function statedCounts(raw) {
-  const text = decodeEntities(String(raw || '')).normalize('NFKC').replace(/https?:\/\/\S+/g, ' ');
+  const text = decodeEntities(String(raw || '')).normalize('NFKC').replace(/https?:\/\/\S+/g, ' ').replace(/️?⃣/g, '');
   if (NOT_MINE.test(text)) return [];
   const out = [];
   const add = (n, words) => { if (n >= 1 && n <= 80) out.push({ n, scope: scopeOf(words) }); };

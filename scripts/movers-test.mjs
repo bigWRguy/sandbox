@@ -38,6 +38,7 @@ assert.deepEqual(statedCounts('Blessed to receive my 21st D1 offer from TCU'), [
 assert.deepEqual(statedCounts('Dorman High | 26 D1 Offers | WR'), [{ n: 26, scope: 'd1' }]);
 assert.deepEqual(statedCounts('Received my first Power 4 offer from Duke'), [{ n: 1, scope: 'p4' }]);
 assert.deepEqual(statedCounts('3 new offers this week'), []);
+assert.deepEqual(statedCounts('Blessed to receive my 3️⃣5️⃣th offer'), [{ n: 35, scope: 'all' }]);
 assert.deepEqual(statedCounts('Congrats my teammate on his 4th offer'), []);
 const counted = {};
 noteStated(counted, '5th D1 offer', '2026-05-01T00:00:00Z', 'u1');
