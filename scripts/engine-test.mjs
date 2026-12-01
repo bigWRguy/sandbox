@@ -3,6 +3,7 @@ import { extractOffer, scrubName } from '../src/extract/offers.js';
 import { parseBio, cleanPersonName } from '../src/resolve/players.js';
 import { ingestOffers, applyProfile } from '../src/ingest.js';
 import { openLedger, mergeDuplicates, upsert } from '../src/ledger.js';
+import { tidyPlayerName } from '../src/resolve/ledger.js';
 import { newProfileCache, rememberProfile, cachedProfile, lookupProfiles } from '../src/resolve/profiles.js';
 import { loadStaff } from '../src/resolve/staff.js';
 import { loadBios } from '../src/resolve/coachbio.js';
@@ -83,6 +84,7 @@ assert.equal(cleanPersonName('Luke McCain Lukepmccain@gmail.com'), 'Luke McCain'
 assert.equal(cleanPersonName('4⭐️ CB Zayden Williams 2028'), 'Zayden Williams');
 assert.equal(scrubName('Kyson Wanjara. This'), 'Kyson Wanjara');
 assert.equal(scrubName('Jaden Irons Longhorns'), 'Jaden Irons');
+for (const [from, to] of [['Bryce Evins It’s', 'Bryce Evins'], ['Adam Barnett Dt', 'Adam Barnett'], ['Asa Benjamin. He', 'Asa Benjamin'], ['Robert Jones Jr.', 'Robert Jones Jr.'], ['De La Cruz', 'De La Cruz']]) assert.equal(tidyPlayerName(from), to);
 
 const cache = newProfileCache(null);
 let tries = 0;

@@ -12,10 +12,20 @@ export function schoolOnlyFromPlayerName(rec, post) {
   return !findSchools(stripped).some((s) => s.id === rec.school_id);
 }
 
+const STRAY_WORD = /^(?:it['’]?s|its|he|she|this|id|qb|rb|wr|te|ot|og|ol|iol|dl|de|dt|edge|lb|ilb|olb|cb|db|saf|ath|ls)$/i;
+
+export function tidyPlayerName(name) {
+  const words = String(name || '').split(/\s+/).filter(Boolean);
+  while (words.length > 2 && STRAY_WORD.test(words[words.length - 1].replace(/\.+$/, ''))) words.pop();
+  const last = words.length - 1;
+  if (last >= 0 && words[last].replace(/\./g, '').length > 2 && !/^(?:jr|sr|iii)\.$/i.test(words[last])) words[last] = words[last].replace(/\.+$/, '');
+  return words.join(' ');
+}
+
 export function ensurePlayer(db, rec, post, observedAt) {
   const own = !!(post.authorBio && rec.player_handle && post.author === String(rec.player_handle).toLowerCase());
   const incoming = {
-    name: rec.player_name,
+    name: rec.player_name && tidyPlayerName(rec.player_name),
     bio: rec.author_bio || (own ? post.authorBio : null),
     handle: rec.player_handle ? String(rec.player_handle).toLowerCase().replace(/^@/, '') : null,
     classYear: rec.class_year ?? null,
