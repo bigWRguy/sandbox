@@ -102,6 +102,17 @@ assert.equal(confirmSchool('Blessed To Receive a Offer From University Of Southe
 assert.equal(extractOffer({ ...post('After a Conversation with Coach I have received an offer from the University of Alabama at Birmingham'), authorBio: "Class of 2028 | WR | football", authorName: 'Jordan Example' }).records?.[0]?.school_id, 'uab');
 assert.ok(looksLikeRecruit("C/O 27 | 6'0 190 | SF Giants Scout Team | 17 D1 Offers @cowboyfb Commit", 'Jordan Example').ok);
 assert.ok(junkName('ROUTE RUNNER'));
+for (const [said, school] of [
+  ['Blessed to receive a offer from Eastern Carolina University', 'east-carolina'],
+  ['I am blessed to receive my 1st D1 Offer from The University of Texas at San Antonio!', 'utsa'],
+  ['Grateful to receive an offer from University of Colorado Boulder #agtg', 'colorado'],
+  ['Grateful to receive a offer from Rice University#GoOwls', 'rice'],
+  ['Grateful to receive an offer from The Pennsylvania State University.#GONITTANYLIONS', 'penn-state'],
+  ['Grateful to receive an offer from the University of North Carolina Charlotte#agtg', 'charlotte'],
+  ['Grateful to receive an offer from Georgia Institute of Technology#agtg', 'georgia-tech'],
+  ['Grateful to receive an D1 offer from University of University of Mississippi #agtg', 'ole-miss'],
+  ['@HokiesFB offered💪🏿 Thank you @camphil5 and the coaching staff for the opportunity. Grateful!', 'virginia-tech'],
+]) assert.deepEqual(extractOffer({ ...post(said), authorBio: 'Class of 2028 | WR | football', authorName: 'Jordan Example' }).records?.map((r) => r.school_id), [school], said);
 assert.ok(trackOffer('Blessed to receive an offer from Mississippi State University. Grateful to have a great conversation with the Mississippi State track & field coaching staff'));
 assert.ok(trackOffer('Blessed to receive my 1st D1 Offer from university of Oklahoma #BoomerSooner @OU_Athletics @OU_Track'));
 assert.ok(!trackOffer('Blessed to receive an offer to play football at Auburn @AuburnTrack'));

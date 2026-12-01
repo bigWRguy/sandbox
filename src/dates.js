@@ -1,5 +1,16 @@
+import { findSchools, HANDLES } from './resolve/schools.js';
+
 const DAY = 864e5;
 export const FEED = 'public recruiting feed';
+const RECAP_PHRASE = /\b(?:holds?|holding|boasts?|currently\s+(?:has|have))\s+(?:(?:an?|other|additional|several|multiple|more|\d+\+?|d-?1|fbs|college|p4|power\s*4)\s+){0,4}offers?\s+(?:from|at|including)\b|\b(?:additional|other)\s+offers?\b|\boffers\s+(?:also\s+)?include\b/i;
+
+export function recapMention(text, schoolId) {
+  const body = String(text || '').normalize('NFKC');
+  const match = body.match(RECAP_PHRASE);
+  if (!match) return false;
+  const before = body.slice(0, match.index);
+  return !findSchools(before).some((s) => s.id === schoolId) && ![...before.matchAll(/@([A-Za-z0-9_]+)/g)].some((m) => HANDLES.get(m[1].toLowerCase()) === schoolId);
+}
 
 export function settledDate(row) {
   const evidence = [...(row.evidence || [])].filter((e) => e.postedAt).sort((a, b) => new Date(a.postedAt) - new Date(b.postedAt));
@@ -24,15 +35,17 @@ export function writtenRepost(text, postedAt, classYear) {
   return WRITTEN.test(body) && !ANNOUNCED_NEW.test(body);
 }
 
-export function markWritten(offers, players) {
+export function markUndated(offers, players) {
   const years = new Map(players.map((p) => [p.id, p.classYear]));
   let marked = 0;
   for (const offer of offers) {
     let changed = false;
     for (const item of offer.evidence || []) {
-      if (item.dateKind || item.via === FEED || !writtenRepost(item.text, item.postedAt, years.get(offer.playerId))) continue;
+      if (item.dateKind || item.via === FEED) continue;
+      const written = writtenRepost(item.text, item.postedAt, years.get(offer.playerId));
+      if (!written && !recapMention(item.text, offer.schoolId)) continue;
       item.dateKind = 'listed';
-      item.written = true;
+      if (written) item.written = true;
       changed = true;
       marked++;
     }

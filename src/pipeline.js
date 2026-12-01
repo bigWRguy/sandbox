@@ -15,7 +15,7 @@ import { signCandidate } from './extract/signed.js';
 import { signingCycle, signingDays, earlyStart } from './signing-calendar.js';
 import { fetchHistory } from './collect/history.js';
 import { applyHistory, bioEvidence, historyQueue, nextProgress, relevant } from './histories.js';
-import { markWritten } from './dates.js';
+import { markUndated } from './dates.js';
 import { seniorClass } from './extract/offers.js';
 import { ingestOffers, hydrate, isOfferCandidate, playersNeedingProfiles, enrichPlayers } from './ingest.js';
 import { openLedger, upsert, mergeDuplicates, isVerified } from './ledger.js';
@@ -194,7 +194,7 @@ export async function main(argv = process.argv.slice(2)) {
   const profiles = newProfileCache(readJson('profiles.json', null));
   const wl = readJson('watchlist.json', { handles: {} });
   const removed = readJson('removed.json', { blocked: [], offers: [], players: [], commits: [] });
-  const db = openLedger(readJson('players.json', []), readJson('offers.json', []), removed.blocked);
+  const db = openLedger(readJson('players.json', []), readJson('offers.json', []), removed.blocked, removed.offers);
   const cdb = newCommitDb(readJson('commits.json', []));
   const affiliations = buildAffiliations({ cached: readJson('affiliations.json', null), offers: db.offers, players: db.players, known, bios, profiles, nowMs: started });
   const pending = readJson('pending.json', { version: 2, candidates: {} });
@@ -286,7 +286,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (placed) log(`  positions: ${placed} filled from bios and posts`);
   const positions = settlePositions(db.offers, db.players, known, bios);
   if (positions.length) log(`  positions: ${positions.length} settled from tagged coaches`);
-  markWritten(db.offers, db.players);
+  markUndated(db.offers, db.players);
   const playerStats = decorateOffers(db.offers);
   for (const p of db.players) {
     const stats = playerStats.get(p.id);

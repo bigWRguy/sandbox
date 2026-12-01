@@ -179,6 +179,8 @@ function readSchool(raw, schoolId, kind) {
   const text = decodeEntities(String(raw || '')).normalize('NFKC').replace(/https?:\/\/\S+/g, ' ')
     .replace(/(?:\u{1F17E}️?|⭕️?)\s*(?=ff(?:er|a))/giu, 'O')
     .replace(/\b(from|by|at|with|to|of|the|thee)[ \t]*(?:\r?\n[ \t]*)+/gi, '$1 ')
+    .replace(/\b(university of)(?:\s+university of)+\b/gi, '$1')
+    .replace(/(?<=[A-Za-z])#(?=[A-Za-z])/g, ' #')
     .replace(/\bA\s*&\s*M\b/gi, 'A and M')
     .replace(/\b(of|from)(?:\s+\1\b)+/gi, '$1')
     .replace(/\(\s*(?:FBS|FCS|D1|DI)\s*\)\s*/gi, '')

@@ -8,7 +8,7 @@ import { commitCandidate, newCommitDb, processCommits } from '../src/commits.js'
 import { ingestSignings } from '../src/signings.js';
 import { signCandidate } from '../src/extract/signed.js';
 import { applyHistory, bioEvidence } from '../src/histories.js';
-import { markWritten } from '../src/dates.js';
+import { markUndated } from '../src/dates.js';
 import { knownAccounts, writeSite } from '../src/pipeline.js';
 import { buildAffiliations } from '../src/resolve/affiliations.js';
 import { newProfileCache, lookupProfiles } from '../src/resolve/profiles.js';
@@ -29,7 +29,7 @@ const report = option('report', null);
 
 const known = knownAccounts();
 const removed = readJson('removed.json', { blocked: [], offers: [], players: [], commits: [] });
-const db = openLedger(readJson('players.json', []), readJson('offers.json', []), removed.blocked);
+const db = openLedger(readJson('players.json', []), readJson('offers.json', []), removed.blocked, removed.offers);
 const cdb = newCommitDb(readJson('commits.json', []));
 const staff = loadStaff(readJson('staff.json', null));
 const bios = loadBios(readJson('coachbios.json', null));
@@ -113,7 +113,7 @@ const bio = bioEvidence(db, profiles, observedAt);
 console.log(`bios: ${bio.listed} listed offers, ${bio.stated} stated counts`);
 fillPositions(db.players, [...db.offers, ...cdb.events], profiles);
 const positions = settlePositions(db.offers, db.players, known, bios);
-console.log(`written-offer reposts treated as undated: ${markWritten(db.offers, db.players)}`);
+console.log(`written-offer reposts and recaps treated as undated: ${markUndated(db.offers, db.players)}`);
 const tiers = decorateOffers(db.offers);
 for (const p of db.players) {
   const stats = tiers.get(p.id);

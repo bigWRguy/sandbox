@@ -31,9 +31,14 @@ export function block(db, name, handle, schoolId) {
   return gone;
 }
 
-export function openLedger(players, offers, blocked = []) {
+const FINAL_REMOVALS = new Set(['reviewed_wrong_school', 'other_sport_offer', 'other_sport_source', 'not_a_football_player_record']);
+
+export const rejectedPosts = (removed = []) => new Set(removed.filter((o) => FINAL_REMOVALS.has(o.reason))
+  .flatMap((o) => (o.evidence || []).map((e) => `${e.postId}|${o.schoolId}`)));
+
+export function openLedger(players, offers, blocked = [], removed = []) {
   return {
-    players, offers, review: [], removed: [], blocked: new Set(blocked),
+    players, offers, review: [], removed: [], blocked: new Set(blocked), rejected: rejectedPosts(removed),
     offerMap: new Map(offers.map((o) => [offerKey(o.playerId, o.schoolId), o])),
     _index: indexPlayers(players),
     _new: [], newOffers: [],
@@ -43,6 +48,7 @@ export function openLedger(players, offers, blocked = []) {
 export function upsert(db, rec, post, confidence, observedAt = new Date().toISOString()) {
   const school = byId.get(rec.school_id);
   if (!school) return null;
+  if (db.rejected?.has(`${post.id}|${school.id}`)) return null;
   if (schoolOnlyFromPlayerName(rec, post)) return null;
   if (post.via === 'public recruiting feed' && db.blocked
     && blockKeys(rec.player_name, rec.published_handle || rec.player_handle, school.id).some((key) => db.blocked.has(key))) return null;

@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { offerList, recapList } from '../src/extract/offer-list.js';
 import { statedCounts, noteStated } from '../src/stated.js';
-import { settledDate, markWritten, writtenRepost, FEED } from '../src/dates.js';
+import { settledDate, markUndated, writtenRepost, recapMention, FEED } from '../src/dates.js';
 import { lateMovers, bestLevel } from '../site/logic.js';
 import { buildBoard, eliteList } from '../src/board.js';
 import { fetchHistory } from '../src/collect/history.js';
 import { applyHistory, historyQueue, nextProgress, bioEvidence } from '../src/histories.js';
-import { openLedger } from '../src/ledger.js';
+import { openLedger, upsert } from '../src/ledger.js';
 import { newCommitDb } from '../src/commits.js';
 import { newProfileCache } from '../src/resolve/profiles.js';
 import { loadStaff } from '../src/resolve/staff.js';
@@ -14,11 +14,18 @@ import { loadBios } from '../src/resolve/coachbio.js';
 import { byId } from '../src/resolve/schools.js';
 
 assert.deepEqual(offerList('Blessed to have offers from Toledo, Akron and Bowling Green!'), ['toledo', 'akron', 'bowling-green']);
-assert.deepEqual(offerList('Current offers:\nAlabama\nGeorgia\nTennessee State\nOhio State\n\nThank you God'), ['alabama', 'georgia', 'ohio-state']);
-assert.deepEqual(offerList('Offers: Kent State | Ohio | Houston Christian | Southern Utah | Liberty'), ['kent-state', 'ohio', 'liberty']);
-assert.deepEqual(offerList('Offers: Alabama, Georgia\nInterest: Texas, LSU'), ['alabama', 'georgia']);
-assert.deepEqual(offerList('Offers - @AlabamaFTBL @GeorgiaFootball'), ['alabama', 'georgia']);
-assert.deepEqual(offerList('Offers: USC, OSU, Miami (OH), Western Michigan'), ['miami-oh', 'western-michigan']);
+assert.deepEqual(offerList('He currently holds offers from many top schools, including Florida, Indiana, and Auburn'), []);
+assert.deepEqual(offerList('Douglas TE Xavien Littleton is rising. Offers from Florida, FSU, UGA'), []);
+assert.deepEqual(offerList('My dog @jamarii_10 now has offers from SMU, Oregon, and Texas State'), []);
+assert.deepEqual(offerList('Ohio defenders already drawing interest. Offers: Miami (OH), Toledo'), []);
+assert.deepEqual(offerList('Offers: Houston, Tulane', { classYear: 2029 }), []);
+assert.deepEqual(offerList('2029 ATH first 4 games. Offers: Houston, Tulane', { classYear: 2029 }), ['houston', 'tulane']);
+assert.deepEqual(offerList('Blessed to receive an offer from Texas\nA&amp;M!!! #GigEm'), []);
+assert.deepEqual(offerList('Current offers:\nAlabama\nGeorgia\nTennessee State\nOhio State\n\nThank you God for blessing me'), ['alabama', 'georgia', 'ohio-state']);
+assert.deepEqual(offerList('My offers: Kent State | Ohio | Houston Christian | Southern Utah | Liberty'), ['kent-state', 'ohio', 'liberty']);
+assert.deepEqual(offerList('My offers: Alabama, Georgia\nInterest: Texas, LSU'), ['alabama', 'georgia']);
+assert.deepEqual(offerList('My offers - @AlabamaFTBL @GeorgiaFootball'), ['alabama', 'georgia']);
+assert.deepEqual(offerList('My offers: USC, OSU, Miami (OH), Western Michigan'), ['miami-oh', 'western-michigan']);
 assert.deepEqual(offerList('Thank you for the offers! Upcoming visits: Alabama, Auburn'), []);
 assert.deepEqual(offerList('Blessed to receive an offer from Georgia after a great call with Coach Smart, and Coach Bobo'), []);
 assert.deepEqual(offerList('Congrats to him on offers from Toledo, Akron'), []);
@@ -49,8 +56,11 @@ assert.equal(writtenRepost('After a great conversation I received an official of
 assert.equal(writtenRepost('Official offer from Rutgers!', '2026-11-30T16:00:00Z', 2027), false);
 assert.equal(writtenRepost('Official offer from Rutgers!', '2026-11-15T16:00:00Z', 2028), false);
 const reposted = [{ playerId: 'p', evidence: [e('2026-11-15T12:00:00Z', { text: 'Official offer!' })] }];
-assert.equal(markWritten(reposted, [{ id: 'p', classYear: 2027 }]), 1);
-assert.equal(markWritten(reposted, [{ id: 'p', classYear: 2027 }]), 0);
+assert.equal(markUndated(reposted, [{ id: 'p', classYear: 2027 }]), 1);
+assert.equal(markUndated(reposted, [{ id: 'p', classYear: 2027 }]), 0);
+assert.equal(recapMention('Oklahoma State offers 2029 ATH. He holds additional offers from Duke and Oregon', 'oregon'), true);
+assert.equal(recapMention('Oklahoma State offers 2029 ATH. He holds additional offers from Duke and Oregon', 'oklahoma-state'), false);
+assert.equal(recapMention('Blessed to have an offer from @WakeFB', 'wake-forest'), false);
 assert.equal(reposted[0].dateKind, 'unknown');
 
 const now = Date.parse('2026-12-10T00:00:00Z');
@@ -103,7 +113,7 @@ const status = (id, handle, text, day) => ({ id, created_timestamp: Date.parse(d
 const pages = {
   '': { results: [status('2000000000000000003', 'jordan', 'Blessed to receive an offer from @AkronZipsFB', '2026-10-01T00:00:00Z')], cursor: { bottom: 'a' } },
   a: { results: [status('2000000000000000002', 'jordan', 'Blessed to receive my 2nd D1 offer from the University of Toledo', '2026-05-01T00:00:00Z')], cursor: { bottom: 'b' } },
-  b: { results: [status('2000000000000000001', 'jordan', 'Current offers: Kent State, Ohio', '2023-01-01T00:00:00Z')], cursor: { bottom: null } },
+  b: { results: [status('2000000000000000001', 'jordan', 'My current offers: Kent State, Ohio', '2023-01-01T00:00:00Z')], cursor: { bottom: null } },
 };
 let flaky = 0;
 const fake = async (url) => {
@@ -141,5 +151,9 @@ const queue = historyQueue(openLedger([
 assert.deepEqual(queue.map((p) => p.handle), ['c', 'b', 'a']);
 assert.equal(nextProgress({ misses: 1 }, { pages: 0, done: false, cursor: null }, 'now').misses, 2);
 
+const guarded = openLedger([{ id: 'g', name: 'Jordan Example', handle: 'jordan', classYear: 2027, aliases: [] }], [], [], [{ reason: 'reviewed_wrong_school', schoolId: 'georgia', evidence: [{ postId: '77' }] }]);
+const record = { player_name: 'Jordan Example', player_handle: 'jordan', class_year: 2027, school_id: 'georgia', voice: 'player', attribution: null };
+assert.equal(upsert(guarded, record, { id: '77', author: 'jordan', createdAt: '2026-10-01T00:00:00Z', text: 'offer' }, 0.5), null);
+assert.ok(upsert(guarded, record, { id: '78', author: 'jordan', createdAt: '2026-10-02T00:00:00Z', text: 'offer' }, 0.5));
 console.log('movers, history and date assertions passed');
 process.exit(0);

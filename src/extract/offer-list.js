@@ -1,5 +1,5 @@
 import { decodeEntities } from '../lib/store.js';
-import { SCHOOLS, HANDLES, norm } from '../resolve/schools.js';
+import { SCHOOLS, HANDLES, norm, joinWrappedNames } from '../resolve/schools.js';
 import { EXTRA_FORMS } from '../resolve/confirm.js';
 
 const AMBIGUOUS = new Set(['usc', 'osu', 'msu', 'uw', 'um', 'uc', 'ua', 'nu', 'ub', 'cu', 'tu', 'ul', 'ut', 'ou', 'usa', 'ku', 'au', 'su', 'u']);
@@ -39,11 +39,24 @@ const STOP = /\b(?:interest(?:ed|s)?|visit(?:s|ed|ing)?|camps?|top\s*\d|final(?:
 const NO_OFFER = /\bwalk[\s-]?on\b|\bPWO\b|\bhis\s+offers\b|\bcongrat\w*|\b(?:baseball|basketball|softball|soccer|volleyball|lacrosse|track)\s+offers?\b|\b(?:no|zero|waiting|hoping|praying)\b[^.!?\n]{0,30}\boffers?\b/i;
 const SPLIT = /(?<=@\w{2,15})\s+(?=@)|\n|[,;|•·▪▫●]|\s[\/&+]\s|\s&amp;\s|\band\b|\s[-–—]\s|(?<![A-Za-z])\d{1,2}[.)]\s|[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}️]+|[.!?]+(?:\s|$)/u;
 
-export function offerList(raw) {
-  const text = decodeEntities(String(raw || '')).normalize('NFKC').replace(/https?:\/\/\S+/g, ' ');
-  if (!/offer/i.test(text) || NO_OFFER.test(text)) return [];
+const SOMEONE_ELSE = /\b(?:he|his|him|she|her|hers|they|their|them)\b/i;
+const THIRD_VERB = /(?<!\bgod\s)\b(?:has|holds|boasts|drawn|draws|reports)\b(?!\s+(?:blessed\s+me|been\s+good|allowed\s+me))[^.!?\n]{0,40}\boffers?\b/i;
+const SELF = /\b(?:i|i'm|i\u2019m|im|i've|i\u2019ve|ive|my|me|blessed|grateful|thankful|honou?red|currently\s+hold(?:ing)?|holding)\b/i;
+
+function aboutAuthor(text, author) {
+  const last = String(author.name || '').split(/\s+/).filter((w) => !/^(?:jr|sr|ii|iii|iv)\.?$/i.test(w)).pop();
+  const year = author.classYear ? new RegExp(`\\b(?:${author.classYear}|c\\/?o\\s*['\u2019]?${String(author.classYear).slice(2)}|class\\s+of\\s+['\u2019]?${String(author.classYear).slice(2)})\\b`, 'i') : null;
+  return SELF.test(text) || /\b[5-7]\s*['\u2019]\s*\d{1,2}\b/.test(text) || (!!year && year.test(text)) || (!!last && last.length > 2 && text.toLowerCase().includes(last.toLowerCase()));
+}
+
+export function offerList(raw, author = {}, { bio = false } = {}) {
+  const text = joinWrappedNames(decodeEntities(String(raw || '')).normalize('NFKC').replace(/https?:\/\/\S+/g, ' '));
+  if (!/offer/i.test(text) || NO_OFFER.test(text) || SOMEONE_ELSE.test(text) || THIRD_VERB.test(text)) return [];
   const found = new Set();
   for (const cue of text.matchAll(CUE)) {
+    const labelled = !/\b(?:from|at|for|with|offered(?:\s+me)?)\s*:?$/i.test(cue[0].trim());
+    const lead = text.slice(Math.max(0, cue.index - 90), cue.index + cue[0].length);
+    if (!bio && (labelled ? !aboutAuthor(text, author) : !SELF.test(lead))) continue;
     let tail = text.slice(cue.index + cue[0].length, cue.index + cue[0].length + 700);
     const stop = tail.search(STOP);
     if (stop >= 0) tail = tail.slice(0, stop);

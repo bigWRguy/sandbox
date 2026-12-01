@@ -18,13 +18,13 @@ import { loadBios } from '../src/resolve/coachbio.js';
 import { knownAccounts, writeSite } from '../src/pipeline.js';
 import { decorateOffers } from '../src/resolve/tiers.js';
 import { sha1 } from '../src/lib/store.js';
-import { settleOffer, markWritten } from '../src/dates.js';
+import { settleOffer, markUndated } from '../src/dates.js';
 import { offerList } from '../src/extract/offer-list.js';
 
 const write = process.argv.includes('--write');
 const observedAt = new Date().toISOString();
 const removed = readJson('removed.json', { blocked: [], offers: [], players: [], commits: [] });
-const db = openLedger(readJson('players.json', []), readJson('offers.json', []), removed.blocked);
+const db = openLedger(readJson('players.json', []), readJson('offers.json', []), removed.blocked, removed.offers);
 const cdb = newCommitDb(readJson('commits.json', []));
 const profiles = newProfileCache(readJson('profiles.json', null));
 const before = { offers: db.offers.length, players: db.players.length, commits: cdb.events.length };
@@ -74,7 +74,7 @@ for (const offer of db.offers) {
     if (item.via === 'public recruiting feed' || item.attribution?.reviewed) { evidence.push(item); continue; }
     if (trackOffer(fullText(item))) { track = true; continue; }
     if (item.attribution?.schoolEvidenceType === 'offer_list') {
-      if (offerList(fullText(item)).includes(offer.schoolId)) evidence.push(item); else contradicted = true;
+      if (offerList(fullText(item), player || {}, { bio: item.via === 'bio' }).includes(offer.schoolId)) evidence.push(item); else contradicted = true;
       continue;
     }
     const result = verifySchool(fullText(item), offer.schoolId);
@@ -260,7 +260,7 @@ if (!process.argv.includes('--offline')) {
 const placed = fillListed(db.players, directory) + fillPositions(db.players, [...db.offers, ...cdb.events], profiles, ownTexts);
 settlePositions(db.offers, db.players, knownAccounts(), loadBios(readJson('coachbios.json', null)));
 console.log(`positions filled ${placed}, players still without one ${db.players.filter((p) => !p.position).length}`);
-console.log(`written-offer reposts newly treated as undated: ${markWritten(db.offers, db.players)}`);
+console.log(`written-offer reposts and recaps newly treated as undated: ${markUndated(db.offers, db.players)}`);
 const tiers = decorateOffers(db.offers);
 for (const p of db.players) {
   const stats = tiers.get(p.id);

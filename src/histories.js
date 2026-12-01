@@ -54,7 +54,7 @@ export function bioEvidence(db, profiles, observedAt) {
     const at = profile?.at || player.profileCheckedAt || player.firstSeen || observedAt;
     const url = `https://x.com/${player.handle}`;
     if (noteStated(player, bio, at, url)) stated++;
-    for (const schoolId of offerList(bio)) {
+    for (const schoolId of offerList(bio, player, { bio: true })) {
       const existing = db.offerMap.get(`${player.id}::${schoolId}`);
       if (existing) continue;
       const record = { player_name: player.name, player_handle: player.handle, class_year: player.classYear, position: player.position ?? null,

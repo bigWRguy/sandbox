@@ -125,7 +125,7 @@ const accept = (schoolId, type, source, targetText) => ({ status: 'accepted', sc
   evidence: { targetText: String(targetText || '').slice(0, 180), schoolEvidenceType: type, affiliationSource: source } });
 
 export function resolveOfferTarget(post, cache = { accounts: {} }) {
-  const text = joinWrappedNames(decodeEntities(post.text || ''));
+  const text = joinWrappedNames(decodeEntities(post.text || '')).replace(/\b(university of)(?:\s+university of)+\b/gi, '$1').replace(/(?<=[A-Za-z])#(?=[A-Za-z])/g, ' #');
   const span = offerSpan(text);
   const clause = span.text;
   const evidence = { targetText: clause.slice(0, 180) };

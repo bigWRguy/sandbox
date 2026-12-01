@@ -21,6 +21,8 @@ export function offerText(raw) {
     .replace(/(?:\u{1F17E}️?|⭕️?)\s*(?=ff(?:er|a))/giu, 'O')
     .normalize('NFKC')
     .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/\b(university of)(?:\s+university of)+\b/gi, '$1')
+    .replace(/(?<=[A-Za-z])#(?=[A-Za-z])/g, ' #')
     .replace(/[ \t]+/g, ' ')
     .trim();
 }
@@ -55,6 +57,7 @@ const FRESH = [
   /\boffer(?:ed)?\s*(?:[!‼]|🙏|🔥|🎩)/iu,
   /\b(?:wo+w+|omg|agtg)\b[\s\S]{0,120}\boffer(?:ed)?\b/i,
   /\boffered\b\s*(?:[!‼.]|$)/i,
+  /\boffered\b\s*\p{Extended_Pictographic}/iu,
 ];
 
 const POINTS_ELSEWHERE = /\bcongrat\w*\b|\bhis\s+(?:[\w.]+\s+){0,3}offer\b|\bproud\s+of\b|\b(?:my|our)\s+(?:teammate|brother|player|guy|son|dawg|bro|athlete|qb)\b|\boffer\s+alert\b/i;

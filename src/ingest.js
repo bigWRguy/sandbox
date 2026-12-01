@@ -7,6 +7,7 @@ import { parseCoachBio } from './resolve/coachbio.js';
 import { cachedProfile } from './resolve/profiles.js';
 import { offerList, recapList } from './extract/offer-list.js';
 import { noteStated } from './stated.js';
+import { junkName, looksLikePlace } from './resolve/names.js';
 
 export const isOfferCandidate = (post) => OFFER_WORD.test(offerText(post.text));
 
@@ -54,7 +55,8 @@ function ownList(post, ledger, db, observedAt) {
   if (!player?.classYear) return 0;
   noteStated(player, post.text, post.createdAt, post.url || `https://x.com/${post.author}/status/${post.id}`);
   let made = 0;
-  for (const schoolId of offerList([post.text, post.extra].filter(Boolean).join('\n'))) {
+  if (junkName(player.name) || looksLikePlace(player.name)) return 0;
+  for (const schoolId of offerList([post.text, post.extra].filter(Boolean).join('\n'), player)) {
     const record = { player_name: player.name, player_handle: player.handle, class_year: player.classYear, position: player.position ?? null,
       school_id: schoolId, voice: 'player', attribution: { targetText: '', schoolEvidenceType: 'offer_list', affiliationSource: 'offer_list', check: 'confirmed' } };
     if (upsert(db, record, { ...post, dateKind: 'listed' }, 0.5, observedAt)) made++;
