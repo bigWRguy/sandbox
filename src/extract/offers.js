@@ -6,7 +6,7 @@ import { HANDLES, SCHOOLS, findSchools } from '../resolve/schools.js';
 import { NOISE_HANDLE, staffVeto, tagsFor } from '../resolve/staff.js';
 import { bioVeto } from '../resolve/coachbio.js';
 import { verifySchool } from '../resolve/confirm.js';
-import { junkName, looksLikePlace, repairName, notFootball } from '../resolve/names.js';
+import { junkName, looksLikePlace, repairName, notFootball, trimTail, OTHER_SPORT_SOURCES } from '../resolve/names.js';
 
 export const OFFER_WORD = /\bofff?er(?:s|d|ed|ing)?\b/i;
 
@@ -27,7 +27,7 @@ export function offerText(raw) {
 
 const OTHER_SPORT_HANDLE = /@\w*(?:wbb|mbb|_bsb|baseball|softball|soccer|volleyball|_vb\b|wsoc|msoc|wbasketball|mbasketball|basketball|hoops|lacrosse|_lax\b)\w*/i;
 const OTHER_SPORT_ICON = /[\u{1F3C0}\u{26BE}\u{1F94E}\u{26BD}\u{1F3D0}]/u;
-const HOOPS_POSITION = /\b(?:20\d{2}\s+(?:\d-star\s+)?(?:PG|SG|SF|PF)\b|point\s+guard|shooting\s+guard)/;
+const HOOPS_POSITION = /\b(?:20\d{2}\s+(?:\d-star\s+)?(?:PG|SG|SF|PF)\b|point\s+guard|shooting\s+guard)|\([A-Z]{2}\)\s+(?:PG|SG|SF|PF|G\/F|F\/C)\s+[A-Z]/;
 const HOLDING_COUNT = /\bwith\s+\d{1,3}\s+(?:(?:d-?1|fbs|division\s*(?:1|i|one)|college)\s+)?offers?\b/i;
 const WALK_ON = /\b(?:preferred\s+)?walk[\s-]?on\b|\bpwo\b/i;
 const OTHER_SPORT = /\b(?:baseball|basketball|softball|soccer|volleyball|lacrosse|hockey|wrestling|golf|tennis|track(?:\s*(?:and|&)\s*field)?|rowing)\s+(?:scholarship\s+)?offer\b|\boffer\s+to\s+play\s+(?:baseball|basketball|softball|soccer|volleyball|lacrosse|hockey|golf)\b|\bflag\s+football\b/i;
@@ -167,7 +167,7 @@ export function scrubName(name) {
 
 const NOT_A_PERSON = /\b(?:QB|RB|FB|WR|TE|OT|OG|OL|IOL|DL|DE|DT|EDGE|LB|ILB|OLB|CB|DB|SAF|ATH)\b|\b(?:university|college|state|high|school|football|offer)\b/i;
 
-const AFTER_POSITION = /\b(?:QB|RB|FB|WR|TE|OT|OG|OL|IOL|DL|DE|DT|EDGE|LB|ILB|OLB|CB|DB|SAF|ATH|LS|K|P|S)(?:\/(?:[A-Z]{1,5}))*\s+((?:[A-Z][a-zA-Z'’.-]+)(?:\s+(?:Jr\.?|Sr\.?|II|III|IV|[A-Z][a-zA-Z'’.-]+)){1,2})(?!\s*\([A-Z]{2}\))/g;
+const AFTER_POSITION = /\b(?:QB|RB|FB|WR|TE|OT|OG|OL|IOL|DL|DE|DT|EDGE|LB|ILB|OLB|CB|DB|SAF|ATH|LS|K|P|S)(?:\/(?:[A-Z]{1,5}))*(?:\s+(?:commit|prospect|recruit|signee))?\s+((?:[A-Z][a-zA-Z'’.-]+)(?:\s+(?:Jr\.?|Sr\.?|II|III|IV|[A-Z][a-zA-Z'’.-]+)){1,2})(?!\s*\([A-Z]{2}\))/g;
 
 const placeName = (text, name) => {
   const at = text.indexOf(name);
@@ -177,10 +177,11 @@ const placeName = (text, name) => {
 export function reportedPlayer(text) {
   const source = String(text || '').split(/\u{1F4F8}|\u{1F4F7}/u)[0].replace(/@[A-Za-z0-9_]+/g, ' ');
   for (const match of source.matchAll(AFTER_POSITION)) {
-    const name = personOnly(match[1]);
+    if (/\b(?:current|former|alum\w*|same|like|alongside)\b[^.!?\n]{0,40}$/i.test(source.slice(0, match.index))) continue;
+    const name = personOnly(trimTail(match[1], source));
     if (name && name.includes(' ') && !placeName(source, name) && !NOT_A_PLAYER.test(name)) return name;
   }
-  const prose = personOnly(findReportedName(source));
+  const prose = personOnly(trimTail(findReportedName(source) || '', source));
   return prose && !placeName(source, prose) ? prose : null;
 }
 
@@ -316,6 +317,7 @@ export function extractOffer(post, ctx = {}) {
   const text = offerText([post.text, post.extra].filter(Boolean).join('\n'));
   if (!OFFER_WORD.test(text)) return reject('no_offer_term');
   if (post.isRetweet || /^RT @/.test(text)) return reject('retweet');
+  if (OTHER_SPORT_SOURCES.has(String(post.author || '').toLowerCase())) return reject('other_sport');
   const screened = screenOffer(text);
   if (screened) return reject(screened);
 

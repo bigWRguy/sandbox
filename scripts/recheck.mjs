@@ -12,7 +12,7 @@ import { byId } from '../src/resolve/schools.js';
 import { newProfileCache, cachedProfile } from '../src/resolve/profiles.js';
 import { fillPositions, fillListed } from '../src/resolve/positions.js';
 import { fetchPublicRecruiting } from '../src/collect/public-recruiting.js';
-import { notFootball } from '../src/resolve/names.js';
+import { notFootball, trimTail, OTHER_SPORT_SOURCES } from '../src/resolve/names.js';
 import { settlePositions } from '../src/resolve/coaches.js';
 import { loadBios } from '../src/resolve/coachbio.js';
 import { knownAccounts, writeSite } from '../src/pipeline.js';
@@ -151,6 +151,11 @@ const fromPosts = (rows) => {
 
 byPlayer = players();
 const gone = new Set();
+const otherSport = (row) => row.evidence.every((item) => OTHER_SPORT_SOURCES.has(item.author));
+removed.commits.push(...cdb.events.filter(otherSport).map((e) => ({ ...e, reason: 'other_sport_source' })));
+db.removed.push(...db.offers.filter(otherSport).map((o) => ({ ...o, reason: 'other_sport_source' })));
+db.offers = db.offers.filter((o) => !otherSport(o));
+cdb.events = cdb.events.filter((e) => !otherSport(e));
 for (const player of [...db.players]) {
   const rows = [...db.offers, ...cdb.events].filter((row) => row.playerId === player.id);
   if (!notFootball(player.bio, rows.flatMap((row) => row.evidence.map(fullText)))) continue;
@@ -163,8 +168,13 @@ for (const player of [...db.players]) {
   const rows = [...db.offers, ...cdb.events].filter((row) => row.playerId === player.id);
   const listed = rows.length && rows.every(listedOnly);
   const repaired = repairName(player.name);
-  const bad = junkName(repaired) || (!player.handle && !listed && looksLikePlace(repaired));
+  const known = player.handle ? cachedProfile(profiles, player.handle) : null;
+  const claimed = nameKey(cleanPersonName(String(known?.name || '').split(/[|•(\[]/)[0]) || '') === nameKey(repaired);
+  const bad = junkName(repaired) || (!listed && !claimed && looksLikePlace(repaired));
   let name = repaired;
+  if (!bad && !player.handle && !listed && repaired.split(' ').length > 2) {
+    for (const row of rows) for (const item of row.evidence) name = trimTail(name, fullText(item));
+  }
   if (bad) {
     const profile = player.handle ? cachedProfile(profiles, player.handle) : null;
     const lead = String(player.bio || profile?.bio || '').match(/^\s*([A-Z][a-z'’-]+\s+[A-Z][a-zA-Z'’-]+)\s*(?:[|•,]|\d)/)?.[1];
@@ -253,7 +263,8 @@ console.log(`offers ${before.offers} -> ${db.offers.length} (${db.offers.filter(
 console.log(`players ${before.players} -> ${db.players.length}, commitments ${before.commits} -> ${cdb.events.length}`);
 console.log(`school corrected ${log.corrected.length}, offers removed ${log.removedOffers.length}, commitments removed ${log.removedCommits.length}`);
 console.log(`names fixed ${log.renamed.length}, non-player records removed ${log.removedPlayers.length}, idle players ${idle.length}, merged ${merged.length}`);
-fs.writeFileSync(path.join(DATA, '..', '..', 'recheck-report.json'), JSON.stringify(log, null, 1));
+const reportAt = process.argv.indexOf('--report');
+if (reportAt >= 0) fs.writeFileSync(process.argv[reportAt + 1], JSON.stringify(log, null, 1));
 
 if (write) {
   db.offers.sort((a, b) => new Date(b.offeredAt) - new Date(a.offeredAt));

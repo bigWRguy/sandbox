@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { confirmSchool, verifySchool } from '../src/resolve/confirm.js';
-import { junkName, looksLikePlace, repairName, notFootball } from '../src/resolve/names.js';
+import { junkName, looksLikePlace, repairName, notFootball, trimTail } from '../src/resolve/names.js';
 import { fillListed } from '../src/resolve/positions.js';
 import { bioPositions } from '../src/resolve/players.js';
-import { extractOffer } from '../src/extract/offers.js';
+import { extractOffer, reportedPlayer } from '../src/extract/offers.js';
 
 const cases = [
   ['georgia', 'I am Blessed to receive an offer from community Christian college Georgia knights after great conversations with @JWesley_Jr', 'conflict'],
@@ -84,5 +84,14 @@ assert.ok(!notFootball('Basketball | Point Guard', ['Blessed to receive an offer
 const players = [{ name: 'Jaxon Austin', handle: 'jaxon1', classYear: 2028 }, { name: 'Jaylen Smith', classYear: 2027 }];
 assert.equal(fillListed(players, [{ name: 'Jaxon Austin', handle: 'jaxon1', classYear: 2028, position: 'TE' }, { name: 'Jaylen Smith', classYear: 2027, position: 'EDGE' }, { name: 'Jaylen Smith', classYear: 2027, position: 'DT' }]), 1);
 assert.equal(players[0].position, 'TE');
+
+assert.equal(reportedPlayer('Cincinnati Bearcats offer 2027 3-star Mississippi State DB commit Julian McDonald. McDonald is from Mobile, Alabama, the same area as current Cincy DB Ty Goodwill'), 'Julian McDonald');
+assert.equal(trimTail('Cortez Jones Westlake', 'Nebraska offers 2028 Atlanta (Ga.) Westlake LB Cortez Jones Westlake is the alma mater'), 'Cortez Jones');
+assert.equal(trimTail('Nosiah Davis Alabama', 'Nebraska offers 2028 EDGE Nosiah Davis Alabama and Ole Miss'), 'Nosiah Davis');
+assert.equal(trimTail('Antwaun Adams Coley', 'DB Antwaun Adams Coley picks up an offer'), 'Antwaun Adams Coley');
+assert.equal(repairName('Merrick Ham Lands'), 'Merrick Ham');
+assert.equal(repairName('Kash Olson LINEBACKER'), 'Kash Olson');
+assert.ok(junkName(repairName('Commit From Arizona')));
+assert.equal(extractOffer({ ...post('2028 Peoria (IL) G Jordan Example has received an offer from Northern Illinois.'), author: 'verbalcommits' }).status, 'rejected');
 
 console.log('school, name and position assertions passed');
