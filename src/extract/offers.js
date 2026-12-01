@@ -32,7 +32,8 @@ const COLLEGE_PLAYER = /@\w*juco\w*|\b(?:junior|community|jr\.?)\s+college\s+(?:
 const NOT_AN_OFFER = /\bto\s+offer\b|\b(?:job|contract|trade|buyout)\s+offer\b|\boffer(?:s|ed)?\s+(?:\$|\d+(?:\.\d+)?\s*(?:million|billion)|free\b|great\b|unique\b|students\b|discounts?\b)/i;
 const ASPIRATION = /\b(?:looking|searching|waiting|hoping|praying|grinding|ready|trying|working)\s+(?:hard\s+)?(?:for|on|to\s+(?:get|earn|receive|land))\b[^.!?\n]{0,40}\boffers?\b|\b(?:need|needs|deserves?|wants?|would\s+love|dreaming\s+of)\b[^.!?\n]{0,30}\boffers?\b|\b(?:no|zero)\s+(?:d1\s+|college\s+|fbs\s+)?offers?\b|\bwithout\s+(?:an?\s+|any\s+)?offers?\b|\b(?:should|gotta|needs?\s+to|better)\b[^.!?\n]{0,30}\boffer\s+(?:him|her|this|that)\b|\boffer\s+(?:this\s+(?:kid|man|young\s+man|dude|guy)|him\s+now)\b|\boffer\s+would\s+be\b|\bwho(?:'s|\s+is)?\s+(?:going\s+to|gonna)\s+offer\b/i;
 const NOT_YET = /\b(?:hasn'?t|haven'?t|has\s+not|have\s+not|yet\s+to|not\s+yet)\b[^.!?\n]{0,40}\boffer|\bif\s+i\s+(?:received?|recieve|got|get|earned?)\b[^.!?\n]{0,40}\boffer/i;
-const DATED_EARLIER = /\boffer(?:ed|s)?\b[^.!?\n]{0,90}\b(?:back\s+)?in\s+(?:january|february|march|april|june|july|august)\b/i;
+const DATED_EARLIER = /\boffer(?:ed|s)?\b[^.!?\n]{0,90}\b(?:(?:back\s+)?in\s+(?:january|february|march|april|june|july|august)|(?:during|over)\s+the\s+(?:summer|spring)|this\s+past\s+(?:summer|spring))\b/i;
+const SEEKING = /\blooking\s+(?:for|to\s+find)\s+(?:an?\s+)?(?:opportunity|chance|home)\b|\bgive\s+me\s+(?:a|an)\s+(?:chance|shot|opportunity)\b/i;
 const THROWBACK = /\bthrowback\b|\bon\s+this\s+day\b|\byears?\s+ago\b|\blast\s+(?:year|season|spring|summer|fall|winter)\b|\b(?:previously|already|formerly)\s+(?:had\s+)?offered\b/i;
 const COMMIT_EVENT = /\bde-?commit\w*\b|\b(?:committed|commits|commitment|pledged)\s+to\s+(?!the\s+(?:grind|process|work|game|journey)|getting|being|my\b)|\b(?:i'?m|i\s+am)\s+(?:100\s*%\s*)?committed\b|\bflipped\s+(?:to|from|my)\b|\bsigned\s+with\b|\b(?:national\s+)?signing\s+day\b/i;
 const RECAP = /\boffer\s*list\b|\bofferlist\b|\boffers\s*(?:so\s+far\s*)?[:\-–—]\s*[#@A-Z]|\boffers\s+include\b|\b(?:\d{1,3}\+?)\s+(?:total\s+|current\s+)?(?:(?:d1|division\s*(?:1|i|one)|fbs|college|p4|power\s*4|d-?1)\s+)?offers\b|\b(?:holds?|boasts?|has|have|with)\s+(?:\w+\s+){0,2}offers\s+(?:from|to|at)\b/i;
@@ -90,7 +91,7 @@ export function screenOffer(text) {
   if (!footballSign && (OTHER_SPORT_HANDLE.test(text) || OTHER_SPORT_ICON.test(text))) return 'other_sport';
   if (LOWER_LEVEL.test(text)) return 'lower_level';
   if (COLLEGE_PLAYER.test(text)) return 'college_or_transfer';
-  if (ASPIRATION.test(text) || NOT_YET.test(text)) return 'aspiration';
+  if (ASPIRATION.test(text) || NOT_YET.test(text) || SEEKING.test(text)) return 'aspiration';
   if (THROWBACK.test(text) || DATED_EARLIER.test(text)) return 'old_news';
   const fresh = FRESH.some((re) => re.test(text));
   if (NOT_AN_OFFER.test(text) && !(fresh && !HAS_TO_OFFER.test(text)) && !/\b(?:receive|received|earned)\b[^.!?\n]{0,60}\boffer\b/i.test(text)) return 'not_a_scholarship_offer';

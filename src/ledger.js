@@ -113,7 +113,23 @@ export function duplicateGroups(players) {
   return groups;
 }
 
+function mergeRepeatedIds(db) {
+  const first = new Map();
+  const players = [];
+  for (const player of db.players) {
+    const kept = first.get(player.id);
+    if (!kept) { first.set(player.id, player); players.push(player); continue; }
+    mergeInto(kept, player);
+    kept.aliases = [...new Set([...(kept.aliases || []), ...(player.aliases || [])])];
+  }
+  if (players.length !== db.players.length) {
+    db.players = players;
+    db._index = indexPlayers(players);
+  }
+}
+
 export function mergeDuplicates(db, commits = []) {
+  mergeRepeatedIds(db);
   const merged = [];
   const gone = new Map();
   const counts = new Map();

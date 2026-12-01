@@ -1,8 +1,13 @@
 import { readJson } from '../src/lib/store.js';
 
 const status = readJson('site/status.json', {});
+const players = readJson('players.json', []);
+const ids = new Set(players.map((p) => p.id));
+const orphans = readJson('offers.json', []).filter((o) => !ids.has(o.playerId)).length;
 const problems = [];
 const warnings = [];
+if (orphans) problems.push(`${orphans} offers point at a player that does not exist`);
+if (ids.size !== players.length) problems.push(`${players.length - ids.size} player ids are repeated`);
 
 if ((status.failedRuns || 0) >= 6) problems.push(`every source has failed for ${status.failedRuns} runs in a row`);
 if ((status.searchFailedRuns || 0) >= 12) problems.push(`X search has failed for ${status.searchFailedRuns} runs in a row`);

@@ -1,6 +1,5 @@
 import { SCHOOLS, HANDLES, HASHTAGS, findSchools, foreignInstitution, explicitNonFbsOfferTarget, writtenNameConflict, joinWrappedNames, namePhrases, norm } from './schools.js';
 import { decodeEntities } from '../lib/store.js';
-import { tagsFor } from './staff.js';
 
 const OTHER_SPORT = /\b(?:baseball|softball|basketball|soccer|volleyball|lacrosse|golf|tennis|wrestling|rowing|hockey)\b|\bflag\s+football\b|\b(?:women|womens|girls|ladies)(?:['’]s)?\s+(?:flag\s+)?(?:football|team|program)\b/i;
 
@@ -13,7 +12,6 @@ const PERSONAL = /^(?:coach|the\s+coach|head\s+coach|my|i|god|agtg|thank|thanks|
 const TARGET_END = /\b(?:and\s+(?:is|was|will|has|have|plans|says|can't|cannot)|while|ahead\s+of|before|following|during|(?:is\s+|will\s+be\s+)?visit(?:ing|s|ed)?)\b/i;
 const FOREIGN_HINT = /\b(?:college|university|prep(?:aratory)?|academy|institute|juco|christian|cc)\b|@\w*(?:prep|academy|acad|college|univ|juco)\w*/i;
 const FILLER = /^(?:the|a|an|my|our|coach|coaches|and|for|to|thank|thanks|you|i|im|i'm|after|so|very|truly|blessed|grateful|excited|honored|god|agtg|this|that|opportunity|play|football|next|level)$/i;
-const TEAM_HANDLE = /(?:football|fball|ftbl|ftball|athletics)_?\d*$/i;
 const LIST_JOIN = /\s*(?:,|&|\band\b|\+|\/)\s*/i;
 
 const handlesIn = (text) => [...String(text || '').matchAll(/@([A-Za-z0-9_]{2,15})/g)].map((x) => x[1].toLowerCase());
@@ -28,7 +26,7 @@ export function offerSpans(text) {
       const recipient = !!found && /^\s*(?:scholarship\s+)?to\s+/i.test(found[0])
         && (/\bextend(?:s|ed|ing)?\s+(?:an?\s+)?(?:\w+\s+)?$/i.test(sentence.slice(0, m.index))
           || /^[^.!?\n]{0,60}?\b(?:commit|QB|RB|WR|TE|OT|OL|DL|DE|EDGE|LB|CB|DB|ATH|prospect|recruit)\b/.test(after.slice(found[0].length)));
-      const join = recipient ? null : found;
+      const join = recipient || (found && placeNotSchool(found[0], after.slice(found[0].length))) ? null : found;
       if (join) spans.push({ text: after.slice(join[0].length).split(TARGET_END)[0], form: 'object' });
       else spans.push({ text: sentence.slice(0, m.index), form: 'subject' });
     }
@@ -71,20 +69,19 @@ function namesSomethingElse(clause, coaches) {
   return /^[A-Za-z]/.test(first) && !FILLER.test(first.replace(/[^A-Za-z']/g, ''));
 }
 
-function offeringCoachSchool(post, text, span, cache) {
-  const cued = tagsFor({ ...post, text });
-  const tagged = [...new Set(handlesIn(text))].filter((h) => /coach/i.test(h) || cache.accounts?.[h]?.affiliationType === 'coach');
-  const offerers = cued.length ? cued : tagged.length === 1 ? tagged : [];
-  const trusted = offerers.filter((h) => cache.accounts?.[h]?.affiliationType === 'coach');
-  const linked = linkedSchools(trusted, cache);
-  if (linked.length !== 1) return null;
-  if (span.form === 'object' && namesSomethingElse(span.text, trusted)) return null;
-  if (FOREIGN_HINT.test(text) || handlesIn(text).some((h) => !HANDLES.has(h) && TEAM_HANDLE.test(h))) return null;
-  const prose = text.replace(/[@#][A-Za-z0-9_]+/g, ' ');
-  const written = solidSchools(prose);
-  if (written.length && !written.includes(linked[0])) return null;
-  if (foreignInstitution(prose)) return null;
-  return linked[0];
+function offeringCoachSchool(span, cache) {
+  if (span.form !== 'object') return null;
+  const first = span.text.match(/^\s*(?:coach\s+)?@([A-Za-z0-9_]{2,15})/i)?.[1]?.toLowerCase();
+  if (!first || cache.accounts?.[first]?.affiliationType !== 'coach') return null;
+  return linkedSchools([first], cache)[0] || null;
+}
+
+function placeNotSchool(join, rest) {
+  if (!/^\s*at\s+$/i.test(join)) return false;
+  const head = rest.replace(/^\s*(?:the|thee)\s+/i, '').trim();
+  if (/^(?:@|#|university\b)/i.test(head)) return false;
+  const words = head.split(/\s+/).slice(0, 4);
+  return !words.some((_, i) => findSchools(words.slice(0, i + 1).join(' ')).length);
 }
 
 export function resolveCommitTarget(post, signal, cache = { accounts: {} }) {
@@ -177,13 +174,14 @@ export function resolveOfferTarget(post, cache = { accounts: {} }) {
   const named = namePhrases(clause.replace(/[@#][A-Za-z0-9_]+/g, ' ')).some((p) => p.start <= 1 && !PERSONAL.test(p.text.trim()));
   if (span.form === 'object' && named) return { status: 'rejected', reason: 'explicit_non_fbs_target', evidence };
 
-  const coached = offeringCoachSchool(post, text, span, cache);
+  const coached = offeringCoachSchool(span, cache);
   if (coached) return accept(coached, 'coach_affiliation', 'coach_profile', clause);
   const linked = linkedSchools(handles, cache);
   const tagged = [...new Set([...text.matchAll(/#([A-Za-z0-9_]{2,30})/g)].map((m) => HASHTAGS.get(m[1].toLowerCase())).filter(Boolean))];
   if (tagged.length === 1 && (!linked.length || linked.includes(tagged[0])) && !FOREIGN_HINT.test(text)
     && !(span.form === 'object' && namesSomethingElse(span.text, []))) return accept(tagged[0], 'school_hashtag', 'hashtag', clause);
 
+  if (FOREIGN_HINT.test(clause)) return { status: 'pending', reason: 'unresolved_offer_target', evidence };
   const prose = text.replace(/https?:\/\/\S+/g, ' ').replace(/[@#][A-Za-z0-9_]+/g, ' ').replace(/\s+/g, ' ').trim();
   const whole = solidSchools(prose);
   if (!named && whole.length === 1 && prose.length <= 160 && !foreignInstitution(prose)) return accept(whole[0], 'full_school_name', 'name', prose);

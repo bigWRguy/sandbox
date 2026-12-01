@@ -71,7 +71,8 @@ const reported = one(extractOffer({ ...scout, text: 'Texas A&M offers 2030 St. T
 assert.equal(reported.class_year, 2030);
 
 const coach = { accounts: { coachtre: { handle: 'coachtre', fbsSchoolId: 'tulsa', affiliationType: 'coach', expiresAt: '2099-01-01T00:00:00Z' } } };
-one(run('Beyond blessed to receive my official offer! @CoachTre', {}, { profile: () => null, affiliations: coach }), 'tulsa');
+one(run('Beyond blessed to receive my official offer from @CoachTre', {}, { profile: () => null, affiliations: coach }), 'tulsa');
+assert.notEqual(run('Blessed to receive another offer @SCWarriorFB @CoachTre', {}, { profile: () => null, affiliations: coach }).status, 'accepted');
 const listed = run('Blessed to receive offers from Toledo and Akron today!');
 assert.equal(listed.status, 'accepted', listed.reason);
 assert.deepEqual(listed.records.map((r) => r.school_id).sort(), ['akron', 'toledo']);
@@ -137,7 +138,13 @@ for (const text of [
   'Great gameday, honored to receive an offer @LutherFootball @CoachLuther',
   'blessed to receive a offer from east ms @CoachMac',
 ]) assert.notEqual(run(text, {}, withCoaches).status, 'accepted', text);
-one(run('After a conversation with @OB_Aztecs I am blessed to receive another D1 offer!', {}, withCoaches), 'san-diego-state');
+one(run('After a great talk I am blessed to receive an offer from @OB_Aztecs', {}, withCoaches), 'san-diego-state');
+for (const text of [
+  'Why did Cooper Clark get his first offer at the Boys From Oklahoma concert',
+  'Blessed to have multiple offers. Looking for an opportunity to compete at the University of Nebraska. Give me a chance!',
+  'Zion Coger earned an Alabama offer during the summer and visits this weekend.',
+]) assert.notEqual(run(text, { author: 'scout', authorBio: 'Recruiting reporter' }).status, 'accepted', text);
+one(run('Blessed to receive an offer to play football at Ohio State!'), 'ohio-state');
 one(run('Brother Rice 2028 WR was offered by Boston College and is visiting Penn State this weekend @PennStateFball'), 'boston-college');
 for (const text of [
   'Notre Dame hasn’t offered him yet. If I received an offer from Notre Dame it would mean a lot',
@@ -145,3 +152,16 @@ for (const text of [
 ]) assert.notEqual(run(text).status, 'accepted', text);
 assert.notEqual(run('Blessed to receive an offer from @AlabamaFTBL', { authorName: 'Six Star Football', author: 'sixstar' }).records[0]?.player_name, 'Six Star Football');
 console.log('attribution guard assertions passed');
+
+const namesakes = openLedger([], []);
+const sam = { player_name: 'Jordan Lewis', class_year: 2029 };
+for (const [id, handle, school] of [['n1', null, 'toledo'], ['n2', 'jlewis', 'akron'], ['n3', null, 'miami'], ['n4', null, 'iowa'], ['n5', null, 'navy']]) {
+  upsert(namesakes, { ...sam, player_handle: handle, school_id: school, position: school === 'akron' ? 'OL' : null }, { id, author: 'scout', createdAt: '2026-11-01T00:00:00Z', text: 'offer' }, 0.5);
+}
+namesakes.players.push({ ...namesakes.players[0] });
+mergeDuplicates(namesakes);
+const ids = new Set(namesakes.players.map((p) => p.id));
+assert.equal(ids.size, namesakes.players.length, 'player ids stay unique');
+assert.ok(namesakes.offers.every((o) => ids.has(o.playerId)), 'no offer is left without its player');
+assert.equal(namesakes.offers.length, 5);
+console.log('ledger integrity assertions passed');

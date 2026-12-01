@@ -60,6 +60,11 @@ export function ensurePlayer(db, rec, post, observedAt) {
       db.review.push({ at: observedAt, type: 'conflicting_player_identity', name: incoming.name, candidates: [id], post: post.id });
       return null;
     }
+    const existing = db.players.find((p) => p.id === id);
+    if (existing) {
+      mergeInto(existing, incoming);
+      return existing;
+    }
     player = {
       id,
       ...incoming,
