@@ -148,7 +148,7 @@ const bioLead = (bio) => {
 const NAME_NOISE = new Set(['this', 'the', 'yrs', 'old', 'offer', 'offered', 'has', 'is', 'from', 'class', 'football', 'recruit', 'prospect', 'commit',
   ...SCHOOLS.flatMap((s) => s.nickname.toLowerCase().split(' '))]);
 
-const NOT_A_PLAYER = /\b(?:coach|football|recruit(?:s|ing)?|sports|media|scout(?:ing)?|nation|report|network|academy|athletics|all[\s-]state|official)\b|^the\s/i;
+const NOT_A_PLAYER = /\b(?:quarterback|cornerback|linebacker|safety|receiver|wideout|lineman|tackle|offensive|defensive|tight|coach|football|recruit(?:s|ing)?|sports|media|scout(?:ing)?|nation|report|network|academy|athletics|all[\s-]state|official)\b|^the\s/i;
 
 export const validPlayerName = (name) => !!name && !!nameKey(name) && !NOT_A_PLAYER.test(name);
 

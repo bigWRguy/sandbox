@@ -230,7 +230,7 @@ const COMMIT_GRAMMARS = [
   new RegExp(String.raw`(?:commitment|commit|pledge|verbal)\s+from\s+(?:the\s+)?(?:(?:\d{4}|\d{1,3}|[a-z-]+-star|[A-Z]{1,5}(?:\/[A-Z]{1,5})*|[a-z]+)\s+){0,3}` + NAME),
 ];
 
-const BAD_NAME_WORD = /^(?:rankings?|radar|industry|recruiting|football|news|report|network|sports|top|nation|national|official|breaking|update|profile|trending|desk|roundup|class|prospect|recruit|commit|commitment|another|recently|newly|four|three|five|two|star)$/i;
+const BAD_NAME_WORD = /^(?:quarterback|cornerback|linebacker|safety|receiver|wideout|lineman|tackle|offensive|defensive|tight|rankings?|radar|industry|recruiting|football|news|report|network|sports|top|nation|national|official|breaking|update|profile|trending|desk|roundup|class|prospect|recruit|commit|commitment|another|recently|newly|four|three|five|two|star)$/i;
 const NAME_SUFFIX = /^(?:Jr|Sr|II|III|IV|V)\.?$/i;
 
 function tidyName(name) {

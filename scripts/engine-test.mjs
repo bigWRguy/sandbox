@@ -152,6 +152,7 @@ for (const text of [
 ]) assert.notEqual(run(text).status, 'accepted', text);
 assert.notEqual(run('Blessed to receive an offer from @AlabamaFTBL', { authorName: 'Six Star Football', author: 'sixstar' }).records[0]?.player_name, 'Six Star Football');
 console.log('attribution guard assertions passed');
+for (const name of ['OFFENSIVE TACKLE', 'Tight End', 'Quarterback Willis']) assert.notEqual(run('Blessed to receive an offer from @AlabamaFTBL', { authorName: name, author: 'zz_1' }).records[0]?.player_name, name);
 
 const wire = { author: 'wiredesk', authorName: 'Wire Desk', authorBio: 'Recruiting reporter' };
 assert.equal(one(run('SMU offers 2029 Wichita Falls (Tex.) Legacy OT Daniel Washington, who is seeing his recruiting pick up.', wire), 'smu').player_name, 'Daniel Washington');
