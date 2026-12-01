@@ -21,6 +21,7 @@ export function offerText(raw) {
     .replace(/(?:\u{1F17E}️?|⭕️?)\s*(?=ff(?:er|a))/giu, 'O')
     .normalize('NFKC')
     .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/\bAT&T\b/g, 'A&T')
     .replace(/\b(university of)(?:\s+university of)+\b/gi, '$1')
     .replace(/(?<=[A-Za-z])#(?=[A-Za-z])/g, ' #')
     .replace(/[ \t]+/g, ' ')

@@ -392,7 +392,7 @@ function containsFbsName(phrase) {
 export function explicitNonFbsOfferTarget(text) {
   const src = decodeEntities(text || '');
   for (const h of src.matchAll(/@([A-Za-z0-9_]{2,15})/g)) if (HANDLES.has(h[1].toLowerCase())) return false;
-  const m = src.match(/\b(?:offer|offered|offers|scholarship)\s+(?:to\s+play\s+\w+\s+)?(?:from|by)\s+(?:the\s+)?/i);
+  const m = src.match(/\b(?:offer|offered|offers|scholarship)\s+(?:for\s+@?[A-Za-z0-9_]{2,15}\s+)?(?:to\s+play\s+\w+\s+)?(?:from|by)\s+(?:the\s+)?/i);
   if (!m) return false;
   const at = m.index + m[0].length;
   const rest = src.slice(at);

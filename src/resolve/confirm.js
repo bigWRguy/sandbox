@@ -181,6 +181,7 @@ function readSchool(raw, schoolId, kind) {
     .replace(/\b(from|by|at|with|to|of|the|thee)[ \t]*(?:\r?\n[ \t]*)+/gi, '$1 ')
     .replace(/\b(university of)(?:\s+university of)+\b/gi, '$1')
     .replace(/(?<=[A-Za-z])#(?=[A-Za-z])/g, ' #')
+    .replace(/\bAT&T\b/g, 'A&T')
     .replace(/\bA\s*&\s*M\b/gi, 'A and M')
     .replace(/\b(of|from)(?:\s+\1\b)+/gi, '$1')
     .replace(/\(\s*(?:FBS|FCS|D1|DI)\s*\)\s*/gi, '')

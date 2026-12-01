@@ -207,5 +207,8 @@ assert.notEqual(resolveOfferTarget({ text: 'Blessed to receive an offer from KSU
 assert.deepEqual(offerList('First D1 offer earned. \u2b50 D1 Offer: Texas State University\n\n\ud83c\udfa5 Hudl: \n\nRECRUITING TAGS:\n@northshorerecruits @txstatefootball @lsufootball @canesfootball', { name: 'Michael Camacho Jr.', classYear: 2029 }), []);
 assert.deepEqual(offerList('Blessed to receive an offer from KSU!!! @kennesawstfb @Coach_Blocker', { name: 'Dylan Haley', classYear: 2027 }), []);
 assert.deepEqual(offerList('Blessed to receive offers from Toledo, Akron and Bowling Green! @CoachX'), ['toledo', 'akron', 'bowling-green']);
+assert.notEqual(resolveOfferTarget({ text: '#AGTG blessed to receive an offer from North Carolina AT&T #grind @TheUCReport' }).schoolId, 'north-carolina');
+assert.notEqual(resolveOfferTarget({ text: 'Massive news out of Louisiana! Huge D1 offer for @_Shifty1k from Grambling State. Big congrats!' }).status, 'accepted');
+assert.equal(resolveOfferTarget({ text: 'Blessed to receive an offer from North Carolina #AGTG' }).schoolId, 'north-carolina');
 console.log('movers, history and date assertions passed');
 process.exit(0);
