@@ -8,7 +8,7 @@ import { normalizeApifyPosts } from './collect/apify-posts.js';
 import { collectApify } from './collect/apify.js';
 import { allJobs, commitJobsDue } from './collect/queries.js';
 import { xLaneState, xLaneAfter } from './collect/x-lane.js';
-import { timelineTargets, fetchTimelines, rememberPolled, busyReporters, TIMELINE_MAX_AGE } from './collect/timelines.js';
+import { timelineTargets, fetchTimelines, rememberPolled, busyReporters, priorityReporters, TIMELINE_MAX_AGE } from './collect/timelines.js';
 import { commitCandidate, newCommitDb, processCommits, upsertCommit, buildCommitView, playerStatus } from './commits.js';
 import { ingestSignings } from './signings.js';
 import { signCandidate } from './extract/signed.js';
@@ -34,6 +34,11 @@ const PENDING_MAX = 1500;
 const LOOKUPS_PER_RUN = Number(process.env.OFFERWIRE_LOOKUPS || 300);
 const ENRICH_PER_RUN = Number(process.env.OFFERWIRE_ENRICH || 80);
 const FAILED_RUNS_BEFORE_ALARM = 6;
+
+export const wireReporters = (db, cdb, nowMs) => {
+  const configured = JSON.parse(fs.readFileSync(path.join(CONFIG, 'accounts.json'), 'utf8')).reporters || [];
+  return priorityReporters([...db.offers, ...cdb.events], db.players, { configured, program: new Set(HANDLES.keys()), nowMs });
+};
 
 export const knownAccounts = () => {
   const a = JSON.parse(fs.readFileSync(path.join(CONFIG, 'accounts.json'), 'utf8'));
@@ -85,6 +90,7 @@ async function collect(state, { nowMs, inputPosts, dryRun, log, db, cdb, known, 
     return { posts: [...posts.values()], sources, records: [], directory: [] };
   }
 
+  const priority = wireReporters(db, cdb, nowMs);
   const lane = xLaneState(state.xLane, loadCredentials(), nowMs);
   if (process.env.OFFERWIRE_X === '1' && searchConfigured() && lane.eligible && !dryRun) {
     try {
@@ -102,12 +108,13 @@ async function collect(state, { nowMs, inputPosts, dryRun, log, db, cdb, known, 
   const token = process.env.APIFY_TOKEN;
   const apifyJob = token && !dryRun
     ? collectApify({ token, state: state.apify, nowMs, capUsd: Number(process.env.OFFERWIRE_APIFY_CAP_USD || 4.5), log,
-      signingUsd: Number(process.env.OFFERWIRE_SIGNING_USD || 0.3), sources: busyReporters(db.offers, db.players, nowMs) }) : null;
+      signingUsd: Number(process.env.OFFERWIRE_SIGNING_USD || 0.3), wireUsd: Number(process.env.OFFERWIRE_WIRE_USD || 0.05), wire: priority,
+      sources: busyReporters(db.offers, db.players, nowMs) }) : null;
   const targets = dryRun || process.env.OFFERWIRE_TIMELINES === '0' ? []
-    : timelineTargets({ offers: db.offers, players: db.players, known, polled: state.timelines, nowMs, signing: signingTargets(db, cdb, nowMs) });
+    : timelineTargets({ offers: db.offers, players: db.players, known, polled: state.timelines, nowMs, signing: signingTargets(db, cdb, nowMs), priority });
   const [apify, trackers, timelines] = await Promise.allSettled([apifyJob,
     dryRun || process.env.OFFERWIRE_TRACKERS === '0' ? null : fetchPublicRecruiting(new Date(nowMs)),
-    targets.length ? fetchTimelines(targets, { profiles }) : null]);
+    targets.length ? fetchTimelines(targets, { profiles, priority: new Set(priority) }) : null]);
   if (apifyJob) {
     if (apify.status === 'fulfilled' && apify.value) {
       state.apify = apify.value.state;

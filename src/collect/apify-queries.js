@@ -74,4 +74,9 @@ export function signingQueries() {
   ];
 }
 
+export function wireQueries(handles) {
+  const froms = handles.filter((h) => /^[a-z0-9_]{1,15}$/i.test(h)).map((h) => 'from:' + h);
+  return froms.length ? packQueries('(commit OR committed OR commits OR commitment OR flipped OR flips OR decommit OR decommitted OR offer OR offered OR offers OR signed)', froms) : [];
+}
+
 export const withWindow = (query, from, to) => `${query} since_time:${Math.floor(from / 1000)} until_time:${Math.floor(to / 1000)}`;

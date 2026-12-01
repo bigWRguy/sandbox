@@ -248,8 +248,11 @@ function tidyName(name) {
   return out.join(' ');
 }
 
+const VERB_RUN = new RegExp(String.raw`\b(?:(?:has|have|just|officially|verbally|now|also)\s+)*(?=${COMMIT_VERB})`, 'gi');
+const VERB_ONLY = new RegExp(COMMIT_VERB, 'gi');
+
 export function findCommitName(text) {
-  const t = prepNameText(text);
+  const t = prepNameText(text).replace(VERB_RUN, (run) => run.toLowerCase()).replace(VERB_ONLY, (verb) => verb.toLowerCase());
   for (const re of COMMIT_GRAMMARS) {
     const found = firstGrammarName(t, [re]);
     if (!found) continue;

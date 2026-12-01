@@ -8,6 +8,8 @@ const ACTIVE_WINDOW = 150 * DAY;
 const SOURCE_MIN_PLAYERS = 5;
 const SOURCE_REFRESH = 50 * 60e3;
 const PLAYER_REFRESH = 18 * 3600e3;
+const PRIORITY_REFRESH = 15 * 60e3;
+const PRIORITY_ATTEMPTS = 8;
 const MAX_REMEMBERED = 8000;
 
 export function busyReporters(offers, players, nowMs = Date.now()) {
@@ -30,10 +32,28 @@ export function reportingAccounts(offers, players, known = new Set(), nowMs = Da
   return [...new Set([...busyReporters(offers, players, nowMs).slice(0, 40), ...known])];
 }
 
-export function timelineTargets({ offers, players, known, polled = {}, nowMs = Date.now(), sources = 25, recruits = 80, signing = null }) {
+export function priorityReporters(rows, players, { configured = [], program = new Set(), nowMs = Date.now(), limit = 30 } = {}) {
+  const own = new Map(players.map((p) => [p.id, p.handle]));
+  const tallies = new Map();
+  for (const row of rows) {
+    if (nowMs - Date.parse(row.offeredAt || row.at) > 60 * DAY) continue;
+    for (const item of row.evidence || []) {
+      const author = String(item.author || '');
+      if (!/^[a-z0-9_]{1,15}$/.test(author) || author === own.get(row.playerId) || program.has(author)) continue;
+      if (!tallies.has(author)) tallies.set(author, new Set());
+      tallies.get(author).add(row.playerId);
+    }
+  }
+  const busy = [...tallies].filter(([, set]) => set.size >= SOURCE_MIN_PLAYERS).sort((a, b) => b[1].size - a[1].size).map(([handle]) => handle);
+  const first = configured.map((h) => String(h).toLowerCase()).filter((h) => /^[a-z0-9_]{1,15}$/.test(h) && !program.has(h));
+  return [...new Set([...first, ...busy])].slice(0, limit);
+}
+
+export function timelineTargets({ offers, players, known, polled = {}, nowMs = Date.now(), sources = 25, recruits = 80, signing = null, priority = [] }) {
   const due = (handle, every) => nowMs - (Date.parse(polled[handle]) || 0) >= every;
   const oldestFirst = (a, b) => (Date.parse(polled[a]) || 0) - (Date.parse(polled[b]) || 0);
-  const reporters = reportingAccounts(offers, players, known, nowMs).filter((h) => due(h, SOURCE_REFRESH)).sort(oldestFirst).slice(0, sources);
+  const first = priority.map((h) => String(h).toLowerCase()).filter((h) => due(h, PRIORITY_REFRESH)).sort(oldestFirst);
+  const reporters = reportingAccounts(offers, players, known, nowMs).filter((h) => due(h, SOURCE_REFRESH) && !first.includes(h)).sort(oldestFirst).slice(0, sources);
   const latest = new Map();
   for (const offer of offers) {
     const at = Date.parse(offer.offeredAt);
@@ -43,11 +63,11 @@ export function timelineTargets({ offers, players, known, polled = {}, nowMs = D
     ...signing.programs.map((h) => h.toLowerCase()).filter((h) => due(h, 3 * 3600e3)).sort(oldestFirst).slice(0, 70),
     ...signing.players.filter((h) => due(h, 8 * 3600e3)).sort(oldestFirst).slice(0, 60),
   ] : [];
-  const taken = new Set([...urgent, ...reporters]);
+  const taken = new Set([...first, ...urgent, ...reporters]);
   const active = players.filter((p) => p.handle && latest.has(p.id) && !taken.has(p.handle) && due(p.handle, PLAYER_REFRESH))
     .sort((a, b) => oldestFirst(a.handle, b.handle) || latest.get(b.id) - latest.get(a.id))
     .slice(0, signing ? recruits / 2 : recruits).map((p) => p.handle);
-  return [...new Set([...urgent, ...reporters, ...active])];
+  return [...new Set([...first, ...urgent, ...reporters, ...active])];
 }
 
 export function timelinePost(status) {
@@ -65,7 +85,7 @@ export function timelinePost(status) {
   };
 }
 
-export async function fetchTimelines(handles, { profiles = null, concurrency = 2, pauseMs = 500, deadlineMs = 300_000, attempts = 4, fetchImpl = fetch } = {}) {
+export async function fetchTimelines(handles, { profiles = null, concurrency = 2, pauseMs = 500, deadlineMs = 300_000, attempts = 4, priority = new Set(), fetchImpl = fetch } = {}) {
   const started = Date.now();
   const posts = new Map();
   const answered = new Set();
@@ -88,18 +108,21 @@ export async function fetchTimelines(handles, { profiles = null, concurrency = 2
   };
   const worker = async () => {
     while (next < queue.length && !late()) {
-      if (streak >= 12) {
+      const handle = queue[next];
+      const first = priority.has(handle);
+      if (streak >= 12 && !first) {
         if (rested) return;
         rested = true;
         await sleep(pauseMs * 40);
         streak = 0;
       }
-      const handle = queue[next++];
+      next++;
       let list = [];
-      for (let attempt = 0; attempt < attempts && !list.length && !late(); attempt++) {
-        if (attempt) await sleep(pauseMs * attempt * 2);
+      const tries = first ? PRIORITY_ATTEMPTS : attempts;
+      for (let attempt = 0; attempt < tries && !list.length && !late(); attempt++) {
+        if (attempt) await sleep(first ? pauseMs * 2 : pauseMs * attempt * 2);
         list = await read(handle);
-        if (streak >= 6) break;
+        if (streak >= 6 && !first) break;
       }
       if (list.length) {
         streak = 0;
@@ -110,7 +133,7 @@ export async function fetchTimelines(handles, { profiles = null, concurrency = 2
           posts.set(post.id, post);
           if (profiles && post.authorBio) rememberProfile(profiles, post.author, { name: post.authorName, bio: post.authorBio });
         }
-      } else streak++;
+      } else if (!first) streak++;
       await sleep(pauseMs);
     }
   };

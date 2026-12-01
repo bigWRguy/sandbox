@@ -1,13 +1,14 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { normalizeApifyPosts } from './apify-posts.js';
-import { tierQueries, signingQueries, withWindow } from './apify-queries.js';
+import { tierQueries, signingQueries, wireQueries, withWindow } from './apify-queries.js';
 import { signingDays } from '../signing-calendar.js';
 
 const API = 'https://api.apify.com/v2';
 export const ACTOR = 'Z5bVbtCKG1DTk1oVb';
 export const PRICE_USD = 0.00015;
 export const TIER_ORDER = ['offers', 'commits', 'extra'];
-const DEFAULT_RATE = { offers: 25, commits: 10, extra: 12, signing: 400 };
+const DEFAULT_RATE = { offers: 25, commits: 10, extra: 12, signing: 400, wire: 15 };
+const SEPARATE = new Set(['wire', 'signing']);
 const HOUR = 3600e3;
 const DAY = 864e5;
 const LAG = 4 * 60e3;
@@ -43,6 +44,10 @@ export function signingAllowance({ days, nowMs, spent = 0, dailyUsd, remainingUs
   const target = nowMs - days.start < 3 * DAY ? dailyUsd : dailyUsd / 4;
   const released = target * Math.min(1, dayShare(nowMs) + 0.25) - spent;
   return Math.max(0, Math.min(released, remainingUsd * 0.25));
+}
+
+export function wireAllowance({ nowMs, spent = 0, dailyUsd, remainingUsd }) {
+  return Math.max(0, Math.min(dailyUsd * Math.min(1, dayShare(nowMs) + 0.25) - spent, remainingUsd * 0.1));
 }
 
 export function tierWindow(prior = {}, nowMs, tier, allowanceUsd, queryCount = 1, start = null) {
@@ -113,7 +118,7 @@ async function searchAll(request, queries, options) {
     message: first.message, skipped: skippedQueries(again.message, missed).length };
 }
 
-export async function collectApify({ token, state = {}, nowMs = Date.now(), capUsd = 4.5, signingUsd = 0.3, fetchImpl = fetch, log = () => {}, sources = [] }) {
+export async function collectApify({ token, state = {}, nowMs = Date.now(), capUsd = 4.5, signingUsd = 0.3, wireUsd = 0.05, wire = [], fetchImpl = fetch, log = () => {}, sources = [] }) {
   const request = client(token, fetchImpl);
   const usage = await accountUsage(request);
   const day = new Date(nowMs).toISOString().slice(0, 10);
@@ -121,20 +126,22 @@ export async function collectApify({ token, state = {}, nowMs = Date.now(), capU
   const next = { ...state, day, spentToday: spend, tierSpend: state.day === day ? { ...(state.tierSpend || {}) } : {},
     tiers: { ...(state.tiers || {}) }, lastError: null };
   const cap = Math.min(capUsd, usage.accountCapUsd ?? capUsd);
-  const plan = budgetPlan({ usedUsd: usage.usedUsd, capUsd: cap, cycleEnd: usage.cycleEnd, nowMs, spentToday: Math.max(0, spend - (next.tierSpend.signing || 0)) });
+  const plan = budgetPlan({ usedUsd: usage.usedUsd, capUsd: cap, cycleEnd: usage.cycleEnd, nowMs, spentToday: Math.max(0, spend - (next.tierSpend.signing || 0) - (next.tierSpend.wire || 0)) });
   const days = signingDays(nowMs);
   next.budget = { usedUsd: +usage.usedUsd.toFixed(4), capUsd: cap, cycleEnd: usage.cycleEnd, dailyUsd: +plan.dailyUsd.toFixed(4), checkedAt: new Date(nowMs).toISOString() };
   log(`  apify: $${usage.usedUsd.toFixed(2)} of $${cap.toFixed(2)} used this cycle, ${plan.daysLeft} day(s) left, $${plan.allowanceUsd.toFixed(4)} available now`);
-  const queries = { ...tierQueries(sources), signing: days ? signingQueries() : [] };
+  const queries = { ...tierQueries(sources), signing: days ? signingQueries() : [], wire: wireQueries(wire) };
   const posts = new Map();
   let allowance = plan.allowanceUsd;
   let remaining = plan.remainingUsd;
-  for (const tier of days ? ['signing', ...TIER_ORDER] : TIER_ORDER) {
+  for (const tier of [...(queries.wire.length ? ['wire'] : []), ...(days ? ['signing'] : []), ...TIER_ORDER]) {
     const prior = next.tiers[tier] || {};
     const released = plan.dailyUsd * Math.min(1, dayShare(nowMs) + 0.12);
-    const tierAllowance = tier === 'signing'
-      ? signingAllowance({ days, nowMs, spent: next.tierSpend.signing || 0, dailyUsd: signingUsd, remainingUsd: remaining })
-      : tier === 'offers' ? Math.min(allowance, remaining) : Math.min(allowance, remaining, Math.max(0, released * TIER_SHARE[tier] - (next.tierSpend[tier] || 0)));
+    const tierAllowance = tier === 'wire'
+      ? wireAllowance({ nowMs, spent: next.tierSpend.wire || 0, dailyUsd: wireUsd, remainingUsd: remaining })
+      : tier === 'signing'
+        ? signingAllowance({ days, nowMs, spent: next.tierSpend.signing || 0, dailyUsd: signingUsd, remainingUsd: remaining })
+        : tier === 'offers' ? Math.min(allowance, remaining) : Math.min(allowance, remaining, Math.max(0, released * TIER_SHARE[tier] - (next.tierSpend[tier] || 0)));
     const window = tierWindow(prior, nowMs, tier, tierAllowance, queries[tier].length, tier === 'signing' ? days.start : null);
     if (window.expired) log(`  apify ${tier}: posts before ${new Date(window.expired).toISOString()} were too old and never searched`);
     if (window.skip) {
@@ -153,7 +160,7 @@ export async function collectApify({ token, state = {}, nowMs = Date.now(), capU
       break;
     }
     const cost = result.rows.length * PRICE_USD;
-    if (tier !== 'signing') allowance = Math.max(0, allowance - cost);
+    if (!SEPARATE.has(tier)) allowance = Math.max(0, allowance - cost);
     remaining = Math.max(0, remaining - cost);
     next.spentToday = +(next.spentToday + cost).toFixed(5);
     next.tierSpend[tier] = +((next.tierSpend[tier] || 0) + cost).toFixed(5);
