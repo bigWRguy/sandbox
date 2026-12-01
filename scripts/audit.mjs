@@ -1,127 +1,42 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DATA } from '../src/lib/store.js';
+import { DATA, readJson, readNdjson } from '../src/lib/store.js';
 
-const RECRUIT_SHAPED = [
-  'player_missing_class_year',
-  'player_missing_football_context',
-  'reporter_missing_class_year',
-  'reporter_missing_position',
-  'reporter_missing_player_name',
-  'player_display_name_unusable',
-  'author_not_recruit:no recruit fields',
-];
+const days = Number(process.argv[2] || 3);
+const files = fs.existsSync(path.join(DATA, 'audit')) ? fs.readdirSync(path.join(DATA, 'audit')).sort().slice(-days) : [];
+const sum = (rows, pick) => rows.reduce((total, row) => total + (pick(row) || 0), 0);
+const top = (counts, n = 14) => Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, n);
+const reasons = {};
 
-const sinceArg = process.argv.indexOf('--since');
-const since = sinceArg >= 0 ? process.argv[sinceArg + 1] : null;
-const dir = path.join(DATA, 'audit');
-if (!fs.existsSync(dir) || !fs.readdirSync(dir).length) {
-  console.error('No data/audit/*.ndjson yet. Run the wire once first.');
-  process.exit(1);
+console.log('day         runs  apify  x-search  candidates  recorded  new  tracker-new  waiting  commits');
+for (const file of files) {
+  const rows = readNdjson(`audit/${file}`).filter((r) => r.offers);
+  for (const row of rows) for (const [reason, n] of Object.entries(row.offers.reasons || {})) reasons[reason] = (reasons[reason] || 0) + n;
+  console.log([file.slice(0, 10), String(rows.length).padStart(4), String(sum(rows, (r) => r.sources?.apify?.posts)).padStart(6),
+    String(sum(rows, (r) => r.sources?.x?.posts)).padStart(9), String(sum(rows, (r) => r.offers.candidates)).padStart(11),
+    String(sum(rows, (r) => r.offers.accepted)).padStart(9), String(sum(rows, (r) => r.offers.brandNew)).padStart(4),
+    String(sum(rows, (r) => r.trackers?.newOffers)).padStart(12), String(rows.at(-1)?.offers.pending ?? 0).padStart(8),
+    String(sum(rows, (r) => r.commits?.accepted)).padStart(8)].join(' '));
 }
 
-const runs = fs.readdirSync(dir).filter((f) => f.endsWith('.ndjson')).sort()
-  .flatMap((f) => fs.readFileSync(path.join(dir, f), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)))
-  .filter((r) => !since || String(r.at || '').slice(0, 10) >= since);
+console.log('\nwhy offer posts were not recorded:');
+for (const [reason, n] of top(reasons)) console.log(`  ${String(n).padStart(6)}  ${reason}`);
 
-const tally = (map, reasons) => { for (const [k, v] of Object.entries(reasons || {})) map.set(k, (map.get(k) || 0) + v); };
+const state = readJson('state.json', {});
+const apify = state.apify;
+if (apify?.budget) {
+  console.log(`\napify: $${apify.budget.usedUsd} of $${apify.budget.capUsd} this cycle (ends ${apify.budget.cycleEnd}), $${apify.spentToday} today`);
+  for (const [tier, info] of Object.entries(apify.tiers || {})) console.log(`  ${tier.padEnd(8)} searched through ${info.through}  about ${info.rate ?? '?'} results/hour${info.skipped ? `  (${info.skipped})` : ''}`);
+}
+if (state.xLane) console.log(`direct search: refused since ${state.xLane.at}; add a different session to turn it back on`);
 
-const funnel = { collected: 0, kept: 0, duplicate: 0, candidates: 0, accepted: 0, rejected: 0, newOffers: 0 };
-const preReasons = new Map();
-const extReasons = new Map();
-const search = { ok: 0, fail: 0, jobs: 0, requests: 0, sweeps: 0 };
-const days = new Map();
-const missSamples = new Map();
-
-for (const r of runs) {
-  const c = r.collection || {}, pre = r.prefilter || {}, ex = r.extraction || {},
-    o = r.outcome || {}, s = r.search || {};
-  funnel.collected += c.returned || 0;
-  funnel.kept += c.kept || 0;
-  funnel.duplicate += c.duplicate || 0;
-  funnel.candidates += pre.accepted || 0;
-  funnel.accepted += ex.accepted || 0;
-  funnel.rejected += ex.rejected || 0;
-  funnel.newOffers += o.brandNewOffers || 0;
-  tally(preReasons, pre.reasons);
-  tally(extReasons, ex.reasons);
-  if (s.ok) search.ok++; else if (s.ok === false) search.fail++;
-  search.jobs += s.jobs || 0;
-  search.requests += s.requests || 0;
-  search.sweeps += s.swept || 0;
-  const day = String(r.at || '').slice(0, 10);
-  const d = days.get(day) || { runs: 0, collected: 0, kept: 0, cand: 0, acc: 0, rej: 0, new: 0 };
-  d.runs++; d.collected += c.returned || 0; d.kept += c.kept || 0;
-  d.cand += pre.accepted || 0; d.acc += ex.accepted || 0; d.rej += ex.rejected || 0;
-  d.new += o.brandNewOffers || 0;
-  days.set(day, d);
-  if (!missSamples.has(day)) missSamples.set(day, new Map());
-  const dayMiss = missSamples.get(day);
-  for (const [reason, count] of Object.entries(ex.reasons || {})) {
-    if (!RECRUIT_SHAPED.includes(reason)) continue;
-    if (!dayMiss.has(reason)) dayMiss.set(reason, { count: 0, samples: [] });
-    dayMiss.get(reason).count += count;
-    for (const s of ex.samples || []) {
-      if (s.reason === reason && dayMiss.get(reason).samples.length < 6) dayMiss.get(reason).samples.push(s);
-    }
-  }
+const samples = readNdjson(`audit/${files.at(-1) || ''}`).at(-1)?.offers?.samples || [];
+if (samples.length) {
+  console.log('\nrecent rejected samples:');
+  for (const s of samples) console.log(`  [${s.reason}] ${s.url || s.author}\n      ${s.text}`);
 }
 
-const pad = (s, n) => String(s).padEnd(n);
-
-console.log(`OfferWire audit — ${runs.length} runs in data/audit/*.ndjson${since ? ` since ${since}` : ''}\n`);
-console.log('=== search health ===');
-console.log(`  runs ok: ${search.ok}  failed: ${search.fail}  jobs swept: ${search.sweeps}  requests: ${search.requests}`);
-console.log(`  yield: ${funnel.candidates ? ((funnel.accepted / funnel.candidates) * 100).toFixed(1) : 0}% of candidates became accepted evidence\n`);
-
-console.log('=== cumulative funnel ===');
-for (const [k, v] of Object.entries(funnel)) console.log(`  ${pad(k, 12)} ${v}`);
-
-console.log('=== per-day ===');
-console.log(`  ${pad('date', 10)} ${pad('runs', 4)} ${pad('collected', 9)} ${pad('kept', 6)} ${pad('cand', 6)} ${pad('accept', 7)} ${pad('reject', 7)} ${pad('new', 4)}`);
-for (const [day, d] of [...days.entries()].sort()) {
-  console.log(`  ${pad(day, 10)} ${pad(d.runs, 4)} ${pad(d.collected, 9)} ${pad(d.kept, 6)} ${pad(d.cand, 6)} ${pad(d.acc, 7)} ${pad(d.rej, 7)} ${pad(d.new, 4)}`);
-}
-
-const reasonTable = (title, map) => {
-  console.log(`\n=== ${title} ===`);
-  const total = [...map.values()].reduce((a, b) => a + b, 0);
-  for (const [k, v] of [...map.entries()].sort((a, b) => b[1] - a[1])) {
-    const flag = RECRUIT_SHAPED.includes(k) ? '  <- recruit-shaped' : '';
-    console.log(`  ${pad(k, 38)} ${v}${flag}`);
-  }
-  console.log(`  ${pad('TOTAL', 38)} ${total}`);
-};
-reasonTable('prefilter rejection reasons', preReasons);
-reasonTable('extraction rejection reasons', extReasons);
-
-console.log('\n=== recruit-shaped misses (real players possibly being thrown away) ===');
-for (const [day, dayMiss] of [...missSamples.entries()].sort()) {
-  const lines = [];
-  for (const [reason, info] of [...dayMiss.entries()].sort((a, b) => b[1].count - a[1].count)) {
-    lines.push(`  ${pad(reason, 38)} ${info.count}`);
-  }
-  if (!lines.length) continue;
-  console.log(`\n${day}:`);
-  for (const l of lines) console.log(l);
-}
-const latestDay = [...missSamples.keys()].sort().pop();
-if (latestDay) {
-  console.log('\nSample posts (most recent day, first 6 per reason — full text in "npm run replay -- --rejected"):\n');
-  for (const [reason, info] of missSamples.get(latestDay)) {
-    if (!info.samples.length) continue;
-    console.log(`· ${reason}`);
-    for (const s of info.samples) {
-      console.log(`    @${s.author || '?'} [${s.postId || ''}] ${String(s.text || '').replace(/\s+/g, ' ').slice(0, 130)}`);
-    }
-  }
-}
-
-const review = path.join(DATA, 'review.ndjson');
-if (fs.existsSync(review)) {
-  const n = fs.readFileSync(review, 'utf8').split('\n').filter(Boolean).length;
-  console.log('\n=== ambiguous merges waiting for a human ===');
-  console.log(`  data/review.ndjson: ${n} rows ("npm run wire" keeps appending)`);
-}
-
-console.log('\nNext step: "npm run replay -- --rejected" re-extracts the archive and prints every\nrejected candidate grouped by reason so you can decide whether a rule is the problem.');
+const offers = readJson('offers.json', []);
+const players = readJson('players.json', []);
+const pct = (field) => `${field} ${Math.round((100 * players.filter((p) => p[field]).length) / Math.max(1, players.length))}%`;
+console.log(`\nledger: ${offers.length} offers, ${players.length} players; ${['handle', 'position', 'state', 'highSchool', 'height'].map(pct).join(', ')}`);

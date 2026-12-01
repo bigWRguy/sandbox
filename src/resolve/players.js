@@ -146,13 +146,15 @@ export function parseBio(bio, nowYear = new Date().getUTCFullYear()) {
     || ct.match(/\bclass of\s*['\u2018\u2019]?\s*(\d{2})\b/i)
     || ct.match(/\bc\/(?:o\/)?\s*['\u2018\u2019]?\s*(\d{2})\b/i)
     || ct.match(/\bclass\s*['\u2018\u2019\u201C\u201D]?\s*(\d{2})\b/i)
-    || ct.match(/\b(?:HS|High School|H\.S\.|High)\b[^0-9#]{0,8}(?:20)?(\d{2})\b/i)
+    || ct.match(/(?<![#\d'‘’.\/-])\b(2[6-9]|3[0-4])\s*[|•,]?\s*(?=(?:QB|RB|WR|TE|OT|OG|OL|IOL|DL|DE|DT|EDGE|LB|ILB|OLB|CB|DB|SAF|ATH|FS|SS)\b)/)
+    || ct.match(/\b(?:HS|High School|H\.S\.|High)\b[^0-9#]{0,8}(?:20)?(\d{2})\b(?!\s*(?:\+|d-?1\b|division|fbs|offers?\b|total|years?\b|stars?\b|reps?\b|gpa\b|lbs?\b|yards?\b|sacks?\b|tds?\b))/i)
     || ct.match(/(?:^|[\s|/])(\d{2})\s*['\u2018\u2019\u201C\u201D](?=$|[\s|/])/)
     || ct.match(/(?<!\d)['\u2018\u2019\u201C\u201D](\d{2})\b/);
   const shortYear = short ? 2000 + +short[1] : null;
   if (explicitFull) out.classYear = +explicitFull[1];
   else if (shortYear >= nowYear - 1 && shortYear <= nowYear + 7) out.classYear = shortYear;
   else if (full.length) out.classYear = Math.min(...full);
+  if (explicitFull || (shortYear >= nowYear - 1 && shortYear <= nowYear + 7)) out.classExplicit = true;
 
   const positions = bioPositions(t);
   if (positions.length) out.position = positions[0];
@@ -232,6 +234,9 @@ export function cleanPersonName(raw) {
   const iamStyle = /^_?iam[A-Z]/.test(original);
   const handleStyle = /^@[A-Z]/.test(original) || /[a-z][A-Z][\p{L}-]*20\d{2}$/u.test(original);
   let s = original
+    .replace(/\S*(?:@\S+\.|\.com\b|gmail|yahoo|icloud)\S*/gi, ' ')
+    .replace(/\b(?:NCAA(?:\s*ID)?|ID\s*[#:])[\s\S]*$/i, ' ')
+    .replace(/\s+\bID\s*$/i, ' ')
     .replace(/^_?iam(?=[A-Z])/, '')
     .replace(/_/g, ' ');
   if (iamStyle || handleStyle) s = s.replace(/([a-z])([A-Z])/g, '$1 $2');
@@ -239,6 +244,7 @@ export function cleanPersonName(raw) {
     .replace(/[\u201c\u201d]\s*[\p{L}\p{N}_-]+\s*[\u201c\u201d]/gu, ' ')
     .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F\u2B50]/gu, ' ')
     .replace(/\b[1-5]\s*[- ]?\s*stars?\b/gi, ' ')
+    .replace(/^[\s\d.*|\u2022-]*(?:(?:QB|RB|FB|WR|TE|OT|OG|OL|IOL|DL|DE|DT|EDGE|LB|ILB|OLB|CB|DB|SAF|ATH|LS)\b[\s/|\u2022.-]*)+(?=[A-Z][a-z])/, ' ')
     .replace(/\b(?:class\s+of|c\/?o|co)?\s*['\u2018\u2019]?\s*20\d{2}\b/gi, ' ')
     .replace(/\b(?:class\s+of|c\/?o)\s*['\u2018\u2019]?\s*\d{2}\b/gi, ' ')
     .replace(/\b\d+(?:st|nd|rd|th)\b/gi, ' ')
@@ -248,6 +254,9 @@ export function cleanPersonName(raw) {
     .replace(/\s+/g, ' ').trim();
   let words = s.split(' ').filter((w) => /\p{L}/u.test(w));
   words = words.filter((w, i) => i === 0 || w.toLowerCase() !== words[i - 1].toLowerCase());
+  if (words.length === 1 && /^[A-Z][a-z]{2,}[A-Z][a-z]{2,}$/.test(words[0]) && !/^(?:Mc|Mac|De|La|Le|Van|Di|Du)[A-Z]/.test(words[0])) {
+    words = words[0].split(/(?<=[a-z])(?=[A-Z])/);
+  }
   if (words.length > 2) words = words.filter((w, i) => i === 0 || i === words.length - 1 || !/^[A-Z]{2,}$/.test(w));
   if (words.length < 2 || words.length > 4) return null;
   s = words.map((w) => w.replace(/^\p{L}/u, (c) => c.toUpperCase())).join(' ');

@@ -13,16 +13,17 @@ export function schoolOnlyFromPlayerName(rec, post) {
 }
 
 export function ensurePlayer(db, rec, post, observedAt) {
+  const own = !!(post.authorBio && rec.player_handle && post.author === String(rec.player_handle).toLowerCase());
   const incoming = {
     name: rec.player_name,
-    bio: post.authorBio && rec.player_handle && post.author === String(rec.player_handle).toLowerCase()
-      ? post.authorBio : null,
+    bio: rec.author_bio || (own ? post.authorBio : null),
     handle: rec.player_handle ? String(rec.player_handle).toLowerCase().replace(/^@/, '') : null,
     classYear: rec.class_year ?? null,
     position: rec.position ?? null,
     highSchool: rec.high_school ?? null,
     state: rec.state ?? null,
   };
+  for (const f of ['height', 'weight']) if (rec[f] != null) incoming[f] = rec[f];
   if (!incoming.name || incoming.classYear == null) return null;
   if (incoming.name && !nameKey(incoming.name)) return null;
 
@@ -73,6 +74,10 @@ export function ensurePlayer(db, rec, post, observedAt) {
       db._index.get(fk).push(player);
     }
   } else {
+    if (rec.class_source === 'bio' && player.handle && player.handle === incoming.handle && player.classYear !== rec.class_year) {
+      player.classYear = rec.class_year;
+      player.classBy = 'bio';
+    }
     mergeInto(player, incoming);
   }
   return player;

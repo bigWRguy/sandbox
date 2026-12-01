@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { resolveOfferTarget } from '../src/resolve/attribution.js';
 import { liveWindowQuery, advanceLiveWindow } from '../src/collect/search.js';
 import { fetchPublicRecruiting, parse247Commitments, parseCommitOdds, parseProfileRecruiting, parsePublicRecruiting } from '../src/collect/public-recruiting.js';
-import { apifySearchWindow, apifySpend, collectApifyRecruiting, fetchApifyRecruiting } from '../src/collect/apify-recruiting.js';
+import { budgetPlan, tierWindow, collectApify } from '../src/collect/apify.js';
+import { tierQueries, withWindow } from '../src/collect/apify-queries.js';
+import { xLaneState, xLaneAfter } from '../src/collect/x-lane.js';
 import { normalizeApifyPosts } from '../src/collect/apify-posts.js';
 import { commitSignals } from '../src/extract/commits.js';
 import { ensurePlayer } from '../src/resolve/ledger.js';
 import { indexPlayers } from '../src/resolve/players.js';
-import { focusedSearchInput, focusedSearchMatcher } from '../src/collect/focused-search.js';
 const p = (text, mentioned = []) => ({ text, mentioned });
 assert.deepEqual(commitSignals("@RecruitingNews Hasn't Jordan Example committed to Missouri for 2027?", 'reporter'), []);
 assert.equal(commitSignals('Jordan Example has committed to Missouri. Who is next?', 'reporter').length, 1);
@@ -68,89 +69,72 @@ const cbsEvents = parse247Commitments(cbsHtml, jan, 2028, 'decommit').records;
 assert.equal(cbsEvents.length, 1);
 assert.equal(cbsEvents[0].record.school_id, 'texas-am');
 
-const apifyEnd = new Date('2027-01-02T18:27:00Z');
-const apifyWindow = apifySearchWindow(apifyEnd, { at: '2027-01-02T12:27:00Z', lastSuccessAt: '2027-01-02T12:27:00Z' });
-assert.equal(apifyWindow.from.toISOString(), '2027-01-02T17:12:00.000Z');
-assert.equal(apifySearchWindow(apifyEnd, { at: '2027-01-02T18:00:00Z' }), null);
-const nearBudget = apifySearchWindow(apifyEnd, { budgetDay: '2027-01-02', used: 136_000 });
-assert.equal(nearBudget.allowance, 4_000);
-assert.deepEqual(apifySpend(nearBudget, 0.00315), { budgetDay: '2027-01-02', used: 139_150 });
-assert.deepEqual(apifySpend(nearBudget), { budgetDay: '2027-01-02', used: 140_000 });
-assert.equal(apifySearchWindow(apifyEnd, { budgetDay: '2027-01-02', used: 140_000 }), null);
-assert.equal(apifySearchWindow(apifyEnd, { budgetDay: '2027-01-01', used: 140_000 }).allowance, 14_400);
+const noon = Date.parse('2027-01-02T12:00:00Z');
+const plan = budgetPlan({ usedUsd: 0.7, capUsd: 4.5, cycleEnd: '2027-01-27T23:59:59Z', nowMs: noon });
+assert.equal(plan.daysLeft, 26);
+assert.ok(plan.allowanceUsd > 0 && plan.allowanceUsd <= plan.dailyUsd);
+assert.equal(budgetPlan({ usedUsd: 4.6, capUsd: 4.5, cycleEnd: '2027-01-27T23:59:59Z', nowMs: noon }).allowanceUsd, 0);
+assert.ok(budgetPlan({ usedUsd: 0.7, capUsd: 4.5, cycleEnd: '2027-01-27T23:59:59Z', nowMs: noon, spentToday: 1 }).allowanceUsd === 0);
+
+const firstWindow = tierWindow({}, noon, 'offers', 0.1, 30);
+assert.equal(firstWindow.to, noon - 4 * 60e3);
+assert.equal(firstWindow.to - firstWindow.from, 2 * 3600e3);
+const poor = tierWindow({ through: '2027-01-02T00:00:00Z', rate: 100 }, noon, 'offers', 0.015, 30);
+assert.ok(poor.to - poor.from <= 3600e3 && poor.from === Date.parse('2027-01-02T00:00:00Z'), 'a small allowance shortens the window from its oldest end');
+assert.equal(tierWindow({ through: '2027-01-02T00:00:00Z', rate: 100 }, noon, 'offers', 0.0001, 30).skip, 'budget');
+assert.equal(tierWindow({ through: '2027-01-02T11:50:00Z' }, noon, 'offers', 0.1, 30).skip, 'not_due');
+assert.equal(tierWindow({ through: '2026-12-01T00:00:00Z' }, noon, 'offers', 0.5, 30).expired, noon - 4 * 60e3 - 48 * 3600e3);
+
+const queries = tierQueries();
+for (const list of Object.values(queries)) assert.ok(list.every((query) => withWindow(query, noon - 3600e3, noon).length <= 512));
+assert.ok(queries.offers.some((query) => query.includes('"Ohio State offered"')));
+assert.ok(queries.offers.some((query) => query.includes('@OhioStateFB')));
+assert.ok(queries.offers.every((query) => query.includes('-filter:replies')));
+
 const fakePosts = [
-  { id: '1234567890123456789', created_at: '2027-01-02T17:30:00Z', author: { username: 'jordan_example' }, text: 'Blessed to receive an offer from @CanesFootball' },
-  { id: '2234567890123456789', created_at: '2027-01-01T14:59:59Z', author: { username: 'jordan_example' }, text: 'Blessed to receive an offer' },
+  { id: '1234567890123456789', created_at: '2027-01-02T10:30:00Z', author: { username: 'Jordan_Example' }, text: 'THE OHIO STATE OFFERED @Coach' },
+  { id: '2234567890123456789', created_at: '2027-01-02T10:31:00Z', author: { username: 'reporter' }, text: 'Big news',
+    quoted_tweet: { id: '3234567890123456789', created_at: '2027-01-02T09:00:00Z', author: { username: 'kid_two' }, text: 'Blessed to receive an offer from @AuburnFootball' } },
 ];
-const duplicateWithBio = { ...fakePosts[0], author: { username: 'jordan_example', description: 'Class of 2028 QB' } };
+const normalized = normalizeApifyPosts(fakePosts);
+assert.deepEqual(normalized.map((post) => post.author), ['jordan_example', 'reporter', 'kid_two']);
+assert.equal(normalized[0].authorHandle, 'Jordan_Example');
+const duplicateWithBio = { ...fakePosts[0], author: { username: 'Jordan_Example', description: 'Class of 2028 QB' } };
 const duplicateWithLongText = { ...fakePosts[0], text: fakePosts[0].text + ' Thanks @ExampleCoach' };
 const [mergedPost] = normalizeApifyPosts([duplicateWithBio, duplicateWithLongText]);
 assert.equal(mergedPost.authorBio, 'Class of 2028 QB');
-assert.match(mergedPost.text, /ExampleCoach/);
-assert.deepEqual(mergedPost.mentions, ['canesfootball', 'examplecoach']);
-const fixtureApify = await fetchApifyRecruiting({ token: 'fixture', ...apifyWindow, fetchImpl: async (url, options) => {
-  if (url.endsWith('/users/me')) return Response.json({ data: { plan: { tier: 'FREE', monthlyBasePriceUsd: 0 } } });
-  if (url.endsWith('/users/me/limits')) return Response.json({ data: { current: { monthlyUsageUsd: 1.5 } } });
-  if (url.includes('/runs?')) {
-    assert.equal(new URL(url).searchParams.get('maxTotalChargeUsd'), '0.0144');
-    const input = JSON.parse(options.body);
-    assert.equal(input.searchQueries.length, 4);
-    assert.match(input.searchQueries.at(-1), /"football offers".+"high school"/);
-    assert.ok(input.searchQueries.every(query => query.length <= 500));
-    assert.equal(input.searchCategory, 'Latest');
-    return Response.json({ data: { status: 'SUCCEEDED', defaultDatasetId: 'fixture', usageTotalUsd: 0.009 } });
-  }
-  assert.match(url, /datasets\/fixture\/items/);
-  return Response.json(fakePosts);
-} });
-assert.equal(fixtureApify.posts.length, 1);
-assert.equal(fixtureApify.posts[0].id, fakePosts[0].id);
-assert.deepEqual(fixtureApify.posts[0].mentions, ['canesfootball']);
-assert.equal(fixtureApify.health.atLimit, false);
-await assert.rejects(fetchApifyRecruiting({ token: 'fixture', ...apifyWindow, fetchImpl: async (url) => {
-  if (url.endsWith('/users/me')) return Response.json({ data: { plan: { tier: 'FREE', monthlyBasePriceUsd: 0 } } });
-  assert.ok(url.endsWith('/users/me/limits'));
-  return Response.json({ data: { current: { monthlyUsageUsd: 4.65 } } });
-} }), /monthly collection budget reached/);
+assert.deepEqual(mergedPost.mentions, ['coach', 'examplecoach']);
 
-const initial = apifySearchWindow(apifyEnd);
-const firstRun = await collectApifyRecruiting({ token: 'fixture', window: initial, fetchImpl: async (url) => {
-  if (url.endsWith('/users/me')) return Response.json({ data: { plan: { tier: 'FREE', monthlyBasePriceUsd: 0 } } });
-  if (url.endsWith('/users/me/limits')) return Response.json({ data: { current: { monthlyUsageUsd: 0 } } });
-  if (url.includes('/runs?')) return Response.json({ data: { status: 'SUCCEEDED', defaultDatasetId: 'capped', usageTotalUsd: 0.0144 } });
-  return Response.json(fakePosts);
-} });
-assert.deepEqual(firstRun.state.gaps, [{ from: +initial.from, to: +initial.to }]);
-assert.equal(firstRun.state.used, 14_400);
-const retryEnd = new Date('2027-01-02T19:27:00Z');
-const next = apifySearchWindow(retryEnd, firstRun.state);
-const replayCalls = [];
-const secondRun = await collectApifyRecruiting({ token: 'fixture', window: next, prior: firstRun.state, fetchImpl: async (url, options) => {
-  if (url.endsWith('/users/me')) return Response.json({ data: { plan: { tier: 'FREE', monthlyBasePriceUsd: 0 } } });
-  if (url.endsWith('/users/me/limits')) return Response.json({ data: { current: { monthlyUsageUsd: 0.0144 } } });
+const calls = [];
+const fakeApify = (used, rows, message = 'Done') => async (url, options) => {
+  if (url.endsWith('/users/me/limits')) return Response.json({ data: { current: { monthlyUsageUsd: used }, monthlyUsageCycle: { endAt: '2027-01-27T23:59:59Z' }, limits: { maxMonthlyUsageUsd: 5 } } });
   if (url.includes('/runs?')) {
-    replayCalls.push({ query: JSON.parse(options.body).searchQueries[0], cap: +new URL(url).searchParams.get('maxTotalChargeUsd') });
-    return Response.json({ data: { status: 'SUCCEEDED', defaultDatasetId: 'retry', usageTotalUsd: 0.003 } });
+    calls.push({ cap: +new URL(url).searchParams.get('maxTotalChargeUsd'), input: JSON.parse(options.body) });
+    return Response.json({ data: { id: 'run', status: 'SUCCEEDED', statusMessage: message, defaultDatasetId: 'set' } });
   }
-  return Response.json(fakePosts);
-} });
-assert.deepEqual(replayCalls.map(call => call.cap), [0.0144, 0.0114]);
-assert.ok(replayCalls[0].query.includes('since_time:' + (+next.from / 1000)));
-assert.ok(replayCalls[1].query.includes('since_time:' + (+initial.from / 1000)));
-assert.equal(secondRun.state.used, 20_400);
-assert.deepEqual(secondRun.state.gaps, [{ from: +initial.from + 30 * 60e3, to: +initial.to }]);
-assert.equal(secondRun.posts[0].id, fakePosts[0].id);
+  return Response.json(rows);
+};
+const run = await collectApify({ token: 'fixture', state: {}, nowMs: noon, capUsd: 4.5, fetchImpl: fakeApify(0.5, fakePosts) });
+assert.equal(calls.length, 3);
+assert.equal(run.posts.length, 3);
+assert.ok(calls.every((call) => call.cap > 0 && call.cap <= 0.16));
+assert.equal(run.state.tiers.offers.through, new Date(noon - 4 * 60e3).toISOString());
+assert.equal(run.state.spentToday, +(6 * 0.00015).toFixed(5));
+calls.length = 0;
+const broke = await collectApify({ token: 'fixture', state: {}, nowMs: noon, capUsd: 4.5, fetchImpl: fakeApify(4.5, []) });
+assert.equal(calls.length, 0, 'nothing is bought once the cycle cap is reached');
+assert.equal(broke.state.tiers.offers.skipped, 'budget');
+const cut = await collectApify({ token: 'fixture', state: {}, nowMs: noon, capUsd: 4.5, fetchImpl: fakeApify(0.5, fakePosts, 'Reached the maximum cost you set') });
+assert.equal(cut.state.tiers.offers.truncated, true);
+assert.equal(cut.state.tiers.offers.through, new Date(noon - 4 * 60e3 - 2 * 3600e3).toISOString(), 'a truncated window is kept for a repeat');
 
-const focusedInput = focusedSearchInput(jan, new Date('2027-01-03T16:00:00Z'), 500);
-assert.equal(focusedInput.maxItems, 500);
-assert.ok(focusedInput.searchTerms.every((query) => query.length <= 500 && /since_time:\d+ until_time:\d+$/.test(query)));
-assert.ok(focusedInput.searchTerms.some((query) => query.includes('@MiamiOHFootball')));
-const focusedMatch = focusedSearchMatcher(jan);
-assert.ok(focusedMatch({ text: 'Blessed to receive an offer from Bowling Green' }).includes('offers'));
-assert.ok(focusedMatch({ text: 'I am officially decommitted. 2028 QB' }).includes('commitments'));
-assert.ok(focusedMatch({ text: 'New offer', mentions: ['NDSUfootball'] }).includes('offers'));
-assert.deepEqual(focusedMatch({ text: 'Undercooked. No offer.' }), []);
-assert.deepEqual(focusedMatch({ text: 'RT @recruit Blessed to receive an offer', isRetweet: true }), []);
+const lane = xLaneState(null, [{ id: 's:abc' }], noon);
+assert.equal(lane.eligible, true);
+const refused = xLaneAfter(null, lane, { ok: false, errors: ['alabama: SearchTimeline HTTP 404 (slice left pending)'] }, noon);
+assert.equal(xLaneState(refused, [{ id: 's:abc' }], noon + 3600e3).eligible, false);
+assert.equal(xLaneState(refused, [{ id: 's:new' }], noon + 3600e3).eligible, true, 'a new session is tried at once');
+assert.equal(xLaneState(refused, [{ id: 's:abc' }], noon + 8 * 24 * 3600e3).eligible, true);
+
 for (const text of [
   'Brayden Atwood received an offer from SEMO Redhawks. Go Miami RedHawks!',
   'Blessed to receive an offer from Community Christian College. Go Cyclones!',

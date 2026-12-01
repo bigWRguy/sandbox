@@ -1,91 +1,106 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { prefilter, rulesOnlyOffers, rulesOnlyRejectionReason } from '../src/pipeline.js';
-import { byId } from '../src/resolve/schools.js';
-import { DATA } from '../src/lib/store.js';
+import readline from 'node:readline';
+import { DATA, readJson, writeJson } from '../src/lib/store.js';
+import { ingestOffers, isOfferCandidate, hydrate, enrichPlayers, playersNeedingProfiles } from '../src/ingest.js';
+import { openLedger, mergeDuplicates } from '../src/ledger.js';
+import { commitCandidate, newCommitDb, processCommits } from '../src/commits.js';
+import { knownAccounts, writeSite } from '../src/pipeline.js';
+import { buildAffiliations } from '../src/resolve/affiliations.js';
+import { newProfileCache, lookupProfiles } from '../src/resolve/profiles.js';
+import { loadStaff, pruneOffers, pruneStaff } from '../src/resolve/staff.js';
+import { loadBios, bioVeto } from '../src/resolve/coachbio.js';
+import { settlePositions } from '../src/resolve/coaches.js';
+import { decorateOffers } from '../src/resolve/tiers.js';
 
-const showRejected = process.argv.includes('--rejected');
+const args = process.argv.slice(2);
+const option = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
+const write = args.includes('--write');
+const from = option('from', '2000-01-01');
+const to = option('to', '2100-01-01');
+const lookupCap = Number(option('lookups', 0));
+const enrichCap = Number(option('enrich', 0));
+const report = option('report', null);
 
-const dir = path.join(DATA, 'raw');
-if (!fs.existsSync(dir)) {
-  console.error('No data/raw/*.ndjson yet. Run the wire once first.');
-  process.exit(1);
-}
-const posts = fs.readdirSync(dir).flatMap((f) =>
-  fs.readFileSync(path.join(dir, f), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)));
+const known = knownAccounts();
+const db = openLedger(readJson('players.json', []), readJson('offers.json', []));
+const cdb = newCommitDb(readJson('commits.json', []));
+const staff = loadStaff(readJson('staff.json', null));
+const bios = loadBios(readJson('coachbios.json', null));
+const profiles = newProfileCache(readJson('profiles.json', null));
+const before = { offers: db.offers.length, players: db.players.length, commits: cdb.events.length };
 
-let prefilterLine = '';
-const audit = { prefilter: { accepted: 0, rejected: 0, reasons: {}, samples: [] } };
-const candidates = prefilter(posts, (s) => { prefilterLine = s; }, audit);
-
-const funnel = { total: posts.length, noSignalOrHardNeg: posts.length - candidates.length, candidates: candidates.length, noOfferMade: 0, accepted: 0 };
-const offers = [];
-const rejected = [];
-
-const extractionReasons = {};
-for (const p of candidates) {
-  const recs = rulesOnlyOffers(p);
-  if (!recs.length) {
-    funnel.noOfferMade++;
-    const reason = rulesOnlyRejectionReason(p);
-    extractionReasons[reason] = (extractionReasons[reason] || 0) + 1;
-    if (showRejected) rejected.push([reason, p]);
-    continue;
-  }
-  for (const rec of recs) {
-    const school = byId.get(rec.school_id);
-    funnel.accepted++;
-    offers.push({
-      school: school?.name || rec.school_id,
-      who: rec.player_name || '@' + rec.player_handle,
-      kind: p._rules.kind,
-      conf: rec.confidence,
-      cls: rec.class_year,
-      pos: rec.position,
-      text: p.text,
-    });
-  }
-}
-
-console.log('=== funnel ===');
-for (const [k, v] of Object.entries(funnel)) console.log(`  ${k.padEnd(18)} ${v}`);
-console.log(`  ${prefilterLine.trim()}`);
-console.log(`  yield: ${((funnel.accepted / Math.max(1, funnel.total)) * 100).toFixed(1)}% of all posts`);
-console.log('\n=== prefilter rejection reasons ===');
-for (const [reason, count] of Object.entries(audit.prefilter.reasons).sort((a, b) => b[1] - a[1])) {
-  console.log(`  ${reason.padEnd(30)} ${count}`);
-}
-
-console.log('\n=== extraction rejection reasons ===');
-for (const [reason, count] of Object.entries(extractionReasons).sort((a, b) => b[1] - a[1])) {
-  console.log(`  ${reason.padEnd(38)} ${count}`);
-}
-console.log(`\n=== offers (${offers.length}) ===`);
-for (const o of offers) {
-  console.log(`  ${o.school.padEnd(19)} <- ${o.who.padEnd(24)} ${String(o.cls ?? '').padEnd(5)}${(o.pos ?? '').padEnd(5)} ${o.kind} ${o.conf}`);
-}
-
-if (showRejected) {
-  const near = ['player_missing_class_year', 'player_missing_football_context', 'player_missing_position',
-    'reporter_missing_class_year', 'reporter_missing_position', 'reporter_missing_player_name',
-    'player_display_name_unusable', 'author_not_recruit:no recruit fields', 'author_not_recruit:not high-school recruit'];
-  const byReason = new Map();
-  for (const [reason, p] of rejected) {
-    if (!byReason.has(reason)) byReason.set(reason, []);
-    byReason.get(reason).push(p);
-  }
-  const order = [...byReason.entries()]
-    .sort((a, b) => b[1].length - a[1].length)
-    .sort((a, b) => Number(near.includes(b[0])) - Number(near.includes(a[0])));
-  console.log(`\n=== rejected by reason (${rejected.length} total, ${order.length} reasons) ===`);
-  for (const [reason, ps] of order) {
-    const isNear = near.includes(reason);
-    const shown = isNear ? 8 : 3;
-    console.log(`\n[${reason}] (${ps.length})${isNear ? '  <- most likely real recruits, worth reading' : ''}`);
-    for (const p of ps.slice(0, shown)) {
-      console.log(`  @${p.author}: ${String(p.text).replace(/\s+/g, ' ').slice(0, 115)}`);
-      if (p.authorBio) console.log(`    BIO: ${String(p.authorBio).replace(/\s+/g, ' ').slice(0, 96)}`);
-    }
-    if (ps.length > shown) console.log(`  … ${ps.length - shown} more`);
+const offerPosts = new Map();
+const commitPosts = new Map();
+const rawDir = path.join(DATA, 'raw');
+for (const file of fs.existsSync(rawDir) ? fs.readdirSync(rawDir).sort() : []) {
+  const day = file.replace(/^commits-/, '').slice(0, 10);
+  if (day < from || day > to) continue;
+  const lines = readline.createInterface({ input: fs.createReadStream(path.join(rawDir, file)), crlfDelay: Infinity });
+  for await (const line of lines) {
+    if (!line) continue;
+    let post;
+    try { post = JSON.parse(line); } catch { continue; }
+    if (!post.id || !post.createdAt) continue;
+    if (!offerPosts.has(post.id) && isOfferCandidate(post)) offerPosts.set(post.id, post);
+    if (!commitPosts.has(post.id) && commitCandidate(post)) commitPosts.set(post.id, post);
   }
 }
+const ordered = (map) => [...map.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+console.log(`archive: ${offerPosts.size} offer posts, ${commitPosts.size} commitment posts`);
+
+let budget = lookupCap;
+const lookup = async (handles) => {
+  if (budget <= 0) return;
+  const stats = await lookupProfiles(profiles, handles, { limit: budget, deadlineMs: 45 * 60e3, concurrency: 4 });
+  budget -= stats.asked;
+  console.log(`  profile lookups: ${stats.asked} asked, ${stats.found} found, ${budget} left`);
+};
+
+const observedAt = new Date().toISOString();
+const context = () => buildAffiliations({ cached: readJson('affiliations.json', null), offers: db.offers, players: db.players, known, bios, profiles });
+let affiliations = context();
+const first = await ingestOffers(ordered(offerPosts), { db, affiliations, known, staff, bios, profiles, lookup, observedAt, rounds: 2 });
+console.log(`pass 1: ${first.stats.accepted} posts recorded, ${db.newOffers.length} new offers, ${first.stats.pending} unresolved`);
+affiliations = context();
+const second = await ingestOffers(first.waiting.map((w) => w.post).reverse(), { db, affiliations, known, staff, bios, profiles, lookup, observedAt, rounds: 2 });
+console.log(`pass 2: ${second.stats.accepted} more posts recorded, ${db.newOffers.length} new offers total`);
+
+const commits = processCommits(ordered(commitPosts).map((p) => hydrate(p, profiles)), { cdb, db, affiliations, known, observedAt, audit: {} });
+console.log(`commits: ${commits.accepted} accepted, ${cdb.newEvents.length} new events`);
+
+const swept = pruneOffers(db.offers, staff, known, bios, bioVeto);
+db.offers = swept.kept;
+db.offerMap = new Map(db.offers.map((o) => [`${o.playerId}::${o.schoolId}`, o]));
+db.newOffers = db.newOffers.filter((o) => !swept.removed.includes(o));
+pruneStaff(staff);
+const merged = mergeDuplicates(db, cdb.events);
+if (enrichCap) {
+  budget = enrichCap;
+  await lookup(playersNeedingProfiles(db, profiles, enrichCap));
+}
+const enriched = enrichPlayers(db, profiles, observedAt);
+const positions = settlePositions(db.offers, db.players, known, bios);
+const tiers = decorateOffers(db.offers);
+for (const p of db.players) {
+  const stats = tiers.get(p.id);
+  if (stats) p.offerCounts = { total: stats.total, p4: stats.p4, g5: stats.g5 };
+  else delete p.offerCounts;
+}
+console.log(`removed by coach veto: ${swept.removed.length}, merged duplicates: ${merged.length}, profiles applied: ${enriched.filled} (class changed ${enriched.classChanged}), positions settled: ${positions.length}`);
+console.log(`offers ${before.offers} -> ${db.offers.length}, players ${before.players} -> ${db.players.length}, commit events ${before.commits} -> ${cdb.events.length}`);
+console.log('rejections:', Object.entries(first.stats.reasons).sort((a, b) => b[1] - a[1]).slice(0, 20));
+
+writeJson('profiles.json', profiles);
+if (report) fs.writeFileSync(report, JSON.stringify({ newOffers: db.newOffers, players: db.players, newEvents: cdb.newEvents, merged, removed: swept.removed }));
+if (write) {
+  db.offers.sort((a, b) => new Date(b.offeredAt) - new Date(a.offeredAt));
+  writeJson('offers.json', db.offers);
+  writeJson('players.json', db.players);
+  writeJson('commits.json', cdb.events);
+  writeJson('affiliations.json', affiliations);
+  writeJson('staff.json', staff);
+  const state = readJson('state.json', {});
+  writeSite(db, cdb, { observedAt, state, sources: { replay: { ok: true } }, audit: state.lastAudit || { sources: {} }, lines: [`archive replayed ${observedAt}`], pending: 0, runMs: 0, wl: readJson('watchlist.json', { handles: {} }) });
+  console.log('written');
+} else console.log('dry run: nothing written (add --write)');

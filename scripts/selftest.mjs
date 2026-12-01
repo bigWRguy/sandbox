@@ -1,7 +1,7 @@
 import { findSchools, explicitNonFbsOfferTarget, foreignInstitution, nonFbsRosterSize, SCHOOLS as SCHOOLS_LIST } from '../src/resolve/schools.js';
 import { classify, findClassYear, findPosition, findNameCandidates, findTaggedRecruit, findReportedName, handleClassYear, maskAwardYears } from '../src/extract/rules.js';
 import { nameKey, fuzzyKey, canMerge, parseBio, looksLikeRecruit, cleanPersonName } from '../src/resolve/players.js';
-import { prefilter, rulesOnlyOffers } from '../src/pipeline.js';
+import { extractOffer } from '../src/extract/offers.js';
 import { tierOf, decorateOffers } from '../src/resolve/tiers.js';
 import { backfillJobs, schoolJobs, backfillAnchorDate, phraseJobs } from '../src/collect/queries.js';
 import { prioritizeJobs, SearchSession } from '../src/collect/search.js';
@@ -255,61 +255,61 @@ t('lowercase display name is re-cased and still accepted', (() => {
 
 console.log('rules-only player gate');
 {
-  const [p] = prefilter([{
+  const p = {
     id: 't1', author: 'karontaecm', authorName: 'Karontae Cunningham',
     authorBio: "C/O 2028 Football/Track Star | 5'11 180lb | Tyner Middle High Academy | 40 4.28",
     text: 'Blessed to receive an offer from @BCFootball #AGTG',
     createdAt: '2026-08-25T00:00:00Z',
-  }]);
-  const recs = rulesOnlyOffers(p);
+  };
+  const recs = extractOffer(p, { profile: () => null }).records;
   t('football-context self-announcement publishes with null position',
     recs.length === 1 && recs[0].position === null && recs[0].class_year === 2028,
     JSON.stringify(recs));
 }
 {
-  const [p] = prefilter([{
+  const p = {
     id: 't2', author: 'xavienlittleton', authorName: 'Xavien Littleton',
     authorBio: "Coffee Trojans 6'4 260 Class of 2029",
     text: 'Blessed to receive an offer from @RazorbackFB #WPS #Razorbacks',
     createdAt: '2026-08-25T00:00:00Z',
-  }]);
-  const recs = rulesOnlyOffers(p);
-  t('bare stat-block bio without football evidence still stays in the archive',
-    recs.length === 0,
+  };
+  const recs = extractOffer(p, { profile: () => null }).records;
+  t('an official football program tag is football evidence on a bare stat-block bio',
+    recs.length === 1 && recs[0].school_id === 'arkansas' && recs[0].class_year === 2029,
     JSON.stringify(recs));
 }
 {
-  const [p] = prefilter([{
+  const p = {
     id: 't3', author: 'audreysims2028', authorName: 'Audrey Sims',
     authorBio: "Park Hill || 3SSB Della KC || 5'9\" ComboG || CO '28 || 4.0 GPA || Basketball",
     text: 'Blessed to receive an offer from @AF_Football!',
     createdAt: '2026-08-25T00:00:00Z',
-  }]);
-  const recs = rulesOnlyOffers(p);
+  };
+  const recs = extractOffer(p, { profile: () => null }).records;
   t('basketball self-announcement stays out of the football wire',
     recs.length === 0,
     JSON.stringify(recs));
 }
 {
-  const [p] = prefilter([{
+  const p = {
     id: 't4', author: 'c_burris2028', authorName: 'Collin Burris 3⭐',
     authorBio: "Marysville HS 28 | OT DT | 6'5 300 lbs | 3.98 GPA",
     text: 'After a great call with Coach Trickett I\u2019m blessed to receive an offer from @WVUfootball',
     createdAt: '2026-08-25T00:00:00Z',
-  }]);
-  const recs = rulesOnlyOffers(p);
+  };
+  const recs = extractOffer(p, { profile: () => null }).records;
   t('school-suffix class shorthand + handle year publish a real recruit',
     recs.length === 1 && recs[0].class_year === 2028,
     JSON.stringify(recs));
 }
 {
-  const [p] = prefilter([{
+  const p = {
     id: 't5', author: 'maverickowens', authorName: 'Maverick owens',
     authorBio: "5'11|175lbs|Cl-2030|ATH|Guard|To whom much is given, much is required!",
     text: 'After a great conversation with @Thamannjr Im blessed to receive a offer from @SMUFB',
     createdAt: '2026-08-29T19:34:00Z',
-  }]);
-  const recs = rulesOnlyOffers(p);
+  };
+  const recs = extractOffer(p, { profile: () => null }).records;
   t('self-announcement with ATH-guard bio publishes to SMU',
     recs.length === 1 && recs[0].school_id === 'smu' && recs[0].class_year === 2030 && recs[0].position === 'ATH' && recs[0].player_handle === 'maverickowens',
     JSON.stringify(recs));
@@ -918,13 +918,13 @@ console.log(`\n${pass} passed, ${fail} failed`);
 
 console.log('official football account self-announcement');
 {
-  const [p] = prefilter([{
+  const p = {
     id: 'official-tag-context', author: 'jujudagre8', authorName: 'Juvon Smith',
     authorBio: 'C/O 2028 Athlete | 5-10 175 | Manvel HS',
     text: 'After a great conversation with @_ArmaniLinton I have received another offer thank you @KStateFB. Extremely blessed!!!',
     mentions: ['_armanilinton', 'kstatefb'], createdAt: '2026-08-29T17:06:15Z',
-  }]);
-  const recs = rulesOnlyOffers(p);
+  };
+  const recs = extractOffer(p, { profile: () => null }).records;
   t('official football-account tag rescues athlete-only self-announcement',
     recs.length === 1 && recs[0].school_id === 'kansas-state' && recs[0].class_year === 2028 && recs[0].position === null,
     JSON.stringify(recs));

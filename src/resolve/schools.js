@@ -11,12 +11,10 @@ export const norm = (s) => (s || '')
 
 function loadTsv() {
   const raw = fs.readFileSync(path.join(CONFIG, 'fbs.tsv'), 'utf8');
-  return raw.split('\n').filter(Boolean).map((line) => {
-    const [id, name, nickname, handle, conf, extra] = line.split('\t');
-    return {
-      id, name, nickname, handle, conference: conf,
-      aliases: (extra || '').split(';').map((s) => s.trim()).filter(Boolean),
-    };
+  const list = (value) => (value || '').split(';').map((s) => s.trim()).filter(Boolean);
+  return raw.split(/\r?\n/).filter(Boolean).map((line) => {
+    const [id, name, nickname, handle, conf, extra, alt] = line.split('\t');
+    return { id, name, nickname, handle, conference: conf, aliases: list(extra), altHandles: list(alt) };
   });
 }
 
@@ -67,6 +65,7 @@ for (const s of SCHOOLS) {
   add(s.name, s.id);
   add(`${s.name} ${s.nickname}`, s.id);
   add(s.handle, s.id);
+  s.altHandles.forEach((h) => add(h, s.id));
   s.aliases.forEach((a) => {
     add(a, s.id);
     add(`${a} university`, s.id);
@@ -104,7 +103,10 @@ export function joinWrappedNames(text) {
   });
 }
 
-export const HANDLES = new Map(SCHOOLS.map((s) => [s.handle.toLowerCase(), s.id]));
+export const HANDLES = new Map(SCHOOLS.flatMap((s) => [s.handle, ...s.altHandles].map((h) => [h.toLowerCase(), s.id])));
+
+export const HASHTAGS = new Map(fs.readFileSync(path.join(CONFIG, 'hashtags.tsv'), 'utf8').split(/\r?\n/).filter(Boolean)
+  .map((line) => line.trim().split(/\t/)));
 
 const FORM_LIST = [...forms.keys()].sort((a, b) => b.split(' ').length - a.split(' ').length || b.length - a.length);
 
@@ -403,13 +405,15 @@ export function explicitNonFbsOfferTarget(text) {
 }
 
 const WRITTEN_BREAK = new Set(['a', 'an', 'i', 'im', 'ive', 'my', 'me', 'we', 'is', 'was', 'has', 'have', 'had',
+  'can', 'cant', 'cannot', 'all', 'go', 'roll', 'war', 'lets', 'let', 'beyond', 'really', 'truly', 'such', 'so', 'now', 'what',
+  'ov', 'uni', 'this', 'that', 'thank', 'thankful', 'amazing', 'love', 'look', 'looking', 'excited', 'proud', 'god', 'glory', 'wow',
   'after', 'before', 'thanks', 'thank', 'coach', 'coaches', 'blessed', 'grateful', 'honored', 'excited',
   'extremely', 'official', 'offer', 'offered', 'offers', 'from', 'to', 'at', 'in', 'on', 'with', 'by', 'for',
   'and', 'or', 'but', 'great', 'visit', 'game', 'day', 'call', 'conversation', 'agtg', 'sec', 'acc', 'big',
   'ten', 'b1g', 'pac', 'mac', 'mwc', 'aac', 'sbc', 'cusa', 'fbs', 'fcs', 'd1', 'div', 'division', 'ncaa',
   'power', 'p4', 'p5', 'g5']);
 
-const WRITTEN_FILLER = new Set(['the', 'of', 'university', 'univ', 'college', 'football', 'fb', 'athletics',
+const WRITTEN_FILLER = new Set(['the', 'of', 'university', 'universtiy', 'univeristy', 'unversity', 'universty', 'thee', 'univ', 'college', 'football', 'fb', 'athletics',
   'athletic', 'program', 'staff', 'recruiting', 'sports', 'edu', 'u', 'and']);
 
 function nearTo(tok, vocab) {

@@ -3,8 +3,9 @@ function normalizePost(row) {
   const path = url.match(/^https:\/\/(?:www\.)?(?:x|twitter)\.com\/([a-z0-9_]{1,15})\/status\/(\d+)/i);
   const id = [row?.id, row?.id_str, row?.tweetId, row?.tweet_id, path?.[2]].find(value => typeof value === 'string' && /^\d+$/.test(value));
   const author = row?.author || row?.user || {};
-  const handle = [author.userName, author.username, author.screen_name, row?.authorUsername, row?.username, path?.[1]]
-    .find(value => typeof value === 'string' && /^@?[a-z0-9_]{1,15}$/i.test(value))?.replace(/^@/, '').toLowerCase();
+  const rawHandle = [author.userName, author.username, author.screen_name, row?.authorUsername, row?.username, path?.[1]]
+    .find(value => typeof value === 'string' && /^@?[a-z0-9_]{1,15}$/i.test(value))?.replace(/^@/, '');
+  const handle = rawHandle?.toLowerCase();
   const text = [row?.noteTweet?.text, row?.fullText, row?.full_text, row?.text, row?.snippet, row?.content]
     .find(value => typeof value === 'string' && value.trim());
   if (!id || !handle || !text) return null;
@@ -27,7 +28,7 @@ function normalizePost(row) {
   const fields = (items, key) => (Array.isArray(items) ? items.map(item => typeof item === 'string' ? item : item?.[key]).filter(Boolean) : []);
 
   return {
-    id, text, author: handle, authorName: author.name || author.displayName || row.authorName || '',
+    id, text, author: handle, authorHandle: rawHandle, authorName: author.name || author.displayName || row.authorName || '',
     authorBio: author.profile_bio?.description || author.description || author.bio || null,
     authorLocation: author.location || null, authorFollowers: author.followers ?? author.followersCount ?? row.authorFollowers ?? null,
     authorVerified: !!(author.isBlueVerified || author.verified || author.isVerified || row.authorVerified),
@@ -42,7 +43,8 @@ function normalizePost(row) {
 export function normalizeApifyPosts(rows) {
   if (!Array.isArray(rows)) throw new Error('An Apify JSON export must be an array of posts');
   const unique = new Map();
-  for (const row of rows.flatMap(row => Array.isArray(row?.tweets) ? row.tweets : [row])) {
+  const flat = rows.flatMap(row => Array.isArray(row?.tweets) ? row.tweets : [row]);
+  for (const row of flat.flatMap(row => row?.quoted_tweet?.author ? [row, row.quoted_tweet] : [row])) {
     const post = normalizePost(row);
     if (!post) continue;
     const previous = unique.get(post.id);

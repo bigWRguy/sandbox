@@ -363,6 +363,7 @@ export async function sweep(jobs, state, {
       log(`  search: session ${cred.id} open${session.challengesSeen ? (session.challengeStuck ? ' (bot check did NOT clear)' : ' (cleared a bot check)') : ''}`);
       let spent = 0;
       let stuck = 0;
+      let refused = 0;
 
       while (cursor < ordered.length && spent < budgetPerCred) {
         const job = ordered[cursor];
@@ -387,6 +388,10 @@ export async function sweep(jobs, state, {
           if (errors.length < 8) errors.push(`${job.key}: ${res.error}`);
           if (res.rateLimited) { log(`  search: ${cred.id} rate limited after ${swept} jobs`); break; }
           if (session.loggedOut) { log(`  search: ${cred.id} SESSION EXPIRED — refresh its cookies`); break; }
+          if (/HTTP (?:401|403|404)/.test(res.error) && ++refused >= 3) {
+            log(`  search: ${cred.id} refused by X search three times in a row; stopping`);
+            break;
+          }
           if (res.challengeStuck && ++stuck >= 3) {
             log(`  search: ${cred.id} BLOCKED — X's bot check will not clear for this session`);
             break;
@@ -397,6 +402,7 @@ export async function sweep(jobs, state, {
         all.push(...res.posts.map((p) => ({ ...p, searchJob: job.key, searchKind: job.kind, searchedSchoolId: job.schoolId || (job.kind === 'school' ? job.key : null) })));
         swept++;
         stuck = 0;
+        refused = 0;
         sweptByKind[job.kind] = (sweptByKind[job.kind] || 0) + 1;
 
         if (job.kind === 'bio') {
