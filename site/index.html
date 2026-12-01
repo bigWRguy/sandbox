@@ -6,96 +6,91 @@
 <meta name="color-scheme" content="dark light">
 <title>Offer Wire</title>
 <style>
-:root{--bg:#0b0f14;--card:#121922;--hover:#18222e;--line:#222d3b;--text:#e6edf3;--dim:#8d9cb0;--faint:#5b6a7e;--accent:#58a6ff;--accent-ink:#04101f;--good:#3fb950;--warn:#d29922;--bad:#f85149;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
-@media (prefers-color-scheme:light){:root{--bg:#f4f6f8;--card:#fff;--hover:#eef3f9;--line:#dde3ea;--text:#17202b;--dim:#566578;--faint:#8592a3;--accent:#0b62d6;--accent-ink:#fff;--good:#1a7f37;--warn:#9a6700;--bad:#c9353f}}
+:root{--bg:#0b0f14;--card:#121922;--line:#222d3b;--text:#e6edf3;--dim:#8d9cb0;--faint:#6b7a8e;--accent:#58a6ff;--accent-ink:#04101f;--good:#3fb950;--warn:#d29922;--bad:#f85149;--best:#bc8cff;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+@media (prefers-color-scheme:light){:root{--bg:#f4f6f8;--card:#fff;--line:#dde3ea;--text:#17202b;--dim:#566578;--faint:#77849a;--accent:#0b62d6;--accent-ink:#fff;--good:#1a7f37;--warn:#9a6700;--bad:#c9353f;--best:#6f42c1}}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
-.wrap{max-width:1040px;margin:0 auto;padding:0 16px 48px}
-header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 0 12px}
-h1{font-size:19px;letter-spacing:-.01em}
+.wrap{max-width:900px;margin:0 auto;padding:0 14px 48px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0 10px}
+h1{font-size:18px}
 .tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:3px}
-.tabs button{background:none;border:0;border-radius:6px;padding:5px 16px;color:var(--dim);cursor:pointer}
+.tabs button{background:none;border:0;border-radius:6px;padding:5px 12px;color:var(--dim);cursor:pointer;white-space:nowrap}
 .tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+#badge{display:inline-block;min-width:18px;margin-left:5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;padding:0 5px}
 .fresh{margin-left:auto;color:var(--dim);font-size:12px;display:flex;align-items:center;gap:6px}
 .fresh i{width:7px;height:7px;border-radius:50%;background:var(--faint)}
 .fresh.ok i{background:var(--good)}
 .fresh.bad i{background:var(--bad)}
-.bar{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
 .line{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .line+.line{margin-top:8px}
-input[type=search],select,.btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;height:36px}
-input[type=search]{flex:1 1 160px;min-width:0}
+input[type=search],select,.btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;height:36px}
+input[type=search]{flex:1 1 170px;min-width:0}
 select{max-width:100%;cursor:pointer}
-input:focus-visible,select:focus-visible,button:focus-visible,.row:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 select.set{border-color:var(--accent);color:var(--accent)}
 .btn{cursor:pointer;color:var(--dim)}
 .btn:hover{color:var(--text)}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;height:36px;background:var(--card)}
-.seg button{background:none;border:0;padding:0 12px;color:var(--dim);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--hover);color:var(--text);font-weight:600}
+.btn.small{height:28px;padding:2px 10px;font-size:12px}
 .check{display:flex;align-items:center;gap:6px;color:var(--dim);cursor:pointer;user-select:none}
 .check input{accent-color:var(--accent)}
-.summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--dim);font-size:13px;padding:12px 0 4px}
+.summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--dim);font-size:13px;padding:12px 0 2px}
 .summary b{color:var(--text);font-variant-numeric:tabular-nums}
-.summary .btn{height:28px;padding:2px 10px;font-size:12px}
 .summary .right{margin-left:auto;display:flex;gap:8px}
-.note{display:none;margin-top:10px;border:1px solid var(--warn);border-radius:8px;padding:9px 12px;color:var(--warn)}
-.note.on{display:block}
-.day{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);padding:16px 2px 6px}
-.list{display:flex;flex-direction:column}
-.row{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,260px) 52px;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-bottom:0;padding:9px 14px;cursor:pointer}
-.row:first-child,.day+.row{border-radius:10px 10px 0 0}
-.row:last-child,.row.end{border-bottom:1px solid var(--line);border-radius:0 0 10px 10px}
-.row.solo{border-radius:10px;border-bottom:1px solid var(--line)}
-.row:hover{background:var(--hover)}
-.when{font:12px var(--mono);color:var(--faint)}
-.name{font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta{color:var(--dim);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.school{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--dim);vertical-align:1px}
+.note{margin-top:10px;border:1px solid var(--warn);border-radius:8px;padding:9px 12px;color:var(--warn)}
+.day{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);padding:16px 2px 6px;font-weight:700}
+.list{display:flex;flex-direction:column;gap:6px}
+.list.gap{margin-top:10px}
+.row{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px 9px 6px;cursor:pointer}
+.row:hover{border-color:var(--faint)}
+.body{flex:1;min-width:0}
+.top{display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center}
+.name{background:none;border:0;padding:0;font-weight:650;font-size:15px;cursor:pointer;text-align:left}
+.star{background:none;border:0;font-size:20px;line-height:1;color:var(--faint);cursor:pointer;padding:0 4px;align-self:flex-start;min-width:30px}
+.star.on{color:var(--warn)}
+.meta{color:var(--dim);font-size:12.5px;overflow-wrap:anywhere}
+.dim{color:var(--dim);font-size:12.5px}
+.bad{color:var(--bad)}
+ul{list-style:none;margin-top:3px}
+li{padding:1px 0;font-size:13.5px;overflow-wrap:anywhere}
+.since{font-size:12px;font-weight:700;margin-top:5px}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--dim)}
 .pill.warn{color:var(--warn);border-color:var(--warn)}
 .pill.good{color:var(--good);border-color:var(--good)}
 .pill.bad{color:var(--bad);border-color:var(--bad)}
-.src{font-size:12px;text-align:right;white-space:nowrap}
-.row.players{grid-template-columns:minmax(0,1fr) minmax(0,420px) 70px}
-.chips{display:flex;gap:4px;flex-wrap:wrap}
+.pill.best{color:var(--best);border-color:var(--best)}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
 .chip{font-size:11.5px;border:1px solid var(--line);border-radius:20px;padding:1px 8px;white-space:nowrap}
-.count{text-align:right;font-variant-numeric:tabular-nums}
-.count b{font-size:18px;display:block;line-height:1.1}
-.count span{font-size:11px;color:var(--faint)}
-.empty{padding:60px 10px;text-align:center;color:var(--faint)}
-#more{display:none;margin:14px auto 0}
+.empty{padding:50px 10px;text-align:center;color:var(--faint)}
+#more{display:block;margin:14px auto 0}
 .shade{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:5}
-.panel{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--card);border-left:1px solid var(--line);z-index:6;overflow-y:auto;padding:20px}
-.shade[hidden],.panel[hidden]{display:none}
-.panel h2{font-size:20px;line-height:1.2;padding-right:70px}
-.panel .close{position:absolute;top:16px;right:16px}
-.panel h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:20px 0 8px}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--card);border-left:1px solid var(--line);z-index:6;overflow-y:auto;padding:18px 16px 40px}
+.panel h2{font-size:20px;line-height:1.25;padding-right:70px}
+.panel .close{position:absolute;top:12px;right:12px}
+.panel h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin:18px 0 6px}
 .actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:14px}
-.fact{border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:12px}
+.fact{border:1px solid var(--line);border-radius:8px;padding:6px 9px}
 .fact span{display:block;font-size:11px;color:var(--faint)}
-.bio{color:var(--dim);margin-top:12px;word-break:break-word}
-.offer{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line)}
-.offer .school{flex:1}
-.offer time{font:12px var(--mono);color:var(--faint)}
-.post{border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--dim);white-space:pre-wrap;word-break:break-word;margin-bottom:8px;font-size:13px}
-@media (max-width:720px){
-.bar{position:static}
-.row{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
-.row .who{grid-column:1/-1}
-.row .where{grid-column:1}
-.row .when{grid-column:2;grid-row:2;text-align:right}
-.row .src{display:none}
-.row.players{grid-template-columns:minmax(0,1fr) auto}
-.row.players .who{grid-column:1}
-.row.players .count{grid-column:2;grid-row:1}
-.row.players .chips{grid-column:1/-1;margin-top:5px}
-select{flex:1 1 130px}
+.counts{margin-top:12px}
+.bio{color:var(--dim);margin-top:10px;overflow-wrap:anywhere}
+.event{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.event .when{font:12px var(--mono);color:var(--dim)}
+.event .when small{display:block;color:var(--faint);font-size:10.5px}
+summary{cursor:pointer;color:var(--faint);font-size:12px}
+.post{border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--dim);white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin-top:4px}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px;margin-top:12px}
+.picker label{display:flex;gap:7px;align-items:center;padding:4px 0}
+@media (max-width:640px){
+header{gap:8px}
+.tabs{order:3;width:100%}
+.tabs button{flex:1;padding:6px 4px}
+input[type=search]{flex-basis:100%}
+select,#toggle{flex:1 1 calc(50% - 8px);min-width:0}
+.event{grid-template-columns:76px minmax(0,1fr)}
 }
 </style>
 </head>
@@ -103,351 +98,45 @@ select{flex:1 1 130px}
 <div class="wrap">
 <header>
 <h1>Offer Wire</h1>
-<div class="tabs" role="tablist" id="tabs">
-<button role="tab" data-view="offers">Offers</button>
+<nav class="tabs" role="tablist" id="tabs">
+<button role="tab" data-view="movers">Late movers</button>
+<button role="tab" data-view="feed">Feed</button>
 <button role="tab" data-view="players">Players</button>
-<button role="tab" data-view="commits">Commits</button>
-</div>
+<button role="tab" data-view="starred">Starred<span id="badge" hidden></span></button>
+</nav>
 <div class="fresh" id="fresh"><i></i><span>Loading</span></div>
 </header>
-<div class="bar">
-<div class="line">
+<div class="line" data-for="movers feed players">
 <input type="search" id="q" placeholder="Search player or school" autocomplete="off" aria-label="Search">
 <select id="cls" aria-label="Class"></select>
-<select id="pos" aria-label="Position" style="width:140px"></select>
-<select id="school" aria-label="School" style="width:150px"></select>
-<div class="seg" id="time" role="group" aria-label="Time range">
-<button data-hours="24">24h</button><button data-hours="168">7 days</button><button data-hours="">All</button>
-</div>
+<select id="pos" aria-label="Position"></select>
+<select id="school" aria-label="School"></select>
+<select id="days" aria-label="Window" data-for="movers"><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select>
+<select id="range" aria-label="Time range" data-for="feed"><option value="24">Last 24 hours</option><option value="168">Last 7 days</option><option value="720">Last 30 days</option><option value="">All time</option></select>
+<select id="kind" aria-label="Event type" data-for="feed"><option value="">All events</option><option value="o">Offers</option><option value="c">Commits</option><option value="d">Decommits</option><option value="s">Signed</option></select>
+<select id="status" aria-label="Status" data-for="players"><option value="">Any status</option><option value="unsigned">Unsigned</option><option value="open">Open</option><option value="committed">Committed</option><option value="signed">Signed</option></select>
+<select id="sort" aria-label="Sort" data-for="players"><option value="recent">Latest change first</option><option value="total">Most offers</option><option value="p4">Most Power 4 offers</option><option value="name">Name</option></select>
 <button class="btn" id="toggle" aria-expanded="false">More filters</button>
 </div>
 <div class="line" id="extra" hidden>
+<select id="reason" aria-label="Reason" data-for="movers"><option value="">Any reason</option><option value="offers">New offers</option><option value="elite">First elite offer</option><option value="p4">First Power 4 offer</option><option value="decommit">Decommitted</option><option value="opening">School lost a commit</option></select>
 <select id="conf" aria-label="Conference"></select>
 <select id="state" aria-label="State"></select>
 <select id="level" aria-label="Level"><option value="">High school</option><option value="juco">JUCO</option><option value="both">High school and JUCO</option></select>
 <label class="check" title="Offers listed by recruiting sites that no post has backed up yet"><input type="checkbox" id="all">Include unconfirmed offers</label>
-</div>
-</div>
-<div class="note" id="note"></div>
-<div class="summary">
-<span id="summary"></span>
-<button class="btn" id="clear" hidden>Clear filters</button>
-<div class="right">
-<select id="sort" aria-label="Sort players" hidden><option value="recent">Latest offer first</option><option value="total">Most offers</option><option value="p4">Most Power 4 offers</option></select>
+<button class="btn" id="elite">Edit elite schools</button>
 <button class="btn" id="export">Download CSV</button>
 </div>
+<div class="note" id="note" hidden></div>
+<div class="summary">
+<span id="summary"></span>
+<div class="right"><button class="btn small" id="clear" hidden>Reset filters</button></div>
 </div>
 <div id="list"></div>
-<button class="btn" id="more">Show more</button>
+<button class="btn" id="more" hidden>Show more</button>
 </div>
 <div class="shade" id="shade" hidden></div>
-<aside class="panel" id="panel" hidden aria-label="Player"></aside>
-<script>
-const BASE = ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://raw.githubusercontent.com/bigWRguy/sandbox/main/site/';
-const PAGE = 150;
-const GROUPS = { QB: ['QB'], RB: ['RB', 'FB'], WR: ['WR'], TE: ['TE'], 'Offensive line': ['OL', 'OT', 'OG', 'IOL', 'C', 'OC', 'LT', 'RT', 'LG', 'RG'], 'Defensive tackle': ['DL', 'DT'], 'Edge': ['DE', 'EDGE'], LB: ['LB', 'OLB', 'ILB'], 'Defensive back': ['DB', 'CB', 'S', 'SAF'], ATH: ['ATH'], 'Kicker, punter, snapper': ['K', 'P', 'LS'] };
-const COLORS = { SEC: '#e8a13a', B1G: '#4c8fe8', ACC: '#e0605c', B12: '#3dbb74', AAC: '#a173dc', MW: '#d964a8', SBC: '#3aaecb', CUSA: '#c7a52f', MAC: '#38bda6', PAC: '#6f8bd0' };
-const FIELDS = ['q', 'cls', 'pos', 'school', 'conf', 'state', 'level'];
-const $ = (id) => document.getElementById(id);
-const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const plural = (n, word) => n.toLocaleString() + ' ' + word + (n === 1 ? '' : 's');
-let board = null;
-let view = 'offers';
-let hours = '';
-let shown = PAGE;
-let open = null;
-let current = [];
-
-const ago = (seconds) => {
-  const minutes = Math.max(0, (Date.now() / 1000 - seconds) / 60);
-  if (minutes < 60) return Math.max(1, Math.round(minutes)) + 'm';
-  if (minutes < 1440) return Math.round(minutes / 60) + 'h';
-  return Math.round(minutes / 1440) + 'd';
-};
-const dayLabel = (seconds) => {
-  const date = new Date(seconds * 1000);
-  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(date).setHours(0, 0, 0, 0)) / 864e5);
-  if (days <= 0) return 'Today';
-  if (days === 1) return 'Yesterday';
-  return date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
-};
-const shortDate = (seconds) => new Date(seconds * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-const link = (item) => {
-  if (!item) return '';
-  if (item.i && /^\d+$/.test(item.i)) return 'https://x.com/' + encodeURIComponent(item.a) + '/status/' + item.i;
-  try {
-    const url = new URL(item.u);
-    return url.protocol === 'https:' && /(^|\.)(x\.com|twitter\.com|sticktothemodel\.com|profilefb\.com|commitodds\.com|247sports\.com)$/.test(url.hostname) ? url.href : '';
-  } catch { return ''; }
-};
-const sourceName = (item) => (item.i ? 'Post' : String(item.a || 'Source'));
-const schoolName = (id) => board.schools[id]?.[0] || id;
-const schoolTag = (id) => '<span style="color:' + (COLORS[board.schools[id]?.[1]] || 'inherit') + '">' + esc(schoolName(id)) + '</span>';
-const size = (p) => [p.ht, p.wt].filter(Boolean).join(' ');
-const hometown = (p) => [p.hs, p.st].filter(Boolean).join(', ');
-const meta = (p) => [p.p || 'Position not listed', "'" + String(p.c).slice(-2), size(p), hometown(p), p.j ? 'JUCO' : ''].filter(Boolean).map(esc).join(' · ');
-
-const filters = () => ({ q: $('q').value.toLowerCase().trim(), cls: $('cls').value, pos: $('pos').value, school: $('school').value, conf: $('conf').value, state: $('state').value, level: $('level').value, all: $('all').checked });
-
-function playerMatches(p, f) {
-  if (f.cls && String(p.c) !== f.cls) return false;
-  if (f.pos && !GROUPS[f.pos]?.includes(p.p)) return false;
-  if (f.state && p.st !== f.state) return false;
-  if (!f.level && p.j) return false;
-  if (f.level === 'juco' && !p.j) return false;
-  return true;
-}
-
-function rowMatches(row, f, cutoff) {
-  const p = board.players[row.p];
-  if (cutoff && row.t < cutoff) return false;
-  if (f.school && row.s !== f.school) return false;
-  if (f.conf && board.schools[row.s]?.[1] !== f.conf) return false;
-  if (!playerMatches(p, f)) return false;
-  if (f.q) {
-    const text = (p.n + ' @' + (p.h || '') + ' ' + (p.hs || '') + ' ' + schoolName(row.s)).toLowerCase();
-    if (!f.q.split(/\s+/).every((word) => text.includes(word))) return false;
-  }
-  return true;
-}
-
-const visibleOffers = () => ($('all').checked ? board.offers : board.offers.filter((o) => !o.u));
-
-function compute() {
-  const f = filters();
-  const cutoff = hours ? Date.now() / 1000 - Number(hours) * 3600 : 0;
-  if (view === 'commits') return board.commits.filter((row) => rowMatches(row, f, cutoff));
-  const matched = visibleOffers().filter((row) => rowMatches(row, f, cutoff));
-  if (view === 'offers') return matched;
-  const found = new Map();
-  for (const row of matched) if (!found.has(row.p)) found.set(row.p, row.t);
-  const list = [...found].map(([p, t]) => {
-    const offers = board.byPlayer.get(p).filter((o) => f.all || !o.u);
-    return { p, t, offers, p4: offers.filter((o) => board.schools[o.s]?.[2] === 'P4').length };
-  });
-  const sort = $('sort').value;
-  return list.sort((a, b) => (sort === 'total' ? b.offers.length - a.offers.length : sort === 'p4' ? b.p4 - a.p4 || b.offers.length - a.offers.length : 0) || b.t - a.t);
-}
-
-function offerRow(row) {
-  const p = board.players[row.p];
-  const total = (board.byPlayer.get(row.p) || []).filter((o) => $('all').checked || !o.u).length;
-  const url = link(row.e[0]);
-  const tag = view === 'commits'
-    ? '<span class="pill ' + (row.d ? 'bad' : 'good') + '">' + (row.d ? 'DECOMMIT' : 'COMMIT') + '</span> '
-    : '';
-  const sub = view === 'commits'
-    ? (row.f ? 'Flipped from ' + esc(schoolName(row.f)) : esc(board.schools[row.s]?.[1] || ''))
-    : esc(board.schools[row.s]?.[1] || '') + ' · ' + plural(total, 'offer') + (row.u ? ' <span class="pill warn">UNCONFIRMED</span>' : '');
-  return '<div class="row" tabindex="0" role="button" data-p="' + row.p + '"><span class="when" title="' + esc(new Date(row.t * 1000).toLocaleString()) + '">' + ago(row.t) + '</span>'
-    + '<div class="who"><div class="name">' + esc(p.n) + '</div><div class="meta">' + meta(p) + '</div></div>'
-    + '<div class="where"><div class="school">' + tag + schoolTag(row.s) + '</div><div class="meta">' + sub + '</div></div>'
-    + '<div class="src">' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + (row.e[0].i ? 'Post' : 'Site') + ' ↗</a>' : '') + '</div></div>';
-}
-
-function playerRow(row) {
-  const p = board.players[row.p];
-  const chips = row.offers.slice(0, 8).map((o) => '<span class="chip">' + schoolTag(o.s) + '</span>').join('') + (row.offers.length > 8 ? '<span class="chip">+' + (row.offers.length - 8) + '</span>' : '');
-  return '<div class="row players" tabindex="0" role="button" data-p="' + row.p + '"><div class="who"><div class="name">' + esc(p.n) + '</div><div class="meta">' + meta(p) + ' · latest ' + ago(row.t) + ' ago</div></div>'
-    + '<div class="chips">' + chips + '</div><div class="count"><b>' + row.offers.length + '</b><span>' + row.p4 + ' P4</span></div></div>';
-}
-
-function render() {
-  if (!board) return;
-  current = compute();
-  const slice = current.slice(0, shown);
-  let html = '';
-  let day = '';
-  slice.forEach((row, i) => {
-    if (view !== 'players') {
-      const label = dayLabel(row.t);
-      if (label !== day) {
-        if (day) html += '</div>';
-        html += '<div class="day">' + esc(label) + '</div><div class="list">';
-        day = label;
-      }
-      html += offerRow(row);
-    } else {
-      if (!i) html += '<div class="list" style="margin-top:8px">';
-      html += playerRow(row);
-    }
-  });
-  if (slice.length) html += '</div>';
-  const nothing = view === 'commits' ? 'No commitments match.' : 'No offers match.';
-  $('list').innerHTML = html || '<div class="empty">' + nothing + ' Try a wider time range or clear the filters.</div>';
-  $('more').style.display = current.length > shown ? 'block' : 'none';
-  const players = new Set(current.map((r) => r.p)).size;
-  $('summary').innerHTML = view === 'players' ? '<b>' + current.length.toLocaleString() + '</b> ' + (current.length === 1 ? 'player' : 'players')
-    : '<b>' + current.length.toLocaleString() + '</b> ' + (view === 'commits' ? (current.length === 1 ? 'commitment move' : 'commitment moves') : (current.length === 1 ? 'offer' : 'offers')) + ' · <b>' + players.toLocaleString() + '</b> ' + (players === 1 ? 'player' : 'players');
-  const f = filters();
-  $('clear').hidden = !(FIELDS.some((id) => $(id).value) || hours || f.all);
-  FIELDS.slice(1).forEach((id) => $(id).classList.toggle('set', !!$(id).value));
-  $('sort').hidden = view !== 'players';
-  $('all').closest('label').style.display = view === 'commits' ? 'none' : '';
-  document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.view === view));
-  document.querySelectorAll('#time button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.hours === hours));
-  save();
-}
-
-function showPlayer(index) {
-  const p = board.players[index];
-  if (!p) return close();
-  open = p.h || p.n + '|' + p.c;
-  const offers = board.byPlayer.get(index) || [];
-  const confirmed = offers.filter((o) => !o.u);
-  const loose = offers.filter((o) => o.u);
-  const commits = board.commits.filter((c) => c.p === index);
-  const line = (o) => {
-    const url = link(o.e[0]);
-    return '<div class="offer"><div class="school">' + schoolTag(o.s) + ' <span class="pill">' + esc(board.schools[o.s]?.[2] || '') + '</span></div><time>' + esc(shortDate(o.t)) + '</time>' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(sourceName(o.e[0])) + ' ↗</a>' : '') + '</div>';
-  };
-  const posts = [...new Map([...commits, ...offers].flatMap((o) => o.e).filter((e) => e.t && e.i).map((e) => [e.i, e])).values()].slice(0, 4);
-  const facts = [['Position', p.p ? p.p + (p.pc ? ' (from coaches tagged)' : '') : 'Not listed'], ['Class', p.c], ['Size', size(p)], ['GPA', p.g], ['High school', p.hs], ['State', p.st]]
-    .filter(([, v]) => v).map(([k, v]) => '<div class="fact"><span>' + k + '</span>' + esc(v) + '</div>').join('');
-  const latest = commits[0];
-  $('panel').innerHTML = '<button class="btn close" id="close">Close</button><h2>' + esc(p.n) + '</h2><div class="actions">'
-    + (p.h ? '<a href="https://x.com/' + encodeURIComponent(p.h) + '" target="_blank" rel="noopener">@' + esc(p.h) + ' ↗</a>' : '')
-    + '<button class="btn" id="copy">Copy summary</button>'
-    + (latest ? '<span class="pill ' + (latest.d ? 'bad' : 'good') + '">' + (latest.d ? 'Decommitted from ' : 'Committed to ') + esc(schoolName(latest.s)) + '</span>' : '')
-    + (p.j ? '<span class="pill">JUCO</span>' : '') + '</div><div class="facts">' + facts + '</div>'
-    + (p.b ? '<div class="bio">' + esc(p.b) + '</div>' : '')
-    + '<h3>' + plural(confirmed.length, 'offer') + '</h3>' + (confirmed.map(line).join('') || '<div class="meta">No offer backed by a post yet.</div>')
-    + (loose.length ? '<h3>Unconfirmed, listed by recruiting sites</h3>' + loose.map(line).join('') : '')
-    + (posts.length ? '<h3>Posts</h3>' + posts.map((e) => '<div class="post">' + esc(e.t) + '\n<a href="' + esc(link(e)) + '" target="_blank" rel="noopener">@' + esc(e.a) + ' ↗</a></div>').join('') : '');
-  $('panel').hidden = false;
-  $('shade').hidden = false;
-  $('close').onclick = close;
-  $('copy').onclick = () => {
-    const text = [p.n, p.p, p.c, size(p), hometown(p)].filter(Boolean).join(', ') + '\nOffers: ' + (confirmed.map((o) => schoolName(o.s)).join(', ') || 'none yet');
-    navigator.clipboard.writeText(text).then(() => { $('copy').textContent = 'Copied'; }).catch(() => {});
-  };
-}
-
-function close() {
-  open = null;
-  $('panel').hidden = true;
-  $('shade').hidden = true;
-}
-
-function download() {
-  const cell = (v) => {
-    const text = String(v ?? '');
-    return '"' + (/^[=+\-@]/.test(text) ? "'" : '') + text.replace(/"/g, '""') + '"';
-  };
-  const base = (p) => [p.n, p.h ? '@' + p.h : '', p.c, p.p, p.ht, p.wt, p.hs, p.st];
-  const head = ['Player', 'Handle', 'Class', 'Position', 'Height', 'Weight', 'High school', 'State'];
-  const lines = view === 'players'
-    ? [[...head, 'Offers', 'Power 4 offers', 'Schools'], ...current.map((r) => [...base(board.players[r.p]), r.offers.length, r.p4, r.offers.map((o) => schoolName(o.s)).join('; ')])]
-    : [[...head, view === 'commits' ? 'Event' : 'Status', 'School', 'Date', 'Source'], ...current.map((r) => [...base(board.players[r.p]), view === 'commits' ? (r.d ? 'Decommit' : 'Commit') : (r.u ? 'Unconfirmed' : 'Confirmed'), schoolName(r.s), new Date(r.t * 1000).toISOString().slice(0, 10), link(r.e[0])])];
-  const url = URL.createObjectURL(new Blob([lines.map((l) => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'offer-wire-' + view + '-' + new Date().toISOString().slice(0, 10) + '.csv';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function save() {
-  const f = filters();
-  const params = new URLSearchParams();
-  if (view !== 'offers') params.set('view', view);
-  FIELDS.forEach((id) => { if ($(id).value) params.set(id, $(id).value); });
-  if (hours) params.set('hours', hours);
-  if (f.all) params.set('all', '1');
-  const text = params.toString();
-  try { history.replaceState(null, '', text ? '#' + text : location.pathname + location.search); } catch {}
-}
-
-function restore() {
-  const params = new URLSearchParams(location.hash.slice(1));
-  view = ['offers', 'players', 'commits'].includes(params.get('view')) ? params.get('view') : location.hash === '#commits' ? 'commits' : 'offers';
-  FIELDS.forEach((id) => { $(id).value = params.get(id) || ''; });
-  hours = ['24', '168'].includes(params.get('hours')) ? params.get('hours') : '';
-  $('all').checked = params.get('all') === '1';
-  if (params.get('conf') || params.get('state') || params.get('level') || params.get('all')) extra(true);
-}
-
-function extra(show) {
-  $('extra').hidden = !show;
-  $('toggle').setAttribute('aria-expanded', show);
-  $('toggle').textContent = show ? 'Fewer filters' : 'More filters';
-}
-
-function options(id, first, values) {
-  const el = $(id);
-  const old = el.value;
-  el.innerHTML = '<option value="">' + first + '</option>' + values.map(([v, label]) => '<option value="' + esc(v) + '">' + esc(label) + '</option>').join('');
-  el.value = old;
-}
-
-function fill() {
-  const unique = (list) => [...new Set(list.filter(Boolean))].sort();
-  options('cls', 'All classes', unique(board.players.map((p) => p.c)).map((c) => [c, 'Class of ' + c]));
-  options('pos', 'All positions', Object.keys(GROUPS).map((g) => [g, g]));
-  options('school', 'All schools', Object.entries(board.schools).map(([id, s]) => [id, s[0]]).sort((a, b) => a[1].localeCompare(b[1])));
-  options('conf', 'All conferences', unique(Object.values(board.schools).map((s) => s[1])).map((c) => [c, c]));
-  options('state', 'All states', unique(board.players.map((p) => p.st)).map((s) => [s, s]));
-}
-
-function status(info) {
-  const stamp = Date.parse(info?.generatedAt || board?.generatedAt) / 1000;
-  const old = Date.now() / 1000 - stamp > 6 * 3600;
-  const off = info && info.searchConfigured === false;
-  $('fresh').className = 'fresh ' + (old || off ? 'bad' : 'ok');
-  $('fresh').lastElementChild.textContent = 'Updated ' + ago(stamp) + ' ago';
-  $('note').classList.toggle('on', old || off);
-  $('note').textContent = off ? 'Collection is failing. New offers may be missing.' : old ? 'No update in over 6 hours. New offers may be missing.' : '';
-}
-
-async function load() {
-  try {
-    const stamp = '?t=' + Date.now();
-    const [data, info] = await Promise.all([
-      fetch(BASE + 'board.json' + stamp, { cache: 'no-store' }),
-      fetch(BASE + 'status.json' + stamp, { cache: 'no-store' }).catch(() => null),
-    ]);
-    if (!data.ok) throw new Error('error ' + data.status);
-    const next = await data.json();
-    next.byPlayer = new Map();
-    for (const offer of next.offers) {
-      if (!next.byPlayer.has(offer.p)) next.byPlayer.set(offer.p, []);
-      next.byPlayer.get(offer.p).push(offer);
-    }
-    const first = !board;
-    board = next;
-    fill();
-    if (first) restore();
-    status(info && info.ok ? await info.json() : null);
-    render();
-    if (open) {
-      const index = board.players.findIndex((p) => (p.h || p.n + '|' + p.c) === open);
-      if (index >= 0) showPlayer(index); else close();
-    }
-  } catch (error) {
-    $('note').classList.add('on');
-    $('note').textContent = 'Could not load the data (' + error.message + '). It will retry in 5 minutes.';
-  }
-}
-
-const reset = () => { shown = PAGE; render(); };
-FIELDS.forEach((id) => $(id).addEventListener(id === 'q' ? 'input' : 'change', reset));
-$('all').addEventListener('change', reset);
-$('sort').addEventListener('change', reset);
-$('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { view = b.dataset.view; reset(); } });
-$('time').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { hours = b.dataset.hours; reset(); } });
-$('toggle').addEventListener('click', () => extra($('extra').hidden));
-$('clear').addEventListener('click', () => { FIELDS.forEach((id) => { $(id).value = ''; }); hours = ''; $('all').checked = false; reset(); });
-$('more').addEventListener('click', () => { shown += PAGE; render(); });
-$('export').addEventListener('click', download);
-$('shade').addEventListener('click', close);
-$('list').addEventListener('click', (e) => { if (e.target.closest('a')) return; const row = e.target.closest('.row'); if (row) showPlayer(Number(row.dataset.p)); });
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (open) close(); else if ($('q').value) { $('q').value = ''; reset(); } return; }
-  if (e.key === 'Enter' && e.target.classList?.contains('row')) { showPlayer(Number(e.target.dataset.p)); return; }
-  if (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); $('q').focus(); }
-});
-load();
-setInterval(load, 5 * 60 * 1000);
-</script>
+<aside class="panel" id="panel" hidden aria-label="Details"></aside>
+<script type="module" src="app.js"></script>
 </body>
 </html>

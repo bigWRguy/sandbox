@@ -21,6 +21,77 @@ export function statusOf(events) {
   return { state: 'open', school: null, at: left ? left.at : null, left: left ? left.school : null };
 }
 
+export const positionGroup = (position) => (position === 'FB' ? 'RB' : position || '');
+
+export const byPlayer = (rows) => {
+  const out = new Map();
+  for (const row of rows) {
+    if (!out.has(row.player)) out.set(row.player, []);
+    out.get(row.player).push(row);
+  }
+  return out;
+};
+
+export function bestLevel(offers, level, elite) {
+  if (offers.some((o) => elite.has(o.school))) return 'Elite';
+  if (offers.some((o) => level(o.school) === 'P4')) return 'Power 4';
+  return offers.length ? 'Group of 5 or lower' : '';
+}
+
+export function lateMovers({ players, offers, moves, level, elite, now, days = 7, include = () => true }) {
+  const since = now - days * DAY;
+  const known = byPlayer(offers.filter((o) => o.at <= now));
+  const history = moves.filter((m) => m.at <= now);
+  const mine = byPlayer(history);
+  const lost = new Map();
+  for (const item of lostCommits(history)) {
+    if (item.at < since) continue;
+    const player = players.get(item.player);
+    const key = item.school + '|' + positionGroup(player?.position);
+    if (!lost.has(key)) lost.set(key, []);
+    lost.get(key).push(item);
+  }
+  const rows = [];
+  for (const [id, player] of players) {
+    if (!include(player, id)) continue;
+    const status = statusOf(mine.get(id) || []);
+    if (status.state === 'signed') continue;
+    const all = known.get(id) || [];
+    const sure = all.filter((o) => !o.unconfirmed);
+    const fresh = sure.filter((o) => o.dated && o.at >= since).sort((a, b) => b.at - a.at);
+    const reasons = [];
+    const first = (type, match) => {
+      const held = all.filter(match);
+      if (!held.length || held.some((o) => !o.dated)) return;
+      const earliest = held.reduce((a, b) => (b.at < a.at ? b : a));
+      if (earliest.at >= since && !earliest.unconfirmed) reasons.push({ type, school: earliest.school, at: earliest.at });
+    };
+    first('elite', (o) => elite.has(o.school));
+    first('p4', (o) => level(o.school) === 'P4');
+    if (fresh.length) reasons.push({ type: 'offers', count: fresh.length, schools: fresh.map((o) => o.school), at: fresh[0].at });
+    for (const move of mine.get(id) || []) {
+      if (move.kind === 'decommit' && move.at >= since) reasons.push({ type: 'decommit', school: move.school, at: move.at });
+    }
+    const group = positionGroup(player.position);
+    if (group) {
+      for (const school of new Set(sure.map((o) => o.school))) {
+        if (status.school === school) continue;
+        for (const item of lost.get(school + '|' + group) || []) {
+          if (item.player !== id) reasons.push({ type: 'opening', school, who: item.player, how: item.how, at: item.at });
+        }
+      }
+    }
+    if (!reasons.length) continue;
+    const own = reasons.filter((r) => r.type !== 'opening');
+    rows.push({
+      id, status, reasons, own: own.length > 0, fresh: fresh.length,
+      undated: sure.filter((o) => !o.dated).length,
+      at: Math.max(...(own.length ? own : reasons).map((r) => r.at)),
+    });
+  }
+  return rows.sort((a, b) => b.own - a.own || b.at - a.at);
+}
+
 export function lostCommits(events) {
   const sorted = [...events].sort((a, b) => a.at - b.at || ORDER[a.kind] - ORDER[b.kind]);
   const held = new Map();

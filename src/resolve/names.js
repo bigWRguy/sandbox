@@ -1,7 +1,7 @@
 const POSITION_TOKEN = /(?:^|\s)(?:QB|RB|FB|WR|TE|OT|OG|OL|IOL|DL|DE|DT|EDGE|LB|ILB|OLB|CB|DB|SAF|ATH|JUCO)(?=\s|$)/;
 const TRAILING = /\s+(?:commits|earns|picks|listed|player|profile|for|he|she|visited|top|don['’]t|huskers|cornhuskers|football|all[\s-]state|sophomore|freshman|tackle|guard|lb|linebacker|cornerback|quarterback|defensive back|safety n|safety|lbs|fs|fr|tm|official page|yrs old|lands|it|from|del)$/i;
 const LEADING = /^(?:prospect|flex|recruit)\.?\s+/i;
-const NOT_NAME_WORD = /\b(?:usa|smg|hasn['’]t|commit|from|wire|today|machine|counsel|high|highschool|school|county|hybrid|tackling|sophomore|prospect|university|college|football|recruiting|sports|media|network|nation|report|athletics)\b/i;
+const NOT_NAME_WORD = /\b(?:route\s+runner|usa|smg|hasn['’]t|commit|from|wire|today|machine|counsel|high|highschool|school|county|hybrid|tackling|sophomore|prospect|university|college|football|recruiting|sports|media|network|nation|report|athletics)\b/i;
 const PLACE_END = /\s(?:city|creek|springs|falls|ranch|village|beach|rapids|gap|central|seminary|academy|prep|moines|rouge)$/i;
 const PLACE_START = /^(?:fort|mount|mt\.?|st\.|baton|salt|greater|archbishop|pope|santa|las|rancho|la grange)\s/i;
 const PLACES = new Set(['american fork', 'brother rice', 'cypress ranch', 'denton guyer', 'drexel hill', 'fuquay varina', 'gulf shores', 'lake zurich', 'marvin ridge',
@@ -57,6 +57,13 @@ const SOFTBALL = /\u{1F94E}|\bsoftball\b/iu;
 const NOT_AN_ATHLETE = /\b(?:MBA|PhD|MAGA)\b/;
 
 export const OTHER_SPORT_SOURCES = new Set(['verbalcommits']);
+
+const TRACK_SIGN = /\btrack\s*(?:&|and|n|\+)\s*field\b|\btrack\s+(?:coach(?:es|ing)?(?:\s+staff)?|program|team|scholarship)\b|#track(?:and|n)?field\b|@\w*track\w*/i;
+
+export const trackOffer = (raw) => {
+  const text = String(raw || '').replace(/&amp;/g, '&');
+  return TRACK_SIGN.test(text) && !FOOTBALL_SIGN.test(text) && !/@\w*(?:ftbl|ftball)\b/i.test(text) && !FOOTBALL_POSITION.test(text) && !FOOTBALL_WORD.test(text);
+};
 
 export function notFootball(bio, texts = []) {
   const about = String(bio || '');

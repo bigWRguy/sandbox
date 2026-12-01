@@ -7,6 +7,8 @@ import { openLedger, mergeDuplicates } from '../src/ledger.js';
 import { commitCandidate, newCommitDb, processCommits } from '../src/commits.js';
 import { ingestSignings } from '../src/signings.js';
 import { signCandidate } from '../src/extract/signed.js';
+import { applyHistory, bioEvidence } from '../src/histories.js';
+import { markWritten } from '../src/dates.js';
 import { knownAccounts, writeSite } from '../src/pipeline.js';
 import { buildAffiliations } from '../src/resolve/affiliations.js';
 import { newProfileCache, lookupProfiles } from '../src/resolve/profiles.js';
@@ -37,16 +39,23 @@ const before = { offers: db.offers.length, players: db.players.length, commits: 
 const offerPosts = new Map();
 const commitPosts = new Map();
 const signPosts = new Map();
+const histories = new Map();
 const rawDir = path.join(DATA, 'raw');
 for (const file of fs.existsSync(rawDir) ? fs.readdirSync(rawDir).sort() : []) {
   const day = file.match(/\d{4}-\d{2}-\d{2}/)?.[0] || '';
-  if (day < from || day > to) continue;
+  if (!file.startsWith('history-') && (day < from || day > to)) continue;
   const lines = readline.createInterface({ input: fs.createReadStream(path.join(rawDir, file)), crlfDelay: Infinity });
   for await (const line of lines) {
     if (!line) continue;
     let post;
     try { post = JSON.parse(line); } catch { continue; }
     if (!post.id || !post.createdAt) continue;
+    if (file.startsWith('history-')) {
+      if (!post.seenOn) continue;
+      if (!histories.has(post.seenOn)) histories.set(post.seenOn, new Map());
+      histories.get(post.seenOn).set(post.id, post);
+      continue;
+    }
     if (!offerPosts.has(post.id) && isOfferCandidate(post)) offerPosts.set(post.id, post);
     if (!commitPosts.has(post.id) && commitCandidate(post)) commitPosts.set(post.id, post);
     if (!signPosts.has(post.id) && signCandidate(post)) signPosts.set(post.id, post);
@@ -77,6 +86,18 @@ console.log(`commits: ${commits.accepted} accepted, ${cdb.newEvents.length} new 
 const signings = await ingestSignings(ordered(signPosts), { cdb, db, affiliations, known, profiles, observedAt }, lookup);
 console.log(`signings: ${signPosts.size} posts, ${signings.stats.accepted} accepted, ${signings.stats.events} new signings`);
 
+const owners = new Map(db.players.filter((p) => p.handle).map((p) => [p.handle, p]));
+const fromHistory = { accounts: 0, offers: 0, events: 0 };
+for (const [handle, posts] of histories) {
+  const player = owners.get(handle);
+  if (!player) continue;
+  const result = await applyHistory(player, [...posts.values()], { db, cdb, affiliations, known, staff, bios, profiles, observedAt });
+  fromHistory.accounts++;
+  fromHistory.offers += result.offers;
+  fromHistory.events += result.events;
+}
+console.log(`histories: ${fromHistory.accounts} accounts, ${fromHistory.offers} new offers, ${fromHistory.events} new commitment events`);
+
 const swept = pruneOffers(db.offers, staff, known, bios, bioVeto);
 db.offers = swept.kept;
 db.offerMap = new Map(db.offers.map((o) => [`${o.playerId}::${o.schoolId}`, o]));
@@ -88,8 +109,11 @@ if (enrichCap) {
   await lookup(playersNeedingProfiles(db, profiles, enrichCap));
 }
 const enriched = enrichPlayers(db, profiles, observedAt);
+const bio = bioEvidence(db, profiles, observedAt);
+console.log(`bios: ${bio.listed} listed offers, ${bio.stated} stated counts`);
 fillPositions(db.players, [...db.offers, ...cdb.events], profiles);
 const positions = settlePositions(db.offers, db.players, known, bios);
+console.log(`written-offer reposts treated as undated: ${markWritten(db.offers, db.players)}`);
 const tiers = decorateOffers(db.offers);
 for (const p of db.players) {
   const stats = tiers.get(p.id);

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { confirmSchool, verifySchool } from '../src/resolve/confirm.js';
-import { junkName, looksLikePlace, repairName, notFootball, trimTail } from '../src/resolve/names.js';
+import { junkName, looksLikePlace, repairName, notFootball, trimTail, trackOffer } from '../src/resolve/names.js';
 import { fillListed } from '../src/resolve/positions.js';
-import { bioPositions } from '../src/resolve/players.js';
+import { bioPositions, looksLikeRecruit } from '../src/resolve/players.js';
 import { extractOffer, reportedPlayer } from '../src/extract/offers.js';
 
 const cases = [
@@ -98,4 +98,12 @@ const scout = extractOffer({ ...post('FIRST OFFER Class of 2030 OL Bex Mason (@B
 assert.ok(scout.records.every((r) => r.player_name !== 'Six Star'));
 assert.equal(trimTail('Cortez Jones Westlake', 'Nebraska offers Atlanta (Ga.) Westlake LB Cortez Jones\nWestlake is the alma mater'), 'Cortez Jones');
 
+assert.equal(confirmSchool('Blessed To Receive a Offer From University Of Southern Miss TGFAO', 'southern-miss').verdict, 'confirmed');
+assert.equal(extractOffer({ ...post('After a Conversation with Coach I have received an offer from the University of Alabama at Birmingham'), authorBio: "Class of 2028 | WR | football", authorName: 'Jordan Example' }).records?.[0]?.school_id, 'uab');
+assert.ok(looksLikeRecruit("C/O 27 | 6'0 190 | SF Giants Scout Team | 17 D1 Offers @cowboyfb Commit", 'Jordan Example').ok);
+assert.ok(junkName('ROUTE RUNNER'));
+assert.ok(trackOffer('Blessed to receive an offer from Mississippi State University. Grateful to have a great conversation with the Mississippi State track & field coaching staff'));
+assert.ok(trackOffer('Blessed to receive my 1st D1 Offer from university of Oklahoma #BoomerSooner @OU_Athletics @OU_Track'));
+assert.ok(!trackOffer('Blessed to receive an offer to play football at Auburn @AuburnTrack'));
+assert.ok(!trackOffer('Offer from Auburn! @AuburnFootball @AuburnTrack'));
 console.log('school, name and position assertions passed');

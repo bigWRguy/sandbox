@@ -1,0 +1,145 @@
+import assert from 'node:assert/strict';
+import { offerList, recapList } from '../src/extract/offer-list.js';
+import { statedCounts, noteStated } from '../src/stated.js';
+import { settledDate, markWritten, writtenRepost, FEED } from '../src/dates.js';
+import { lateMovers, bestLevel } from '../site/logic.js';
+import { buildBoard, eliteList } from '../src/board.js';
+import { fetchHistory } from '../src/collect/history.js';
+import { applyHistory, historyQueue, nextProgress, bioEvidence } from '../src/histories.js';
+import { openLedger } from '../src/ledger.js';
+import { newCommitDb } from '../src/commits.js';
+import { newProfileCache } from '../src/resolve/profiles.js';
+import { loadStaff } from '../src/resolve/staff.js';
+import { loadBios } from '../src/resolve/coachbio.js';
+import { byId } from '../src/resolve/schools.js';
+
+assert.deepEqual(offerList('Blessed to have offers from Toledo, Akron and Bowling Green!'), ['toledo', 'akron', 'bowling-green']);
+assert.deepEqual(offerList('Current offers:\nAlabama\nGeorgia\nTennessee State\nOhio State\n\nThank you God'), ['alabama', 'georgia', 'ohio-state']);
+assert.deepEqual(offerList('Offers: Kent State | Ohio | Houston Christian | Southern Utah | Liberty'), ['kent-state', 'ohio', 'liberty']);
+assert.deepEqual(offerList('Offers: Alabama, Georgia\nInterest: Texas, LSU'), ['alabama', 'georgia']);
+assert.deepEqual(offerList('Offers - @AlabamaFTBL @GeorgiaFootball'), ['alabama', 'georgia']);
+assert.deepEqual(offerList('Offers: USC, OSU, Miami (OH), Western Michigan'), ['miami-oh', 'western-michigan']);
+assert.deepEqual(offerList('Thank you for the offers! Upcoming visits: Alabama, Auburn'), []);
+assert.deepEqual(offerList('Blessed to receive an offer from Georgia after a great call with Coach Smart, and Coach Bobo'), []);
+assert.deepEqual(offerList('Congrats to him on offers from Toledo, Akron'), []);
+assert.equal(recapList('Blessed to receive offers from Toledo and Akron', 2), false);
+assert.equal(recapList('I currently hold offers from Toledo and Akron', 2), true);
+
+assert.deepEqual(statedCounts('Blessed to receive my 21st D1 offer from TCU'), [{ n: 21, scope: 'd1' }]);
+assert.deepEqual(statedCounts('Dorman High | 26 D1 Offers | WR'), [{ n: 26, scope: 'd1' }]);
+assert.deepEqual(statedCounts('Received my first Power 4 offer from Duke'), [{ n: 1, scope: 'p4' }]);
+assert.deepEqual(statedCounts('3 new offers this week'), []);
+assert.deepEqual(statedCounts('Congrats my teammate on his 4th offer'), []);
+const counted = {};
+noteStated(counted, '5th D1 offer', '2026-05-01T00:00:00Z', 'u1');
+noteStated(counted, '12 offers', '2026-09-01T00:00:00Z', 'u2');
+noteStated(counted, '9th offer', '2026-10-01T00:00:00Z', 'u3');
+assert.equal(counted.stated.n, 12);
+
+const e = (postedAt, extra = {}) => ({ postedAt, text: 'offer', ...extra });
+assert.equal(settledDate({ evidence: [e('2026-11-20T00:00:00Z')] }).kind, 'post');
+assert.equal(settledDate({ evidence: [e('2026-11-20T00:00:00Z', { dateKind: 'listed' })] }).kind, 'unknown');
+assert.equal(settledDate({ evidence: [e('2026-08-01T00:00:00Z', { dateKind: 'listed' }), e('2026-11-28T00:00:00Z')] }).kind, 'unknown');
+assert.equal(settledDate({ evidence: [e('2026-04-06T00:00:00Z'), e('2026-11-15T00:00:00Z', { dateKind: 'listed' })] }).at, '2026-04-06T00:00:00Z');
+assert.equal(settledDate({ evidence: [e('2026-11-20T00:00:00Z', { via: FEED })] }).kind, 'tracker');
+assert.equal(settledDate({ evidence: [e('2026-10-02T00:00:00Z', { via: FEED }), e('2026-11-28T00:00:00Z')] }).at, '2026-10-02T00:00:00Z');
+assert.equal(settledDate({ evidence: [e('2026-11-20T00:00:00Z', { via: FEED }), e('2026-11-21T00:00:00Z')] }).kind, 'post');
+assert.equal(writtenRepost('Grateful to receive an official offer from Georgia', '2026-11-15T16:00:00Z', 2027), true);
+assert.equal(writtenRepost('After a great conversation I received an official offer', '2026-11-16T16:00:00Z', 2027), false);
+assert.equal(writtenRepost('Official offer from Rutgers!', '2026-11-30T16:00:00Z', 2027), false);
+assert.equal(writtenRepost('Official offer from Rutgers!', '2026-11-15T16:00:00Z', 2028), false);
+const reposted = [{ playerId: 'p', evidence: [e('2026-11-15T12:00:00Z', { text: 'Official offer!' })] }];
+assert.equal(markWritten(reposted, [{ id: 'p', classYear: 2027 }]), 1);
+assert.equal(markWritten(reposted, [{ id: 'p', classYear: 2027 }]), 0);
+assert.equal(reposted[0].dateKind, 'unknown');
+
+const now = Date.parse('2026-12-10T00:00:00Z');
+const at = (day) => Date.parse(`2026-${day}T12:00:00Z`);
+const people = new Map(['new', 'old', 'undated', 'signed', 'open', 'wr', 'lb'].map((id) => [id, { position: id === 'lb' ? 'LB' : 'WR' }]));
+const offer = (player, school, day, extra = {}) => ({ player, school, at: at(day), dated: true, unconfirmed: false, ...extra });
+const offers = [
+  offer('new', 'toledo', '11-01'), offer('new', 'georgia', '12-08'),
+  offer('old', 'georgia', '09-01'),
+  offer('undated', 'georgia', '12-08', { dated: false }),
+  offer('signed', 'georgia', '12-08'),
+  offer('wr', 'alabama', '08-01'), offer('lb', 'alabama', '08-01'),
+];
+const moves = [
+  { player: 'signed', school: 'georgia', at: at('12-02'), kind: 'signed' },
+  { player: 'gone', school: 'alabama', at: at('12-07'), kind: 'decommit' },
+  { player: 'open', school: 'toledo', at: at('12-05'), kind: 'decommit' },
+];
+people.set('gone', { position: 'WR' });
+const level = (school) => (['georgia', 'alabama'].includes(school) ? 'P4' : 'G5');
+const run = (extra = {}) => lateMovers({ players: people, offers, moves, level, elite: new Set(['georgia']), now, days: 7, ...extra });
+const rows = new Map(run().map((r) => [r.id, r]));
+assert.deepEqual(rows.get('new').reasons.map((r) => r.type), ['elite', 'p4', 'offers', 'opening']);
+assert.ok(!rows.has('old'), 'an old offer is not new');
+assert.ok(!rows.has('undated'), 'an undated offer is not counted');
+assert.ok(!rows.has('signed'), 'signed players are excluded');
+assert.deepEqual(rows.get('open').reasons.map((r) => r.type), ['decommit']);
+assert.deepEqual(rows.get('wr').reasons.map((r) => r.type), ['opening']);
+assert.ok(!rows.has('lb'), 'openings are matched by position');
+assert.ok(!run({ days: 7, now: at('10-01') }).some((r) => r.id === 'new' && r.reasons.some((x) => x.type === 'offers')), 'events after the cutoff are ignored');
+const later = lateMovers({ players: people, offers: [offer('new', 'alabama', '10-01', { dated: false }), offer('new', 'georgia', '12-08')], moves: [], level, elite: new Set(), now, days: 7 });
+assert.deepEqual(later[0].reasons.map((r) => r.type), ['offers'], 'an undated Power 4 offer blocks a first Power 4 claim');
+assert.equal(later[0].undated, 1);
+assert.equal(bestLevel([{ school: 'georgia' }], level, new Set(['georgia'])), 'Elite');
+
+assert.equal(eliteList().length, 15);
+assert.ok(eliteList().every((id) => byId.has(id)));
+const board = buildBoard(
+  [{ playerId: 'p', schoolId: 'toledo', evidence: [e('2026-11-15T00:00:00Z', { dateKind: 'listed', written: true, author: 'kid', postId: '5' })] }],
+  [{ id: 'p', name: 'Jordan Example', classYear: 2027, position: 'WR', mergedIds: ['old_id'], stated: { n: 4, scope: 'd1', at: '2026-11-01T00:00:00Z', url: 'https://x.com/a/status/1' } }],
+  [{ playerId: 'p', schoolId: 'toledo', kind: 'signed', evidence: [e('2026-12-02T15:00:00Z', { author: 'kid', postId: '6' })] }],
+  '2026-12-03T00:00:00Z');
+assert.equal(board.offers[0].k, 'x');
+assert.equal(board.offers[0].e[0].k, 'w');
+assert.equal(board.commits[0].m, 's');
+assert.deepEqual(board.players[0].a, ['old_id']);
+assert.equal(board.players[0].sn[0], 4);
+
+const status = (id, handle, text, day) => ({ id, created_timestamp: Date.parse(day) / 1000, text, author: { screen_name: handle, name: 'Jordan Example', description: 'Class of 2027 | WR | football' } });
+const pages = {
+  '': { results: [status('2000000000000000003', 'jordan', 'Blessed to receive an offer from @AkronZipsFB', '2026-10-01T00:00:00Z')], cursor: { bottom: 'a' } },
+  a: { results: [status('2000000000000000002', 'jordan', 'Blessed to receive my 2nd D1 offer from the University of Toledo', '2026-05-01T00:00:00Z')], cursor: { bottom: 'b' } },
+  b: { results: [status('2000000000000000001', 'jordan', 'Current offers: Kent State, Ohio', '2023-01-01T00:00:00Z')], cursor: { bottom: null } },
+};
+let flaky = 0;
+const fake = async (url) => {
+  const cursor = new URL(url).searchParams.get('cursor') || '';
+  if (cursor === 'a' && flaky++ === 0) return new Response('{"code":404,"results":[]}', { status: 404 });
+  return Response.json(pages[cursor]);
+};
+const pulled = await fetchHistory('Jordan', { since: '2024-01-01', pauseMs: 1, fetchImpl: fake });
+assert.equal(pulled.done, true);
+assert.equal(pulled.posts.length, 3);
+const stopped = await fetchHistory('jordan', { pauseMs: 1, attempts: 2, maxPages: 1, fetchImpl: fake });
+assert.equal(stopped.done, false);
+assert.equal(stopped.cursor, 'a');
+
+const players = [{ id: 'p_j', name: 'Jordan Example', handle: 'jordan', classYear: 2027, position: 'WR', aliases: [] }];
+const db = openLedger(players, []);
+const cdb = newCommitDb([]);
+const ctx = { db, cdb, affiliations: { accounts: {} }, known: new Set(), staff: loadStaff(null), bios: loadBios(null), profiles: newProfileCache(null), observedAt: '2026-12-01T00:00:00.000Z' };
+await applyHistory(players[0], pulled.posts, ctx);
+assert.deepEqual(db.offers.map((o) => [o.schoolId, o.offeredAt.slice(0, 10), o.dateKind || 'post']).sort(), [
+  ['kent-state', '2023-01-01', 'unknown'], ['ohio', '2023-01-01', 'unknown'], ['toledo', '2026-05-01', 'post'], ...(db.offers.some((o) => o.schoolId === 'akron') ? [['akron', '2026-10-01', 'post']] : []),
+].sort());
+assert.equal(players[0].stated.n, 2);
+const size = db.offers.length;
+await applyHistory(players[0], pulled.posts, ctx);
+assert.equal(db.offers.length, size);
+players[0].bio = 'Class of 2027 | Offers: Marshall, Liberty | 9 D1 offers';
+assert.equal(bioEvidence(db, ctx.profiles, ctx.observedAt).listed, 2);
+assert.equal(players[0].stated.n, 9);
+
+const queue = historyQueue(openLedger([
+  { id: '1', handle: 'a', classYear: 2028, position: 'WR' }, { id: '2', handle: 'b', classYear: 2027, position: 'OL' },
+  { id: '3', handle: 'c', classYear: 2027, position: 'QB' }, { id: '4', handle: 'd', classYear: 2027, position: 'RB' }, { id: '5', handle: 'e', classYear: 2026, position: 'QB' },
+], []), { d: { at: '2026-11-30T00:00:00Z', done: true } }, { senior: 2027, nowMs: Date.parse('2026-12-01T00:00:00Z') });
+assert.deepEqual(queue.map((p) => p.handle), ['c', 'b', 'a']);
+assert.equal(nextProgress({ misses: 1 }, { pages: 0, done: false, cursor: null }, 'now').misses, 2);
+
+console.log('movers, history and date assertions passed');
+process.exit(0);

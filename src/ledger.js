@@ -2,6 +2,7 @@ import { sha1 } from './lib/store.js';
 import { byId } from './resolve/schools.js';
 import { ensurePlayer, schoolOnlyFromPlayerName } from './resolve/ledger.js';
 import { indexPlayers, mergeInto, nameKey } from './resolve/players.js';
+import { settleOffer } from './dates.js';
 
 export const offerKey = (playerId, schoolId) => `${playerId}::${schoolId}`;
 
@@ -58,6 +59,7 @@ export function upsert(db, rec, post, confidence, observedAt = new Date().toISOS
     url: post.url || `https://x.com/${post.author}/status/${post.id}`,
     postedAt: post.createdAt,
     ...(post.datePrecision ? { datePrecision: post.datePrecision } : {}),
+    ...(post.dateKind ? { dateKind: post.dateKind } : {}),
     via: post.via || null,
     confidence,
     text: String(post.text || '').slice(0, 400),
@@ -80,6 +82,7 @@ export function upsert(db, rec, post, confidence, observedAt = new Date().toISOS
       evidence: [evidence],
       status: 'new',
     };
+    settleOffer(offer);
     db.offers.push(offer);
     db.offerMap.set(key, offer);
     db.newOffers.push(offer);
@@ -87,7 +90,7 @@ export function upsert(db, rec, post, confidence, observedAt = new Date().toISOS
     if (offer.evidence.some((e) => e.postId === post.id)) return offer;
     offer.evidence.push(evidence);
     offer.evidence.sort((a, b) => new Date(a.postedAt) - new Date(b.postedAt));
-    offer.offeredAt = offer.evidence[0].postedAt;
+    settleOffer(offer);
     offer.lastSeenAt = observedAt;
     offer.corroborations = new Set(offer.evidence.map((e) => e.author)).size;
     offer.confidence = Math.min(0.99, Math.max(offer.confidence, confidence) + 0.08 * (offer.corroborations - 1));
@@ -102,7 +105,7 @@ function combineOffers(target, source) {
   const seen = new Set(target.evidence.map((e) => e.postId));
   target.evidence.push(...source.evidence.filter((e) => !seen.has(e.postId)));
   target.evidence.sort((a, b) => new Date(a.postedAt) - new Date(b.postedAt));
-  target.offeredAt = target.evidence[0].postedAt;
+  settleOffer(target);
   target.corroborations = new Set(target.evidence.map((e) => e.author)).size;
   target.confidence = Math.max(target.confidence, source.confidence);
   if (target.corroborations > 1) target.status = 'corroborated';

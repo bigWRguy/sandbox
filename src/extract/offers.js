@@ -6,7 +6,7 @@ import { HANDLES, SCHOOLS, findSchools } from '../resolve/schools.js';
 import { NOISE_HANDLE, staffVeto, tagsFor } from '../resolve/staff.js';
 import { bioVeto } from '../resolve/coachbio.js';
 import { verifySchool } from '../resolve/confirm.js';
-import { junkName, looksLikePlace, repairName, notFootball, trimTail, OTHER_SPORT_SOURCES } from '../resolve/names.js';
+import { junkName, looksLikePlace, repairName, notFootball, trimTail, trackOffer, OTHER_SPORT_SOURCES } from '../resolve/names.js';
 
 export const OFFER_WORD = /\bofff?er(?:s|d|ed|ing)?\b/i;
 
@@ -90,7 +90,7 @@ export function authorKind(handle, name, bio, known = new Set()) {
 export function screenOffer(text) {
   if (!OFFER_WORD.test(text)) return 'no_offer_term';
   if (WALK_ON.test(text)) return 'walk_on';
-  if (OTHER_SPORT.test(text) || HOOPS_POSITION.test(text)) return 'other_sport';
+  if (OTHER_SPORT.test(text) || HOOPS_POSITION.test(text) || trackOffer(text)) return 'other_sport';
   const footballSign = /\u{1F3C8}|football/iu.test(text);
   if (!footballSign && (OTHER_SPORT_HANDLE.test(text) || OTHER_SPORT_ICON.test(text))) return 'other_sport';
   if (LOWER_LEVEL.test(text)) return 'lower_level';

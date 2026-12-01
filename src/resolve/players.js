@@ -217,7 +217,8 @@ export function looksLikeRecruit(bio, displayName = '') {
   if (!t.trim()) return { ok: false, why: 'no bio' };
 
   const hasFootball = /football|🏈/i.test(t)
-    || /\b(?:QB|RB|FB|WR|TE|OT|OG|OL|IOL|DL|DE|DT|EDGE|LB|ILB|OLB|CB|DB|SS|FS|SAF|ATH|LS)\b/i.test(t);
+    || /\b(?:QB|RB|FB|WR|TE|OT|OG|OL|IOL|DL|DE|DT|EDGE|LB|ILB|OLB|CB|DB|SS|FS|SAF|ATH|LS)\b/i.test(t)
+    || /@\w*(?:football|fball|ftbl|fb)\b/i.test(t);
 
   if (/\b(basketball|hoops|baseball|softball|soccer|volleyball|lacrosse|hockey|wrestling|golf|tennis)\b/i.test(t) && !hasFootball) {
     return { ok: false, why: 'different sport' };

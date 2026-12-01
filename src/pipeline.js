@@ -13,6 +13,10 @@ import { commitCandidate, newCommitDb, processCommits, upsertCommit, buildCommit
 import { ingestSignings } from './signings.js';
 import { signCandidate } from './extract/signed.js';
 import { signingCycle, signingDays, earlyStart } from './signing-calendar.js';
+import { fetchHistory } from './collect/history.js';
+import { applyHistory, bioEvidence, historyQueue, nextProgress, relevant } from './histories.js';
+import { markWritten } from './dates.js';
+import { seniorClass } from './extract/offers.js';
 import { ingestOffers, hydrate, isOfferCandidate, playersNeedingProfiles, enrichPlayers } from './ingest.js';
 import { openLedger, upsert, mergeDuplicates, isVerified } from './ledger.js';
 import { settlePositions } from './resolve/coaches.js';
@@ -33,6 +37,8 @@ const PENDING_TTL = 7 * 864e5;
 const PENDING_MAX = 1500;
 const LOOKUPS_PER_RUN = Number(process.env.OFFERWIRE_LOOKUPS || 300);
 const ENRICH_PER_RUN = Number(process.env.OFFERWIRE_ENRICH || 80);
+const HISTORY_PER_RUN = Number(process.env.OFFERWIRE_HISTORY || 6);
+const HISTORY_MS = 150_000;
 const FAILED_RUNS_BEFORE_ALARM = 6;
 
 export const wireReporters = (db, cdb, nowMs) => {
@@ -48,7 +54,7 @@ export const knownAccounts = () => {
 const slim = (post) => Object.fromEntries(Object.entries({
   id: post.id, author: post.author, authorHandle: post.authorHandle, authorName: post.authorName, authorBio: post.authorBio,
   createdAt: post.createdAt, text: post.text, mentions: post.mentions, mentioned: post.mentioned?.filter((m) => m.name), url: post.url,
-  via: post.via,
+  via: post.via, seenOn: post.seenOn, repost: post.repost,
 }).filter(([, value]) => value != null && !(Array.isArray(value) && !value.length)));
 
 function freshPosts(posts, seenList, nowMs, maxAge) {
@@ -79,7 +85,20 @@ export function signingTargets(db, cdb, nowMs) {
   return { programs: [...HANDLES.keys()], players: db.players.filter((p) => p.handle && p.classYear === days.cycle && unsigned.has(p.id)).map((p) => p.handle) };
 }
 
-async function collect(state, { nowMs, inputPosts, dryRun, log, db, cdb, known, profiles }) {
+async function readHistories(db, progress, { nowMs, profiles }) {
+  const queue = historyQueue(db, progress, { senior: seniorClass(nowMs), nowMs, limit: HISTORY_PER_RUN });
+  const deadline = Date.now() + HISTORY_MS;
+  const out = [];
+  for (const player of queue) {
+    if (Date.now() > deadline) break;
+    const held = progress[player.handle];
+    const result = await fetchHistory(player.handle, { cursor: held && !held.done ? held.cursor : null, maxPages: 10, attempts: 6, profiles, deadline });
+    out.push({ handle: player.handle, result });
+  }
+  return out;
+}
+
+async function collect(state, { nowMs, inputPosts, dryRun, log, db, cdb, known, profiles, progress }) {
   const sources = {};
   const posts = new Map();
   const add = (list) => { for (const post of list) if (post?.id && !posts.has(post.id)) posts.set(post.id, post); };
@@ -87,7 +106,7 @@ async function collect(state, { nowMs, inputPosts, dryRun, log, db, cdb, known, 
   if (inputPosts) {
     add(inputPosts);
     sources.import = { ok: true, posts: inputPosts.length };
-    return { posts: [...posts.values()], sources, records: [], directory: [] };
+    return { posts: [...posts.values()], sources, records: [], directory: [], histories: [] };
   }
 
   const priority = wireReporters(db, cdb, nowMs);
@@ -112,9 +131,12 @@ async function collect(state, { nowMs, inputPosts, dryRun, log, db, cdb, known, 
       sources: busyReporters(db.offers, db.players, nowMs) }) : null;
   const targets = dryRun || process.env.OFFERWIRE_TIMELINES === '0' ? []
     : timelineTargets({ offers: db.offers, players: db.players, known, polled: state.timelines, nowMs, signing: signingTargets(db, cdb, nowMs), priority });
-  const [apify, trackers, timelines] = await Promise.allSettled([apifyJob,
+  const [apify, trackers, timelines, histories] = await Promise.allSettled([apifyJob,
     dryRun || process.env.OFFERWIRE_TRACKERS === '0' ? null : fetchPublicRecruiting(new Date(nowMs)),
-    targets.length ? fetchTimelines(targets, { profiles, priority: new Set(priority) }) : null]);
+    targets.length ? fetchTimelines(targets, { profiles, priority: new Set(priority) }) : null,
+    dryRun || process.env.OFFERWIRE_TIMELINES === '0' ? [] : readHistories(db, progress, { nowMs, profiles })]);
+  const pulled = histories.status === 'fulfilled' ? histories.value : [];
+  if (pulled.length) sources.histories = { ok: pulled.some((h) => h.result.pages), idle: !pulled.some((h) => h.result.pages), accounts: pulled.length, pages: pulled.reduce((n, h) => n + h.result.pages, 0) };
   if (apifyJob) {
     if (apify.status === 'fulfilled' && apify.value) {
       state.apify = apify.value.state;
@@ -146,7 +168,7 @@ async function collect(state, { nowMs, inputPosts, dryRun, log, db, cdb, known, 
   } else if (trackers.status === 'rejected') {
     sources.trackers = { ok: false, error: trackers.reason.message };
   }
-  return { posts: [...posts.values()], sources, records, directory };
+  return { posts: [...posts.values()], sources, records, directory, histories: pulled };
 }
 
 export async function main(argv = process.argv.slice(2)) {
@@ -177,8 +199,9 @@ export async function main(argv = process.argv.slice(2)) {
   const affiliations = buildAffiliations({ cached: readJson('affiliations.json', null), offers: db.offers, players: db.players, known, bios, profiles, nowMs: started });
   const pending = readJson('pending.json', { version: 2, candidates: {} });
 
+  const progress = readJson('history.json', {});
   log('collect:');
-  const { posts, sources, records, directory } = await collect(state, { nowMs: started, inputPosts, dryRun, log, db, cdb, known, profiles });
+  const { posts, sources, records, directory, histories } = await collect(state, { nowMs: started, inputPosts, dryRun, log, db, cdb, known, profiles, progress });
   const maxAge = inputPosts ? Infinity : RECENT_MS;
   const offerSet = freshPosts(posts.filter(isOfferCandidate), state.seenPostIds, started, maxAge);
   const commitSet = freshPosts(posts.filter(commitCandidate), state.seenCommitPostIds, started, maxAge);
@@ -230,10 +253,21 @@ export async function main(argv = process.argv.slice(2)) {
   const signings = await ingestSignings(signPosts, { cdb, db, affiliations, known, profiles, observedAt }, lookup);
   if (signPosts.length) log(`  signings: ${signings.stats.candidates} candidates, ${signings.stats.accepted} accepted, ${signings.stats.events} new signings, ${signings.waiting.length} waiting`);
 
+  const historyRaw = [];
+  for (const { handle, result } of histories) {
+    const player = db.players.find((p) => p.handle === handle);
+    if (!player) continue;
+    historyRaw.push(...result.posts.filter((p) => relevant(p, player)));
+    await applyHistory(player, result.posts, { db, cdb, affiliations, known, staff, bios, profiles, observedAt });
+    progress[handle] = nextProgress(progress[handle], result, observedAt);
+  }
+  if (histories.length) log(`  histories: ${histories.length} accounts, ${historyRaw.length} relevant older posts`);
+
   log('profiles:');
   await lookup(playersNeedingProfiles(db, profiles, ENRICH_PER_RUN));
   const enriched = enrichPlayers(db, profiles, observedAt);
   log(`  ${lookups.asked} looked up, ${lookups.found} found; ${enriched.filled} players filled, ${enriched.classChanged} class years corrected from bios`);
+  bioEvidence(db, profiles, observedAt);
 
   const swept = pruneOffers(db.offers, staff, known, bios, bioVeto);
   if (swept.removed.length) {
@@ -252,6 +286,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (placed) log(`  positions: ${placed} filled from bios and posts`);
   const positions = settlePositions(db.offers, db.players, known, bios);
   if (positions.length) log(`  positions: ${positions.length} settled from tagged coaches`);
+  markWritten(db.offers, db.players);
   const playerStats = decorateOffers(db.offers);
   for (const p of db.players) {
     const stats = playerStats.get(p.id);
@@ -275,7 +310,7 @@ export async function main(argv = process.argv.slice(2)) {
     nextSignings[post.id] = { post: slim(post), createdAt: post.createdAt, expiresAt };
   }
 
-  const succeeded = Object.values(sources).some((s) => s.ok);
+  const succeeded = Object.entries(sources).some(([name, s]) => name !== 'histories' && s.ok);
   const searchOk = !!(sources.apify?.ok || sources.x?.ok || sources.import?.ok);
   state.failedRuns = succeeded ? 0 : (state.failedRuns || 0) + 1;
   state.searchFailedRuns = searchOk || (!sources.apify && !sources.x) ? 0 : (state.searchFailedRuns || 0) + 1;
@@ -297,6 +332,8 @@ export async function main(argv = process.argv.slice(2)) {
   if (offerSet.fresh.length) appendNdjson(`raw/${day}.ndjson`, offerSet.fresh.map(slim));
   if (commitSet.fresh.length) appendNdjson(`raw/commits-${day}.ndjson`, commitSet.fresh.map(slim));
   if (signSet.fresh.length) appendNdjson(`raw/signed-${day}.ndjson`, signSet.fresh.map(slim));
+  if (historyRaw.length) appendNdjson(`raw/history-${day}.ndjson`, historyRaw.map(slim));
+  writeJson('history.json', progress);
   appendNdjson(`audit/${day}.ndjson`, [audit]);
   appendNdjson(`decisions/${day}.ndjson`, [...offers.decisions.values()].map((d) => ({ ...d, at: observedAt })));
   if (db.review.length) appendNdjson('review.ndjson', db.review);
@@ -340,7 +377,7 @@ export function writeSite(db, cdb, { observedAt, state, sources, audit, lines, p
     offers: recent,
   });
   writeJson('site/commits.json', buildCommitView(cdb, db));
-  const succeeded = Object.values(sources).some((s) => s.ok);
+  const succeeded = Object.entries(sources).some(([name, s]) => name !== 'histories' && s.ok);
   writeJson('site/status.json', {
     generatedAt: observedAt,
     runMs,

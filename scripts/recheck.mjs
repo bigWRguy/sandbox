@@ -12,12 +12,14 @@ import { byId } from '../src/resolve/schools.js';
 import { newProfileCache, cachedProfile } from '../src/resolve/profiles.js';
 import { fillPositions, fillListed } from '../src/resolve/positions.js';
 import { fetchPublicRecruiting } from '../src/collect/public-recruiting.js';
-import { notFootball, trimTail, OTHER_SPORT_SOURCES } from '../src/resolve/names.js';
+import { notFootball, trimTail, trackOffer, OTHER_SPORT_SOURCES } from '../src/resolve/names.js';
 import { settlePositions } from '../src/resolve/coaches.js';
 import { loadBios } from '../src/resolve/coachbio.js';
 import { knownAccounts, writeSite } from '../src/pipeline.js';
 import { decorateOffers } from '../src/resolve/tiers.js';
 import { sha1 } from '../src/lib/store.js';
+import { settleOffer, markWritten } from '../src/dates.js';
+import { offerList } from '../src/extract/offer-list.js';
 
 const write = process.argv.includes('--write');
 const observedAt = new Date().toISOString();
@@ -67,8 +69,14 @@ for (const offer of db.offers) {
   const evidence = [];
   const elsewhere = [];
   let contradicted = false;
+  let track = false;
   for (const item of offer.evidence) {
     if (item.via === 'public recruiting feed' || item.attribution?.reviewed) { evidence.push(item); continue; }
+    if (trackOffer(fullText(item))) { track = true; continue; }
+    if (item.attribution?.schoolEvidenceType === 'offer_list') {
+      if (offerList(fullText(item)).includes(offer.schoolId)) evidence.push(item); else contradicted = true;
+      continue;
+    }
     const result = verifySchool(fullText(item), offer.schoolId);
     if (!result) { contradicted = true; continue; }
     const attribution = { ...item.attribution, check: result.check };
@@ -86,15 +94,15 @@ for (const offer of db.offers) {
     const keys = blockKeys(player?.name || offer.playerName, player?.handle, offer.schoolId);
     if (keys.some((key) => db.blocked.has(key)) || posts.some((text) => namesAnother(text, offer.schoolId))) contradicted = true;
   }
-  const wrong = contradicted || elsewhere.length > 0;
+  const wrong = contradicted || elsewhere.length > 0 || track;
   if (!evidence.length || (wrong && listedOnly({ evidence }))) {
     if (wrong) for (const key of blockKeys(player?.name || offer.playerName, player?.handle, offer.schoolId)) db.blocked.add(key);
-    db.removed.push({ ...offer, reason: 'post_names_a_different_school' });
+    db.removed.push({ ...offer, reason: track ? 'other_sport_offer' : 'post_names_a_different_school' });
     log.removedOffers.push({ player: offer.playerName, school: offer.schoolId, text: offer.evidence[0]?.text });
     continue;
   }
   offer.evidence = evidence;
-  offer.offeredAt = evidence[0].postedAt;
+  settleOffer(offer);
   offer.corroborations = new Set(evidence.map((e) => e.author)).size;
   offer.verified = isVerified(offer);
   kept.push(offer);
@@ -112,7 +120,7 @@ for (const [key, { from, schoolId, items }] of moved) {
   const seen = new Set(offer.evidence.map((e) => e.postId));
   offer.evidence.push(...items.filter((e) => !seen.has(e.postId)));
   offer.evidence.sort((a, b) => new Date(a.postedAt) - new Date(b.postedAt));
-  offer.offeredAt = offer.evidence[0].postedAt;
+  settleOffer(offer);
   offer.corroborations = new Set(offer.evidence.map((e) => e.author)).size;
   offer.verified = isVerified(offer);
 }
@@ -231,7 +239,7 @@ for (const offer of db.offers) {
   const seen = new Set(first.evidence.map((e) => e.postId));
   first.evidence.push(...offer.evidence.filter((e) => !seen.has(e.postId)));
   first.evidence.sort((a, b) => new Date(a.postedAt) - new Date(b.postedAt));
-  first.offeredAt = first.evidence[0].postedAt;
+  settleOffer(first);
   first.corroborations = new Set(first.evidence.map((e) => e.author)).size;
   first.verified = isVerified(first);
 }
@@ -252,6 +260,7 @@ if (!process.argv.includes('--offline')) {
 const placed = fillListed(db.players, directory) + fillPositions(db.players, [...db.offers, ...cdb.events], profiles, ownTexts);
 settlePositions(db.offers, db.players, knownAccounts(), loadBios(readJson('coachbios.json', null)));
 console.log(`positions filled ${placed}, players still without one ${db.players.filter((p) => !p.position).length}`);
+console.log(`written-offer reposts newly treated as undated: ${markWritten(db.offers, db.players)}`);
 const tiers = decorateOffers(db.offers);
 for (const p of db.players) {
   const stats = tiers.get(p.id);

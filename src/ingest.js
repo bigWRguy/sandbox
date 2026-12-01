@@ -5,6 +5,8 @@ import { nameKey, parseBio, cleanPersonName } from './resolve/players.js';
 import { observeNonFbs, observeFbs, NON_FBS_REASONS } from './resolve/staff.js';
 import { parseCoachBio } from './resolve/coachbio.js';
 import { cachedProfile } from './resolve/profiles.js';
+import { offerList, recapList } from './extract/offer-list.js';
+import { noteStated } from './stated.js';
 
 export const isOfferCandidate = (post) => OFFER_WORD.test(offerText(post.text));
 
@@ -47,7 +49,20 @@ function learnCoaches(affiliations, profiles, handles, nowMs) {
   }
 }
 
-export async function ingestOffers(posts, { db, affiliations, known, staff, bios, profiles, lookup = null, rounds = 3, observedAt = new Date().toISOString() }) {
+function ownList(post, ledger, db, observedAt) {
+  const player = ledger.playerByHandle(post.author);
+  if (!player?.classYear) return 0;
+  noteStated(player, post.text, post.createdAt, post.url || `https://x.com/${post.author}/status/${post.id}`);
+  let made = 0;
+  for (const schoolId of offerList([post.text, post.extra].filter(Boolean).join('\n'))) {
+    const record = { player_name: player.name, player_handle: player.handle, class_year: player.classYear, position: player.position ?? null,
+      school_id: schoolId, voice: 'player', attribution: { targetText: '', schoolEvidenceType: 'offer_list', affiliationSource: 'offer_list', check: 'confirmed' } };
+    if (upsert(db, record, { ...post, dateKind: 'listed' }, 0.5, observedAt)) made++;
+  }
+  return made;
+}
+
+export async function ingestOffers(posts, { db, affiliations, known, staff, bios, profiles, lookup = null, rounds = 3, observedAt = new Date().toISOString(), only = null }) {
   const ledger = ledgerLookups(db);
   const context = { known, affiliations, staff, bios, ...ledger, profile: (handle) => cachedProfile(profiles, handle) };
   const stats = { candidates: 0, accepted: 0, brandNew: 0, rejected: 0, pending: 0, reasons: {}, samples: [] };
@@ -78,8 +93,10 @@ export async function ingestOffers(posts, { db, affiliations, known, staff, bios
         continue;
       }
       let made = 0;
-      for (const record of result.records) {
-        if (upsert(db, record, post, record.voice === 'player' ? 0.6 : 0.5, observedAt)) made++;
+      const records = only ? result.records.filter(only) : result.records;
+      const several = records.length >= 2 && records.every((r) => r.voice === 'player') && recapList(post.text, records.length);
+      for (const record of records) {
+        if (upsert(db, record, several ? { ...post, dateKind: 'listed' } : post, record.voice === 'player' ? 0.6 : 0.5, observedAt)) made++;
         else continue;
         const type = record.attribution?.schoolEvidenceType;
         if (type === 'official_school_tag' || type === 'full_school_name') observeFbs(staff, post, record.school_id, known, post.createdAt);
@@ -92,6 +109,9 @@ export async function ingestOffers(posts, { db, affiliations, known, staff, bios
     await lookup(wants);
     learnCoaches(affiliations, profiles, wants.map((h) => h.toLowerCase()), Date.parse(observedAt));
     queue = waiting.map((item) => item.post);
+  }
+  for (const original of posts.filter(isOfferCandidate)) {
+    if (ownList(hydrate(original, profiles), ledger, db, observedAt)) stats.listed = (stats.listed || 0) + 1;
   }
   for (const item of waiting) {
     decisions.set(item.post.id, { postId: item.post.id, status: 'pending', reason: item.reason });
