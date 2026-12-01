@@ -9,7 +9,7 @@ import { collectApify } from './collect/apify.js';
 import { allJobs, commitJobsDue } from './collect/queries.js';
 import { xLaneState, xLaneAfter } from './collect/x-lane.js';
 import { timelineTargets, fetchTimelines, rememberPolled, busyReporters, priorityReporters, TIMELINE_MAX_AGE } from './collect/timelines.js';
-import { commitCandidate, newCommitDb, processCommits, upsertCommit, buildCommitView, playerStatus } from './commits.js';
+import { commitCandidate, newCommitDb, processCommits, upsertCommit, buildCommitView, playerStatus, applyStanding } from './commits.js';
 import { ingestSignings } from './signings.js';
 import { signCandidate } from './extract/signed.js';
 import { signingCycle, signingDays, earlyStart } from './signing-calendar.js';
@@ -106,7 +106,7 @@ async function collect(state, { nowMs, inputPosts, dryRun, log, db, cdb, known, 
   if (inputPosts) {
     add(inputPosts);
     sources.import = { ok: true, posts: inputPosts.length };
-    return { posts: [...posts.values()], sources, records: [], directory: [], histories: [] };
+    return { posts: [...posts.values()], sources, records: [], directory: [], histories: [], standing: [] };
   }
 
   const priority = wireReporters(db, cdb, nowMs);
@@ -161,14 +161,16 @@ async function collect(state, { nowMs, inputPosts, dryRun, log, db, cdb, known, 
   }
   let records = [];
   let directory = [];
+  let standing = [];
   if (trackers.status === 'fulfilled' && trackers.value) {
     records = trackers.value.records;
     directory = trackers.value.directory || [];
+    standing = trackers.value.standing || [];
     sources.trackers = { ok: true, records: records.length, detail: trackers.value.health };
   } else if (trackers.status === 'rejected') {
     sources.trackers = { ok: false, error: trackers.reason.message };
   }
-  return { posts: [...posts.values()], sources, records, directory, histories: pulled };
+  return { posts: [...posts.values()], sources, records, directory, histories: pulled, standing };
 }
 
 export async function main(argv = process.argv.slice(2)) {
@@ -201,7 +203,7 @@ export async function main(argv = process.argv.slice(2)) {
 
   const progress = readJson('history.json', {});
   log('collect:');
-  const { posts, sources, records, directory, histories } = await collect(state, { nowMs: started, inputPosts, dryRun, log, db, cdb, known, profiles, progress });
+  const { posts, sources, records, directory, histories, standing } = await collect(state, { nowMs: started, inputPosts, dryRun, log, db, cdb, known, profiles, progress });
   const maxAge = inputPosts ? Infinity : RECENT_MS;
   const offerSet = freshPosts(posts.filter(isOfferCandidate), state.seenPostIds, started, maxAge);
   const commitSet = freshPosts(posts.filter(commitCandidate), state.seenCommitPostIds, started, maxAge);
@@ -250,6 +252,8 @@ export async function main(argv = process.argv.slice(2)) {
   }
   log(`  commits: ${commitStats.candidates} candidates, ${commitStats.accepted} accepted, ${cdb.newEvents.length} new events (${cdb.events.length} total)`);
   if (records.length) log(`  trackers: ${records.length} records, ${trackerOffers} offers not already found`);
+  const older = applyStanding(cdb, db, standing, observedAt);
+  if (older) log(`  trackers: ${older} older commitment events filled in`);
   const signings = await ingestSignings(signPosts, { cdb, db, affiliations, known, profiles, observedAt }, lookup);
   if (signPosts.length) log(`  signings: ${signings.stats.candidates} candidates, ${signings.stats.accepted} accepted, ${signings.stats.events} new signings, ${signings.waiting.length} waiting`);
 

@@ -162,11 +162,31 @@ export function extractCommit(post, ctx) {
   return { status: 'accepted', records, voice };
 }
 
-export function upsertCommit(cdb, db, rec, post, confidence, observedAt) {
+export function applyStanding(cdb, db, standing, observedAt) {
+  const handles = new Map();
+  const names = new Map();
+  for (const p of db.players) {
+    if (p.handle) handles.set(p.handle, p);
+    const key = `${nameKey(p.name)}|${p.classYear}`;
+    names.set(key, names.has(key) ? null : p);
+  }
+  const held = new Set(cdb.events.map((e) => `${e.playerId}::${e.schoolId}::${e.kind}`));
+  let added = 0;
+  for (const { record, post } of [...standing].sort((a, b) => a.post.createdAt.localeCompare(b.post.createdAt))) {
+    const named = names.get(`${nameKey(record.player_name)}|${record.class_year}`);
+    let player = record.published_handle ? handles.get(record.published_handle) : null;
+    if (!player && named && !(record.published_handle && named.handle) && !(record.state && named.state && record.state !== named.state)) player = named;
+    if (!player || player.classYear !== record.class_year || held.has(`${player.id}::${record.school_id}::${record.kind}`)) continue;
+    if (upsertCommit(cdb, db, record, post, 0.5, observedAt, player)) { held.add(`${player.id}::${record.school_id}::${record.kind}`); added++; }
+  }
+  return added;
+}
+
+export function upsertCommit(cdb, db, rec, post, confidence, observedAt, matched = null) {
   const school = byId.get(rec.school_id);
   if (!school) return null;
   if (schoolOnlyFromPlayerName(rec, post)) return null;
-  const player = ensurePlayer(db, rec, post, observedAt);
+  const player = matched || ensurePlayer(db, rec, post, observedAt);
   if (!player) return null;
 
   const key = `${player.id}::${school.id}::${rec.kind}`;

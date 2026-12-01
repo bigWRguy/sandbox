@@ -167,6 +167,7 @@ export function parseProfileRecruiting(json, now = new Date()) {
   if (!classes.some(([, rows]) => rows.length)) throw new Error('Profile Recruiting has no class data');
   const today = dayOf(now);
   const records = [];
+  const standing = [];
   const unknownSchools = new Set();
   const directory = [];
   for (const [key, classRows] of classes) {
@@ -186,18 +187,22 @@ export function parseProfileRecruiting(json, now = new Date()) {
       }
       for (const { kind, school: label, date } of events) {
         const reportedAt = profileDate(date);
-        if (!(reportedAt >= today - 7 * DAY && reportedAt <= today)) continue;
+        if (!(reportedAt <= today)) continue;
+        const recent = reportedAt >= today - 7 * DAY;
+        if (!recent && kind === 'offer') continue;
         if (typeof label !== 'string' || !label.trim()) continue;
         const school = schoolByPublishedName.get(norm(label));
-        if (!school) { unknownSchools.add(label); continue; }
+        if (!school) { if (recent) unknownSchools.add(label); continue; }
         const url = `${PROFILE_FB}/#recruit/${athlete.id}`;
         const event = entry({ source: 'Profile Recruiting', url, kind, school, name: athlete.name,
           classYear, position: athlete.pos, state: athlete.state || null, reportedAt, publishedHandle }, now);
-        if (event) records.push(event);
+        if (!event) continue;
+        if (recent) records.push(event);
+        if (kind !== 'offer') standing.push(event);
       }
     }
   }
-  return { records, directory, unknownSchools: [...unknownSchools].sort(), incompleteGroups: [] };
+  return { records, standing, directory, unknownSchools: [...unknownSchools].sort(), incompleteGroups: [] };
 }
 
 export async function fetchPublicRecruiting(now = new Date(), fetchImpl = fetch) {
@@ -216,6 +221,7 @@ export async function fetchPublicRecruiting(now = new Date(), fetchImpl = fetch)
   const records = new Map();
   const health = {};
   const directory = results.flatMap((result) => (result.status === 'fulfilled' ? result.value.directory || [] : []));
+  const standing = results.flatMap((result) => (result.status === 'fulfilled' ? result.value.standing || [] : []));
   for (const [index, result] of results.entries()) {
     const [url] = sources[index];
     if (result.status === 'rejected') { health[url] = { error: result.reason.message }; continue; }
@@ -228,5 +234,5 @@ export async function fetchPublicRecruiting(now = new Date(), fetchImpl = fetch)
   }
   const latestAt = [...records.values()].reduce((latest, { post }) => post.createdAt > latest ? post.createdAt : latest, '');
   if (!records.size) throw new Error(`No recent FBS records from public recruiting sources: ${JSON.stringify(health)}`);
-  return { records: [...records.values()], latestAt, health, directory };
+  return { records: [...records.values()], latestAt, health, directory, standing };
 }

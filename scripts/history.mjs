@@ -6,6 +6,8 @@ import { relevant, historyQueue, nextProgress } from '../src/histories.js';
 import { seniorClass } from '../src/extract/offers.js';
 import { newProfileCache } from '../src/resolve/profiles.js';
 import { openLedger } from '../src/ledger.js';
+import { fetchPublicRecruiting } from '../src/collect/public-recruiting.js';
+import { newCommitDb, applyStanding } from '../src/commits.js';
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -56,4 +58,10 @@ if (from) {
   writeJson('profiles.json', profiles);
 }
 writeJson('history.json', progress);
+if (args.includes('--commitments')) {
+  const cdb = newCommitDb(readJson('commits.json', []));
+  const { standing } = await fetchPublicRecruiting(new Date());
+  console.log(`commitments: ${applyStanding(cdb, db, standing, now)} older commitment events from the public directory`);
+  writeJson('commits.json', cdb.events);
+}
 console.log('run npm run replay to read them');
