@@ -32,14 +32,13 @@ export async function applyHistory(player, posts, { db, cdb, affiliations, known
   const offers = db.newOffers.length;
   const events = cdb.newEvents.length;
   await ingestOffers(mine, { db, affiliations, known, staff, bios, profiles, observedAt, rounds: 1, only });
-  const theirs = new Set([player.id]);
   const own = mine.filter((p) => p.author === owner && commitCandidate(p)).map((p) => hydrate(p, profiles));
   if (own.length) processCommits(own, { cdb, db, affiliations, known, observedAt, audit: {} });
   await ingestSignings(mine.filter((p) => signCandidate(p) && p.author === owner), { cdb, db, affiliations, known, profiles, observedAt });
   for (const post of posts) {
     if (post.author === owner && !post.repost) noteStated(player, post.text, post.createdAt, post.url);
   }
-  return { posts: mine.length, offers: db.newOffers.length - offers, events: cdb.newEvents.length - events, theirs };
+  return { posts: mine.length, offers: db.newOffers.length - offers, events: cdb.newEvents.length - events };
 }
 
 export function bioEvidence(db, profiles, observedAt) {

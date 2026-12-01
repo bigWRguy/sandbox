@@ -1,4 +1,4 @@
-import { extractOffer, offerText, OFFER_WORD, seniorClass } from './extract/offers.js';
+import { extractOffer, offerText, screenOffer, OFFER_WORD, seniorClass } from './extract/offers.js';
 import { upsert, block } from './ledger.js';
 import { seedDisplayAffiliations } from './resolve/attribution.js';
 import { nameKey, parseBio, cleanPersonName } from './resolve/players.js';
@@ -50,12 +50,14 @@ function learnCoaches(affiliations, profiles, handles, nowMs) {
   }
 }
 
+const NOT_FOOTBALL_LIST = new Set(['walk_on', 'other_sport', 'lower_level', 'college_or_transfer', 'aspiration']);
+
 function ownList(post, ledger, db, observedAt) {
   const player = ledger.playerByHandle(post.author);
   if (!player?.classYear) return 0;
   noteStated(player, post.text, post.createdAt, post.url || `https://x.com/${post.author}/status/${post.id}`);
   let made = 0;
-  if (junkName(player.name) || looksLikePlace(player.name)) return 0;
+  if (junkName(player.name) || looksLikePlace(player.name) || post.isRetweet || NOT_FOOTBALL_LIST.has(screenOffer(offerText(post.text)))) return 0;
   for (const schoolId of offerList([post.text, post.extra].filter(Boolean).join('\n'), player)) {
     const record = { player_name: player.name, player_handle: player.handle, class_year: player.classYear, position: player.position ?? null,
       school_id: schoolId, voice: 'player', attribution: { targetText: '', schoolEvidenceType: 'offer_list', affiliationSource: 'offer_list', check: 'confirmed' } };
