@@ -243,7 +243,7 @@ function tidyName(name) {
     if (raw.endsWith('.') && base.length > 2 && !NAME_SUFFIX.test(raw)) break;
     if (raw.endsWith('.') && NAME_SUFFIX.test(raw)) break;
   }
-  while (out.length > 2 && (POSITIONS.includes(out[0]) || /^(?:edge|athlete)$/i.test(out[0]))) out.shift();
+  while (out.length > 2 && (POSITIONS.includes(out[0]) || /^(?:edge|athlete|quarterback|cornerback|linebacker|safety|receiver|wideout|lineman|tackle|guard|kicker|punter)$/i.test(out[0]))) out.shift();
   while (out.length > 2 && BAD_NAME_WORD.test(out[out.length - 1])) out.pop();
   return out.join(' ');
 }

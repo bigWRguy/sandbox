@@ -153,6 +153,21 @@ for (const text of [
 assert.notEqual(run('Blessed to receive an offer from @AlabamaFTBL', { authorName: 'Six Star Football', author: 'sixstar' }).records[0]?.player_name, 'Six Star Football');
 console.log('attribution guard assertions passed');
 
+const wire = { author: 'wiredesk', authorName: 'Wire Desk', authorBio: 'Recruiting reporter' };
+assert.equal(one(run('SMU offers 2029 Wichita Falls (Tex.) Legacy OT Daniel Washington, who is seeing his recruiting pick up.', wire), 'smu').player_name, 'Daniel Washington');
+for (const text of [
+  '#Michigan has offered Haw River (NC) Southeast Alamance 2028 four-star WR',
+  'Peoria 2028 SG Kayden Turner lands Northern Illinois offer!',
+  'Appreciate the love! I am a 2029 safety out of California with 1 D1 offer. Would appreciate a follow back',
+]) assert.ok(run(text, wire).records.every((r) => !/Haw River|Kayden Turner/.test(r.player_name)) && !(/SG|follow back/.test(text) && run(text).status === 'accepted'), text);
+
+const reporter = { author: 'statnitee', authorName: 'Statnite', authorBio: 'Recruiting reporter' };
+assert.equal(one(run('Wyoming offered 2028 Clear Lake (TX) ATH Terrell Stinson', reporter), 'wyoming').player_name, 'Terrell Stinson');
+const hogs = run('Offer from the Hogs a “dream come true” for 2028 wideout from Georgia. #wps First interview @_AkeemCox11_.', reporter,
+  { profile: () => ({ name: 'Akeem Cox', bio: 'C/O 2028 WR football' }) });
+assert.ok(hogs.status !== 'accepted' || hogs.records.every((r) => r.school_id === 'arkansas'), 'a home state is not the offering school: ' + JSON.stringify(hogs.records));
+assert.equal(cleanPersonName('Cornerback Damontae Butler'), 'Damontae Butler');
+
 const namesakes = openLedger([], []);
 const sam = { player_name: 'Jordan Lewis', class_year: 2029 };
 for (const [id, handle, school] of [['n1', null, 'toledo'], ['n2', 'jlewis', 'akron'], ['n3', null, 'miami'], ['n4', null, 'iowa'], ['n5', null, 'navy']]) {

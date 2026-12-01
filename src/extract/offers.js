@@ -25,6 +25,8 @@ export function offerText(raw) {
 
 const OTHER_SPORT_HANDLE = /@\w*(?:wbb|mbb|_bsb|baseball|softball|soccer|volleyball|_vb\b|wsoc|msoc|wbasketball|mbasketball|basketball|hoops|lacrosse|_lax\b)\w*/i;
 const OTHER_SPORT_ICON = /[\u{1F3C0}\u{26BE}\u{1F94E}\u{26BD}\u{1F3D0}]/u;
+const HOOPS_POSITION = /\b(?:20\d{2}\s+(?:\d-star\s+)?(?:PG|SG|SF|PF)\b|point\s+guard|shooting\s+guard)/;
+const HOLDING_COUNT = /\bwith\s+\d{1,3}\s+(?:(?:d-?1|fbs|division\s*(?:1|i|one)|college)\s+)?offers?\b/i;
 const WALK_ON = /\b(?:preferred\s+)?walk[\s-]?on\b|\bpwo\b/i;
 const OTHER_SPORT = /\b(?:baseball|basketball|softball|soccer|volleyball|lacrosse|hockey|wrestling|golf|tennis|track(?:\s*(?:and|&)\s*field)?|rowing)\s+(?:scholarship\s+)?offer\b|\boffer\s+to\s+play\s+(?:baseball|basketball|softball|soccer|volleyball|lacrosse|hockey|golf)\b|\bflag\s+football\b/i;
 const LOWER_LEVEL = /\b(?:d(?:iv(?:ision)?\.?\s*)?(?:2|3|ii|iii)|naia|njcaa|juco|sprint\s+football|prep\s+school)\b\s*(?:football\s+)?(?:scholarship\s+)?offer\b|\boffer\b[^.!?\n]{0,12}\b(?:d2|d3|naia|njcaa)\b/i;
@@ -86,7 +88,7 @@ export function authorKind(handle, name, bio, known = new Set()) {
 export function screenOffer(text) {
   if (!OFFER_WORD.test(text)) return 'no_offer_term';
   if (WALK_ON.test(text)) return 'walk_on';
-  if (OTHER_SPORT.test(text)) return 'other_sport';
+  if (OTHER_SPORT.test(text) || HOOPS_POSITION.test(text)) return 'other_sport';
   const footballSign = /\u{1F3C8}|football/iu.test(text);
   if (!footballSign && (OTHER_SPORT_HANDLE.test(text) || OTHER_SPORT_ICON.test(text))) return 'other_sport';
   if (LOWER_LEVEL.test(text)) return 'lower_level';
@@ -98,7 +100,7 @@ export function screenOffer(text) {
   if (COMMIT_EVENT.test(text) && !(fresh && /\b(?:receive|received|recieved|earned)\b/i.test(text))) return 'commitment_post';
   const singular = /\b(?:receive|received|recieved|earned|picked\s+up|landed|announce|blessed|honou?red|grateful|thankful|humbled|excited)\b[^.!?\n]{0,120}\boffer\b(?!s)/i.test(text)
     || /\boffered\s+by\b/i.test(text);
-  if (RECAP.test(text) && !singular) return 'recap_of_offers';
+  if ((RECAP.test(text) || HOLDING_COUNT.test(text)) && !singular) return 'recap_of_offers';
   const rules = classify(text);
   if (rules.hardNegative && !singular && /\b(?:previously|already|formerly|had\s+offers?|recent\s+offer|list|among\s+others)\b/i.test(text)) return 'recap_of_offers';
   return null;
@@ -162,6 +164,23 @@ export function scrubName(name) {
 
 const NOT_A_PERSON = /\b(?:QB|RB|FB|WR|TE|OT|OG|OL|IOL|DL|DE|DT|EDGE|LB|ILB|OLB|CB|DB|SAF|ATH)\b|\b(?:university|college|state|high|school|football|offer)\b/i;
 
+const AFTER_POSITION = /\b(?:QB|RB|FB|WR|TE|OT|OG|OL|IOL|DL|DE|DT|EDGE|LB|ILB|OLB|CB|DB|SAF|ATH|LS|K|P|S)(?:\/(?:[A-Z]{1,5}))*\s+((?:[A-Z][a-zA-Z'’.-]+)(?:\s+(?:Jr\.?|Sr\.?|II|III|IV|[A-Z][a-zA-Z'’.-]+)){1,2})(?!\s*\([A-Z]{2}\))/g;
+
+const placeName = (text, name) => {
+  const at = text.indexOf(name);
+  return at >= 0 && /^\s*(?:\([A-Za-z]{2,4}\.?\)|(?:High School|HS|High)\b)/.test(text.slice(at + name.length));
+};
+
+export function reportedPlayer(text) {
+  const source = String(text || '').split(/\u{1F4F8}|\u{1F4F7}/u)[0].replace(/@[A-Za-z0-9_]+/g, ' ');
+  for (const match of source.matchAll(AFTER_POSITION)) {
+    const name = personOnly(match[1]);
+    if (name && name.includes(' ') && !placeName(source, name) && !NOT_A_PLAYER.test(name)) return name;
+  }
+  const prose = personOnly(findReportedName(source));
+  return prose && !placeName(source, prose) ? prose : null;
+}
+
 function personOnly(name) {
   const clean = scrubName(name);
   if (!clean || NOT_A_PERSON.test(clean)) return null;
@@ -220,7 +239,7 @@ function matchTag(tags, name, ctx) {
 function thirdRecord(post, text, ctx, senior) {
   const known = ctx.known || new Set();
   const tags = recruitTags(post, text, known);
-  const prose = personOnly(findReportedName(text));
+  const prose = reportedPlayer(text);
   let tag = prose ? matchTag(tags, prose, ctx) : null;
   if (!tag) {
     const unread = tags.filter((t) => profileOf(ctx, t.handle) === undefined && !ctx.playerByHandle?.(t.handle)).map((t) => t.handle);

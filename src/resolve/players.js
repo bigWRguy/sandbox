@@ -229,6 +229,8 @@ export function looksLikeRecruit(bio, displayName = '') {
   return { ok: true, signals, info };
 }
 
+const POSITION_WORD = /^(?:quarterback|cornerback|linebacker|safety|receiver|wideout|athlete|lineman|tackle|guard|kicker|punter|edge|rusher|running|wide|tight|defensive|offensive)$/i;
+
 export function cleanPersonName(raw) {
   const original = String(raw || '').normalize('NFKC');
   const iamStyle = /^_?iam[A-Z]/.test(original);
@@ -253,6 +255,7 @@ export function cleanPersonName(raw) {
     .replace(/[^\p{L}\p{M}'.\- ]/gu, ' ')
     .replace(/\s+/g, ' ').trim();
   let words = s.split(' ').filter((w) => /\p{L}/u.test(w));
+  while (words.length > 2 && POSITION_WORD.test(words[0])) words = words.slice(1);
   words = words.filter((w, i) => i === 0 || w.toLowerCase() !== words[i - 1].toLowerCase());
   if (words.length === 1 && /^[A-Z][a-z]{2,}[A-Z][a-z]{2,}$/.test(words[0]) && !/^(?:Mc|Mac|De|La|Le|Van|Di|Du)[A-Z]/.test(words[0])) {
     words = words[0].split(/(?<=[a-z])(?=[A-Z])/);
