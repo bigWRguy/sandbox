@@ -58,6 +58,7 @@ jobs:
           node scripts/selftest.mjs
           node scripts/fixture-run.mjs
           node scripts/engine-test.mjs
+          node scripts/smoke-test.mjs
 
       - name: is direct search switched on
         id: lane
