@@ -6,6 +6,13 @@ const JUCO = /\bjucos?\b|junior college|community college/i;
 const FEED = 'public recruiting feed';
 const seconds = (iso) => Math.round(Date.parse(iso) / 1000) || 0;
 const tidy = (value, size) => String(value || '').replace(/https:\/\/t\.co\/\S+/g, '').replace(/[ \t]+/g, ' ').trim().slice(0, size);
+const cased = (name) => {
+  const text = String(name || '');
+  if (text !== text.toUpperCase() || !/[A-Z]{3}/.test(text)) return text;
+  return text.split(' ').map((word) => (word === 'JR' || word === 'SR' ? word[0] + word[1].toLowerCase()
+    : word.length <= 2 || /^(?:III|IV)$/.test(word) ? word
+      : word.toLowerCase().replace(/(^|['’.-])([a-z])/g, (all, lead, letter) => lead + letter.toUpperCase()))).join(' ');
+};
 const clean = (row) => Object.fromEntries(Object.entries(row).filter(([, value]) => value != null && value !== '' && value !== false));
 
 const reported = (row, field) => {
@@ -39,7 +46,7 @@ export function buildBoard(offers, players, commits, generatedAt = new Date().to
     if (!p || !p.classYear) return null;
     index.set(id, list.length);
     list.push(clean({
-      n: p.name, h: p.handle, c: p.classYear, p: p.position, pc: p.positionBy === 'coach', hs: p.highSchool, st: p.state,
+      n: cased(p.name), h: p.handle, c: p.classYear, p: p.position, pc: p.positionBy === 'coach', hs: p.highSchool, st: p.state,
       ht: p.height, wt: p.weight, g: p.gpa, b: tidy(p.bio, 240),
       j: juco.has(id) || JUCO.test(`${p.bio || ''} ${p.highSchool || ''}`) || p.classYear < senior
         || (!!p.bio && looksLikeRecruit(p.bio, p.name).why === 'not high-school recruit'),
