@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { buildBoard } from '../src/board.js';
 const ROOT = process.cwd();
 const from = path.join(ROOT, 'data', 'site');
 const to = path.join(ROOT, 'site');
@@ -57,4 +58,11 @@ try {
 } catch (e) {
   console.error('build-site: failed to enrich wire.json:', e.message);
 }
-console.log(`build-site: ${n} file(s)`);
+const load = (name) => {
+  const file = path.join(ROOT, 'data', name);
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf-8')) : [];
+};
+const wireFile = path.join(to, 'wire.json');
+const stamp = fs.existsSync(wireFile) ? JSON.parse(fs.readFileSync(wireFile, 'utf-8')).generatedAt : null;
+fs.writeFileSync(path.join(to, 'board.json'), JSON.stringify(buildBoard(load('offers.json'), load('players.json'), load('commits.json'), stamp || new Date().toISOString())));
+console.log(`build-site: ${n + 1} file(s)`);

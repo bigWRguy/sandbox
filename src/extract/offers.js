@@ -5,6 +5,8 @@ import { resolveOfferTarget, listedTargets, linkedSchools } from '../resolve/att
 import { HANDLES, SCHOOLS, findSchools } from '../resolve/schools.js';
 import { NOISE_HANDLE, staffVeto, tagsFor } from '../resolve/staff.js';
 import { bioVeto } from '../resolve/coachbio.js';
+import { verifySchool } from '../resolve/confirm.js';
+import { junkName, looksLikePlace, repairName, notFootball } from '../resolve/names.js';
 
 export const OFFER_WORD = /\bofff?er(?:s|d|ed|ing)?\b/i;
 
@@ -96,9 +98,10 @@ export function screenOffer(text) {
   if (ASPIRATION.test(text) || NOT_YET.test(text) || SEEKING.test(text)) return 'aspiration';
   if (THROWBACK.test(text) || DATED_EARLIER.test(text)) return 'old_news';
   const fresh = FRESH.some((re) => re.test(text));
-  if (NOT_AN_OFFER.test(text) && !(fresh && !HAS_TO_OFFER.test(text)) && !/\b(?:receive|received|earned)\b[^.!?\n]{0,60}\boffer\b/i.test(text)) return 'not_a_scholarship_offer';
+  const announced = /^\W*(?:(?:update|new|breaking)\s*:?\s*)?(?:the\s+university\s+of\s+)?#?[A-Z][\w&.'’]*(?:\s+[A-Z&][\w&.'’]*){0,3}\s+(?:has\s+(?:offered|extended)|offers|extends)\b/.test(text.replace(/^\W+/u, ''));
+  if (!announced && NOT_AN_OFFER.test(text) && !(fresh && !HAS_TO_OFFER.test(text)) && !/\b(?:receive|received|earned)\b[^.!?\n]{0,60}\boffer\b/i.test(text)) return 'not_a_scholarship_offer';
   if (COMMIT_EVENT.test(text) && !(fresh && /\b(?:receive|received|recieved|earned)\b/i.test(text))) return 'commitment_post';
-  const singular = /\b(?:receive|received|recieved|earned|picked\s+up|landed|announce|blessed|honou?red|grateful|thankful|humbled|excited)\b[^.!?\n]{0,120}\boffer\b(?!s)/i.test(text)
+  const singular = announced || /\b(?:receive|received|recieved|earned|picked\s+up|landed|announce|blessed|honou?red|grateful|thankful|humbled|excited)\b[^.!?\n]{0,120}\boffer\b(?!s)/i.test(text)
     || /\boffered\s+by\b/i.test(text);
   if ((RECAP.test(text) || HOLDING_COUNT.test(text)) && !singular) return 'recap_of_offers';
   const rules = classify(text);
@@ -150,7 +153,7 @@ const NAME_NOISE = new Set(['this', 'the', 'yrs', 'old', 'offer', 'offered', 'ha
 
 const NOT_A_PLAYER = /\b(?:quarterback|cornerback|linebacker|safety|receiver|wideout|lineman|tackle|offensive|defensive|tight|coach|football|recruit(?:s|ing)?|sports|media|scout(?:ing)?|nation|report|network|academy|athletics|all[\s-]state|official)\b|^the\s/i;
 
-export const validPlayerName = (name) => !!name && !!nameKey(name) && !NOT_A_PLAYER.test(name);
+export const validPlayerName = (name) => !!name && !!nameKey(name) && !NOT_A_PLAYER.test(name) && !junkName(repairName(name));
 
 export function scrubName(name) {
   const words = [];
@@ -195,8 +198,10 @@ function selfRecord(post, text, ctx, author, senior) {
   const known = ctx.playerByHandle?.(post.author) || null;
   const bio = author.bio || null;
   const display = post.authorName || author.name || '';
-  const name = known?.name || tidy(display) || tidy(author.name) || bioLead(bio) || nameFromHandle(post.authorHandle || post.author);
+  const name = [known?.name, tidy(display), tidy(author.name), bioLead(bio), nameFromHandle(post.authorHandle || post.author)]
+    .map((value) => value && repairName(value)).find(validPlayerName) || null;
   if (!validPlayerName(name)) return { reason: 'player_name_unusable' };
+  if (notFootball(bio, [text])) return { reason: 'other_sport' };
   const info = parseBio([bio, display].filter(Boolean).join(' | '), senior - 1);
   const stated = explicitClass(text, senior);
   const fromBio = info.classYear ?? null;
@@ -255,7 +260,8 @@ function thirdRecord(post, text, ctx, senior) {
   const ledger = tag ? ctx.playerByHandle?.(tag.handle) || null : null;
   const profile = tag ? profileOf(ctx, tag.handle) || null : null;
   if (tag && profile?.bio && authorKind(tag.handle, profile.name, profile.bio, known) === 'not high-school recruit') return { reason: 'college_or_transfer' };
-  const name = ledger?.name || prose || (profile && tidy(profile.name)) || (tag?.name && tidy(tag.name)) || null;
+  const name = ledger?.name || [prose, profile && tidy(profile.name), tag?.name && tidy(tag.name)]
+    .map((value) => value && repairName(value)).find((value) => validPlayerName(value) && (tag || !looksLikePlace(value))) || null;
   if (!validPlayerName(name)) return { reason: 'reporter_missing_player_name' };
   const named = !ledger ? ctx.playerByName?.(name) || null : null;
   const info = profile?.bio ? parseBio([profile.bio, profile.name].filter(Boolean).join(' | '), senior - 1) : {};
@@ -290,6 +296,20 @@ function thirdRecord(post, text, ctx, senior) {
 
 const coachTags = (post, text, ctx) => [...new Set([...tagsFor({ ...post, text }, ctx.known), ...[...text.matchAll(/@([A-Za-z0-9_]{2,15})/g)]
   .map((m) => m[1].toLowerCase()).filter((h) => /coach|^c[a-z]+_?\d*ol$|hc$/i.test(h) && !HANDLES.has(h))])].filter((h) => h !== post.author);
+
+function verified(post, records) {
+  const text = [post.text, post.extra].filter(Boolean).join('\n');
+  const checks = new Map();
+  const out = [];
+  for (const record of records) {
+    if (!checks.has(record.school_id)) checks.set(record.school_id, verifySchool(text, record.school_id));
+    const result = checks.get(record.school_id);
+    if (!result || out.some((r) => r.school_id === result.schoolId && r.player_name === record.player_name)) continue;
+    out.push({ ...record, school_id: result.schoolId, attribution: { ...record.attribution, check: result.check,
+      ...(result.corrected ? { schoolEvidenceType: 'full_school_name', affiliationSource: 'name' } : {}) } });
+  }
+  return out;
+}
 
 export function extractOffer(post, ctx = {}) {
   const context = { known: new Set(), affiliations: { accounts: {} }, ...ctx };
@@ -362,7 +382,9 @@ export function extractOffer(post, ctx = {}) {
         player_name: e.name, player_handle: e.handle ? e.handle.toLowerCase() : null, class_year: e.classYear, class_source: 'post',
         position: e.position, high_school: null, state: null, voice: 'reporter', school_id: schools[0], attribution: target.evidence,
       }));
-      return records.length ? { status: 'accepted', reason: 'roundup', records, wants: [] } : reject('player_already_graduated');
+      if (!records.length) return reject('player_already_graduated');
+      const kept = verified(post, records);
+      return kept.length ? { status: 'accepted', reason: 'roundup', records: kept, wants: [] } : reject('school_conflict');
     }
     built = thirdRecord(post, text, context, senior);
   }
@@ -376,11 +398,12 @@ export function extractOffer(post, ctx = {}) {
     const wants = handle && profileOf(context, handle) === undefined ? [handle] : [];
     return wait('player_missing_class_year', wants, { target });
   }
-  const records = schools.map((school_id) => ({
+  const records = verified(post, schools.map((school_id) => ({
     ...built.record,
     school_id,
     attribution: school_id === target.schoolId ? target.evidence
       : { targetText: '', schoolEvidenceType: 'full_school_name', affiliationSource: 'listed_offer' },
-  }));
+  })));
+  if (!records.length) return reject('school_conflict', { blocked: schools.map((schoolId) => ({ schoolId, handle: built.record.player_handle, name: built.record.player_name })) });
   return { status: 'accepted', reason: target.reason || 'listed_offer', records, wants: [] };
 }

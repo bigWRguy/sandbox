@@ -58,6 +58,7 @@ jobs:
           node scripts/selftest.mjs
           node scripts/fixture-run.mjs
           node scripts/engine-test.mjs
+          node scripts/school-test.mjs
           node scripts/smoke-test.mjs
 
       - name: is direct search switched on
@@ -96,7 +97,7 @@ jobs:
         run: |
           git config user.name  "automation"
           git config user.email "automation@users.noreply.github.com"
-          git add data/ site/wire.json site/status.json site/commits.json
+          git add data/ site/wire.json site/status.json site/commits.json site/board.json
           if git diff --staged --quiet; then
             echo "no changes"
           else

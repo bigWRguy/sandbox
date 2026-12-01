@@ -1,5 +1,5 @@
 import { extractOffer, offerText, OFFER_WORD, seniorClass } from './extract/offers.js';
-import { upsert } from './ledger.js';
+import { upsert, block } from './ledger.js';
 import { seedDisplayAffiliations } from './resolve/attribution.js';
 import { nameKey, parseBio, cleanPersonName } from './resolve/players.js';
 import { observeNonFbs, observeFbs, NON_FBS_REASONS } from './resolve/staff.js';
@@ -69,6 +69,7 @@ export async function ingestOffers(posts, { db, affiliations, known, staff, bios
         continue;
       }
       if (result.status === 'rejected') {
+        for (const item of result.blocked || []) block(db, item.name, item.handle, item.schoolId);
         if (NON_FBS_REASONS.has(result.reason)) observeNonFbs(staff, post, known, post.createdAt);
         decisions.set(post.id, { postId: post.id, status: 'rejected', reason: result.reason });
         stats.rejected++;

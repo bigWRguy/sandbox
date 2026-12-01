@@ -10,7 +10,7 @@ const SOURCE_REFRESH = 50 * 60e3;
 const PLAYER_REFRESH = 18 * 3600e3;
 const MAX_REMEMBERED = 8000;
 
-export function reportingAccounts(offers, players, known = new Set(), nowMs = Date.now()) {
+export function busyReporters(offers, players, nowMs = Date.now()) {
   const handles = new Map(players.map((p) => [p.id, p.handle]));
   const tallies = new Map();
   for (const offer of offers) {
@@ -23,10 +23,14 @@ export function reportingAccounts(offers, players, known = new Set(), nowMs = Da
     }
   }
   const busy = [...tallies].filter(([, set]) => set.size >= SOURCE_MIN_PLAYERS).sort((a, b) => b[1].size - a[1].size).map(([handle]) => handle);
-  return [...new Set([...busy.slice(0, 40), ...known])];
+  return busy.slice(0, 45);
 }
 
-export function timelineTargets({ offers, players, known, polled = {}, nowMs = Date.now(), sources = 40, recruits = 140 }) {
+export function reportingAccounts(offers, players, known = new Set(), nowMs = Date.now()) {
+  return [...new Set([...busyReporters(offers, players, nowMs).slice(0, 40), ...known])];
+}
+
+export function timelineTargets({ offers, players, known, polled = {}, nowMs = Date.now(), sources = 25, recruits = 80 }) {
   const due = (handle, every) => nowMs - (Date.parse(polled[handle]) || 0) >= every;
   const oldestFirst = (a, b) => (Date.parse(polled[a]) || 0) - (Date.parse(polled[b]) || 0);
   const reporters = reportingAccounts(offers, players, known, nowMs).filter((h) => due(h, SOURCE_REFRESH)).sort(oldestFirst).slice(0, sources);
@@ -57,46 +61,56 @@ export function timelinePost(status) {
   };
 }
 
-export async function fetchTimelines(handles, { profiles = null, concurrency = 3, pauseMs = 300, deadlineMs = 150_000, passes = 3, fetchImpl = fetch } = {}) {
+export async function fetchTimelines(handles, { profiles = null, concurrency = 2, pauseMs = 500, deadlineMs = 300_000, attempts = 4, fetchImpl = fetch } = {}) {
   const started = Date.now();
   const posts = new Map();
   const answered = new Set();
-  let queue = [...new Set(handles.map((h) => String(h).toLowerCase()))];
+  const queue = [...new Set(handles.map((h) => String(h).toLowerCase()))];
+  const stats = { asked: queue.length, answered: 0, statuses: {} };
+  let next = 0;
   let streak = 0;
-  const stats = { asked: queue.length, answered: 0 };
-  for (let pass = 0; pass < passes && queue.length; pass++) {
-    const batch = queue;
-    const retry = [];
-    let next = 0;
-    const worker = async () => {
-      while (next < batch.length) {
-        if (Date.now() - started > deadlineMs || streak >= 25) { next = batch.length; return; }
-        const handle = batch[next++];
-        let list = [];
-        try {
-          const response = await fetchImpl(`${API}${handle}/statuses?count=20`, { headers: { 'user-agent': 'collector/1.0', accept: 'application/json' }, signal: AbortSignal.timeout(12_000) });
-          list = (await response.json())?.results || [];
-        } catch {}
-        if (list.length) {
-          streak = 0;
-          answered.add(handle);
-          for (const status of list.flatMap((s) => (s?.quote ? [s, s.quote] : [s]))) {
-            const post = timelinePost(status);
-            if (!post) continue;
-            posts.set(post.id, post);
-            if (profiles && post.authorBio) rememberProfile(profiles, post.author, { name: post.authorName, bio: post.authorBio });
-          }
-        } else {
-          streak++;
-          retry.push(handle);
-        }
-        await sleep(pauseMs);
+  let rested = false;
+  const late = () => Date.now() - started > deadlineMs;
+  const read = async (handle) => {
+    try {
+      const response = await fetchImpl(API + handle + '/statuses?count=20', { headers: { 'user-agent': 'collector/1.0', accept: 'application/json' }, signal: AbortSignal.timeout(12_000) });
+      const status = String(response.status || 'ok');
+      stats.statuses[status] = (stats.statuses[status] || 0) + 1;
+      return (await response.json())?.results || [];
+    } catch {
+      stats.statuses.failed = (stats.statuses.failed || 0) + 1;
+      return [];
+    }
+  };
+  const worker = async () => {
+    while (next < queue.length && !late()) {
+      if (streak >= 12) {
+        if (rested) return;
+        rested = true;
+        await sleep(pauseMs * 40);
+        streak = 0;
       }
-    };
-    await Promise.all(Array.from({ length: Math.min(concurrency, batch.length) }, worker));
-    queue = retry;
-    if (queue.length && pass < passes - 1) await sleep(Math.min(3000, pauseMs * 8));
-  }
+      const handle = queue[next++];
+      let list = [];
+      for (let attempt = 0; attempt < attempts && !list.length && !late(); attempt++) {
+        if (attempt) await sleep(pauseMs * attempt * 2);
+        list = await read(handle);
+        if (streak >= 6) break;
+      }
+      if (list.length) {
+        streak = 0;
+        answered.add(handle);
+        for (const status of list.flatMap((s) => (s?.quote ? [s, s.quote] : [s]))) {
+          const post = timelinePost(status);
+          if (!post) continue;
+          posts.set(post.id, post);
+          if (profiles && post.authorBio) rememberProfile(profiles, post.author, { name: post.authorName, bio: post.authorBio });
+        }
+      } else streak++;
+      await sleep(pauseMs);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, worker));
   stats.answered = answered.size;
   return { posts: [...posts.values()], answered: [...answered], stats };
 }

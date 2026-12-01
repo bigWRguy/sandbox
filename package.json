@@ -10,10 +10,10 @@
     "health": "node scripts/check-health.mjs",
     "selftest": "node scripts/selftest.mjs",
     "fixture": "node scripts/fixture-run.mjs",
-    "test": "node scripts/selftest.mjs && node scripts/fixture-run.mjs && node scripts/engine-test.mjs && node scripts/smoke-test.mjs && node scripts/reliability-test.mjs && node scripts/audit-attribution.mjs",
-    
+    "test": "node scripts/selftest.mjs && node scripts/fixture-run.mjs && node scripts/engine-test.mjs && node scripts/school-test.mjs && node scripts/smoke-test.mjs && node scripts/reliability-test.mjs && node scripts/audit-attribution.mjs",
     "non-fbs": "node scripts/build-non-fbs.mjs",
-    "audit-wire": "node scripts/audit-attribution.mjs"
+    "audit-wire": "node scripts/audit-attribution.mjs",
+    "recheck": "node --max-old-space-size=4096 scripts/recheck.mjs"
   },
   "dependencies": {
     "playwright": "^1.62.1"

@@ -102,7 +102,7 @@ async function searchAll(request, queries, options) {
     message: first.message, skipped: skippedQueries(again.message, missed).length };
 }
 
-export async function collectApify({ token, state = {}, nowMs = Date.now(), capUsd = 4.5, fetchImpl = fetch, log = () => {} }) {
+export async function collectApify({ token, state = {}, nowMs = Date.now(), capUsd = 4.5, fetchImpl = fetch, log = () => {}, sources = [] }) {
   const request = client(token, fetchImpl);
   const usage = await accountUsage(request);
   const day = new Date(nowMs).toISOString().slice(0, 10);
@@ -113,7 +113,7 @@ export async function collectApify({ token, state = {}, nowMs = Date.now(), capU
   const plan = budgetPlan({ usedUsd: usage.usedUsd, capUsd: cap, cycleEnd: usage.cycleEnd, nowMs, spentToday: spend });
   next.budget = { usedUsd: +usage.usedUsd.toFixed(4), capUsd: cap, cycleEnd: usage.cycleEnd, dailyUsd: +plan.dailyUsd.toFixed(4), checkedAt: new Date(nowMs).toISOString() };
   log(`  apify: $${usage.usedUsd.toFixed(2)} of $${cap.toFixed(2)} used this cycle, ${plan.daysLeft} day(s) left, $${plan.allowanceUsd.toFixed(4)} available now`);
-  const queries = tierQueries();
+  const queries = tierQueries(sources);
   const posts = new Map();
   let allowance = plan.allowanceUsd;
   for (const tier of TIER_ORDER) {

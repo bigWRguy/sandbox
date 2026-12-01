@@ -11,6 +11,7 @@ import { newProfileCache, lookupProfiles } from '../src/resolve/profiles.js';
 import { loadStaff, pruneOffers, pruneStaff } from '../src/resolve/staff.js';
 import { loadBios, bioVeto } from '../src/resolve/coachbio.js';
 import { settlePositions } from '../src/resolve/coaches.js';
+import { fillPositions } from '../src/resolve/positions.js';
 import { decorateOffers } from '../src/resolve/tiers.js';
 
 const args = process.argv.slice(2);
@@ -23,7 +24,8 @@ const enrichCap = Number(option('enrich', 0));
 const report = option('report', null);
 
 const known = knownAccounts();
-const db = openLedger(readJson('players.json', []), readJson('offers.json', []));
+const removed = readJson('removed.json', { blocked: [], offers: [], players: [], commits: [] });
+const db = openLedger(readJson('players.json', []), readJson('offers.json', []), removed.blocked);
 const cdb = newCommitDb(readJson('commits.json', []));
 const staff = loadStaff(readJson('staff.json', null));
 const bios = loadBios(readJson('coachbios.json', null));
@@ -80,6 +82,7 @@ if (enrichCap) {
   await lookup(playersNeedingProfiles(db, profiles, enrichCap));
 }
 const enriched = enrichPlayers(db, profiles, observedAt);
+fillPositions(db.players, [...db.offers, ...cdb.events], profiles);
 const positions = settlePositions(db.offers, db.players, known, bios);
 const tiers = decorateOffers(db.offers);
 for (const p of db.players) {
@@ -97,6 +100,7 @@ if (write) {
   db.offers.sort((a, b) => new Date(b.offeredAt) - new Date(a.offeredAt));
   writeJson('offers.json', db.offers);
   writeJson('players.json', db.players);
+  writeJson('removed.json', { ...removed, blocked: [...db.blocked].sort(), offers: [...(removed.offers || []), ...db.removed] });
   writeJson('commits.json', cdb.events);
   writeJson('affiliations.json', affiliations);
   writeJson('staff.json', staff);

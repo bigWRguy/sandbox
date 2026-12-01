@@ -8,11 +8,12 @@ import { normalizeApifyPosts } from './collect/apify-posts.js';
 import { collectApify } from './collect/apify.js';
 import { allJobs, commitJobsDue } from './collect/queries.js';
 import { xLaneState, xLaneAfter } from './collect/x-lane.js';
-import { timelineTargets, fetchTimelines, rememberPolled, TIMELINE_MAX_AGE } from './collect/timelines.js';
+import { timelineTargets, fetchTimelines, rememberPolled, busyReporters, TIMELINE_MAX_AGE } from './collect/timelines.js';
 import { commitCandidate, newCommitDb, processCommits, upsertCommit, buildCommitView } from './commits.js';
 import { ingestOffers, hydrate, isOfferCandidate, playersNeedingProfiles, enrichPlayers } from './ingest.js';
-import { openLedger, upsert, mergeDuplicates } from './ledger.js';
+import { openLedger, upsert, mergeDuplicates, isVerified } from './ledger.js';
 import { settlePositions } from './resolve/coaches.js';
+import { fillPositions, fillListed } from './resolve/positions.js';
 import { SCHOOLS } from './resolve/schools.js';
 import { decorateOffers } from './resolve/tiers.js';
 import { buildAffiliations } from './resolve/affiliations.js';
@@ -71,7 +72,7 @@ async function collect(state, { nowMs, inputPosts, dryRun, log, db, known, profi
   if (inputPosts) {
     add(inputPosts);
     sources.import = { ok: true, posts: inputPosts.length };
-    return { posts: [...posts.values()], sources, records: [] };
+    return { posts: [...posts.values()], sources, records: [], directory: [] };
   }
 
   const lane = xLaneState(state.xLane, loadCredentials(), nowMs);
@@ -90,7 +91,8 @@ async function collect(state, { nowMs, inputPosts, dryRun, log, db, known, profi
 
   const token = process.env.APIFY_TOKEN;
   const apifyJob = token && !dryRun
-    ? collectApify({ token, state: state.apify, nowMs, capUsd: Number(process.env.OFFERWIRE_APIFY_CAP_USD || 4.5), log }) : null;
+    ? collectApify({ token, state: state.apify, nowMs, capUsd: Number(process.env.OFFERWIRE_APIFY_CAP_USD || 4.5), log,
+      sources: busyReporters(db.offers, db.players, nowMs) }) : null;
   const targets = dryRun || process.env.OFFERWIRE_TIMELINES === '0' ? []
     : timelineTargets({ offers: db.offers, players: db.players, known, polled: state.timelines, nowMs });
   const [apify, trackers, timelines] = await Promise.allSettled([apifyJob,
@@ -119,13 +121,15 @@ async function collect(state, { nowMs, inputPosts, dryRun, log, db, known, profi
     sources.timelines = { ok: false, error: timelines.reason.message };
   }
   let records = [];
+  let directory = [];
   if (trackers.status === 'fulfilled' && trackers.value) {
     records = trackers.value.records;
+    directory = trackers.value.directory || [];
     sources.trackers = { ok: true, records: records.length, detail: trackers.value.health };
   } else if (trackers.status === 'rejected') {
     sources.trackers = { ok: false, error: trackers.reason.message };
   }
-  return { posts: [...posts.values()], sources, records };
+  return { posts: [...posts.values()], sources, records, directory };
 }
 
 export async function main(argv = process.argv.slice(2)) {
@@ -150,13 +154,14 @@ export async function main(argv = process.argv.slice(2)) {
   const bios = loadBios(readJson('coachbios.json', null));
   const profiles = newProfileCache(readJson('profiles.json', null));
   const wl = readJson('watchlist.json', { handles: {} });
-  const db = openLedger(readJson('players.json', []), readJson('offers.json', []));
+  const removed = readJson('removed.json', { blocked: [], offers: [], players: [], commits: [] });
+  const db = openLedger(readJson('players.json', []), readJson('offers.json', []), removed.blocked);
   const cdb = newCommitDb(readJson('commits.json', []));
   const affiliations = buildAffiliations({ cached: readJson('affiliations.json', null), offers: db.offers, players: db.players, known, bios, profiles, nowMs: started });
   const pending = readJson('pending.json', { version: 2, candidates: {} });
 
   log('collect:');
-  const { posts, sources, records } = await collect(state, { nowMs: started, inputPosts, dryRun, log, db, known, profiles });
+  const { posts, sources, records, directory } = await collect(state, { nowMs: started, inputPosts, dryRun, log, db, known, profiles });
   const maxAge = inputPosts ? Infinity : RECENT_MS;
   const offerSet = freshPosts(posts.filter(isOfferCandidate), state.seenPostIds, started, maxAge);
   const commitSet = freshPosts(posts.filter(commitCandidate), state.seenCommitPostIds, started, maxAge);
@@ -214,6 +219,11 @@ export async function main(argv = process.argv.slice(2)) {
   pruneStaff(staff);
   const merged = mergeDuplicates(db, cdb.events);
   if (merged.length) log(`  merged ${merged.length} duplicate player record(s)`);
+  const unplaced = new Set(db.players.filter((player) => !player.position && player.handle).map((player) => player.handle));
+  const own = new Map();
+  for (const post of posts) if (unplaced.has(post.author)) own.set(post.author, [...(own.get(post.author) || []), post.text]);
+  const placed = fillListed(db.players, directory) + fillPositions(db.players, [...db.offers, ...cdb.events], profiles, own);
+  if (placed) log(`  positions: ${placed} filled from bios and posts`);
   const positions = settlePositions(db.offers, db.players, known, bios);
   if (positions.length) log(`  positions: ${positions.length} settled from tagged coaches`);
   const playerStats = decorateOffers(db.offers);
@@ -260,6 +270,7 @@ export async function main(argv = process.argv.slice(2)) {
   db.offers.sort((a, b) => new Date(b.offeredAt) - new Date(a.offeredAt));
   writeJson('offers.json', db.offers);
   writeJson('players.json', db.players);
+  writeJson('removed.json', { ...removed, blocked: [...db.blocked].sort(), offers: [...(removed.offers || []), ...db.removed] });
   writeJson('commits.json', cdb.events);
   writeJson('watchlist.json', wl);
   writeJson('affiliations.json', affiliations);
@@ -275,10 +286,11 @@ export async function main(argv = process.argv.slice(2)) {
 
 export function writeSite(db, cdb, { observedAt, state, sources, audit, lines, pending, runMs, wl }) {
   const playerById = new Map(db.players.map((p) => [p.id, p]));
-  const recent = db.offers.slice(0, 10000).map((offer) => {
+  const recent = db.offers.filter(isVerified).slice(0, 10000).map((offer) => {
     const player = playerById.get(offer.playerId) || {};
     return {
       ...offer,
+      verified: isVerified(offer),
       playerName: player.name || offer.playerName,
       playerHandle: player.handle || null,
       classYear: player.classYear ?? null,

@@ -2,6 +2,9 @@ import { decodeEntities, sha1 } from './lib/store.js';
 import { findClassYear, findPosition, findCommitName, findTaggedRecruit, handleClassYear, taggedAsSubject, NEVER_THE_RECRUIT } from './extract/rules.js';
 import { commitSignals, footballContext, wrongSport, wrongLevel, isListPost, isFirstPerson, COMMIT_HINT } from './extract/commits.js';
 import { resolveCommitTarget } from './resolve/attribution.js';
+import { verifySchool } from './resolve/confirm.js';
+import { repairName, junkName, looksLikePlace } from './resolve/names.js';
+import { reportedPlayer } from './extract/offers.js';
 import { looksLikeRecruit, cleanPersonName, nameKey } from './resolve/players.js';
 import { byId, findSchools, SCHOOLS } from './resolve/schools.js';
 import { tierOf } from './resolve/tiers.js';
@@ -91,7 +94,11 @@ export function extractCommit(post, ctx) {
   } else {
     const tagged = findTaggedRecruit({ ...post, mentioned: (post.mentioned || []).filter((m) => m.handle !== post.author) }, SCHOOL_HANDLES, ctx.known);
     const taggedOk = tagged && tagged.name && taggedAsSubject(text, tagged.handle);
-    const name = named || (taggedOk ? tagged.name : null);
+    let name = named || (taggedOk ? tagged.name : null);
+    if (name && !taggedOk && looksLikePlace(repairName(name))) {
+      const other = reportedPlayer(text);
+      name = other && !looksLikePlace(repairName(other)) ? other : null;
+    }
     if (!name) return reject('reporter_missing_player_name');
     nameAt = nameSentenceIndex(text, name);
     if (nameAt < 0 && !taggedOk) return reject('reporter_name_not_in_text');
@@ -107,6 +114,9 @@ export function extractCommit(post, ctx) {
       state: null,
     };
   }
+
+  rec.player_name = repairName(rec.player_name);
+  if (junkName(rec.player_name)) return reject(voice === 'player' ? 'player_display_name_unusable' : 'reporter_missing_player_name');
 
   const nowDate = new Date();
   const minClass = nowDate.getUTCFullYear() + (nowDate.getUTCMonth() >= 1 ? 1 : 0);
@@ -129,6 +139,11 @@ export function extractCommit(post, ctx) {
       }
     }
     if (target.status !== 'accepted') { lastReason = target.reason; lastEvidence = target.evidence; continue; }
+    if (!viaLastKnown && !signal.flip) {
+      const checked = verifySchool(post.text, target.schoolId, 'commit');
+      if (!checked) { lastReason = 'school_conflict'; continue; }
+      target = { ...target, evidence: { ...target.evidence, check: checked.check } };
+    }
     if (records.some((r) => r.school_id === target.schoolId && r.kind === signal.type)) continue;
     const entry = { ...rec, school_id: target.schoolId, kind: signal.type, attribution: target.evidence, flip_from: null, voice, viaLastKnown, sentence: signal.sentence };
     records.push(entry);
@@ -250,6 +265,7 @@ export function buildCommitView(cdb, db, limit = 5000) {
     const from = e.flipFrom ? byId.get(e.flipFrom) : null;
     return {
       ...e,
+      verified: (e.evidence || []).some((item) => item.attribution?.check === 'confirmed'),
       playerName: p.name || e.playerName,
       playerHandle: p.handle || null,
       classYear: p.classYear ?? null,

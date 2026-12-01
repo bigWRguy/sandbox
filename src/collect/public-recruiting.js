@@ -1,4 +1,4 @@
-import { findPosition } from '../extract/rules.js';
+import { findPosition, POSITIONS } from '../extract/rules.js';
 import { decodeEntities, sha1 } from '../lib/store.js';
 import { cleanPersonName, nameKey } from '../resolve/players.js';
 import { byId, norm, SCHOOLS } from '../resolve/schools.js';
@@ -168,9 +168,14 @@ export function parseProfileRecruiting(json, now = new Date()) {
   const today = dayOf(now);
   const records = [];
   const unknownSchools = new Set();
+  const directory = [];
   for (const [key, classRows] of classes) {
     const classYear = Number(key.slice(6));
     for (const athlete of classRows) {
+      const position = String(athlete?.pos || '').trim().toUpperCase();
+      if (typeof athlete?.name === 'string' && POSITIONS.includes(position)) {
+        directory.push({ name: athlete.name, classYear, position, handle: String(athlete.socialTag || '').trim().replace(/^@/, '').toLowerCase() || null });
+      }
       if (typeof athlete?.name !== 'string' || !/^[A-Za-z0-9_-]+$/.test(athlete?.id || '')) continue;
       const publishedHandle = typeof athlete.socialTag === 'string' && /^@?[a-z0-9_]{1,15}$/i.test(athlete.socialTag.trim())
         ? athlete.socialTag.trim().replace(/^@/, '').toLowerCase() : null;
@@ -192,7 +197,7 @@ export function parseProfileRecruiting(json, now = new Date()) {
       }
     }
   }
-  return { records, unknownSchools: [...unknownSchools].sort(), incompleteGroups: [] };
+  return { records, directory, unknownSchools: [...unknownSchools].sort(), incompleteGroups: [] };
 }
 
 export async function fetchPublicRecruiting(now = new Date(), fetchImpl = fetch) {
@@ -210,6 +215,7 @@ export async function fetchPublicRecruiting(now = new Date(), fetchImpl = fetch)
   }));
   const records = new Map();
   const health = {};
+  const directory = results.flatMap((result) => (result.status === 'fulfilled' ? result.value.directory || [] : []));
   for (const [index, result] of results.entries()) {
     const [url] = sources[index];
     if (result.status === 'rejected') { health[url] = { error: result.reason.message }; continue; }
@@ -222,5 +228,5 @@ export async function fetchPublicRecruiting(now = new Date(), fetchImpl = fetch)
   }
   const latestAt = [...records.values()].reduce((latest, { post }) => post.createdAt > latest ? post.createdAt : latest, '');
   if (!records.size) throw new Error(`No recent FBS records from public recruiting sources: ${JSON.stringify(health)}`);
-  return { records: [...records.values()], latestAt, health };
+  return { records: [...records.values()], latestAt, health, directory };
 }

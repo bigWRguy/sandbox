@@ -105,6 +105,27 @@ const BIO_WORD_MAP = { quarterback: 'QB', 'running back': 'RB', 'wide receiver':
   'd-end': 'DE', 'd end': 'DE', 'edge rusher': 'EDGE', 'pass rusher': 'EDGE', 'defensive back': 'DB', linebacker: 'LB', cornerback: 'CB',
   'free safety': 'S', 'strong safety': 'S', safety: 'S', 'long snapper': 'LS', kicker: 'K', punter: 'P' };
 
+const BIO_SLANG = [
+  [/\boffen[cs](?:ive|e)\s+tackle\b/gi, 'OT'],
+  [/\boffen[cs](?:ive|e)\s+line(?:man|men)?\b/gi, 'OL'],
+  [/\bdefen[cs](?:ive|e)\s+line(?:man|men)?\b/gi, 'DL'],
+  [/\bo[\s-]?line(?:man|men)?\b/gi, 'OL'],
+  [/\bd[\s-]?line(?:man|men)?\b/gi, 'DL'],
+  [/\bd[\s-]tackle\b/gi, 'DT'],
+  [/\bo\s*,\s*d\s+tackle\b/gi, 'OT'],
+  [/\b(?:t\/g|c\/g|g\/t|g\/c)(?![\w\/])/gi, 'OL'],
+  [/\btackle\s*\/?\s*guard\b/gi, 'OL'],
+  [/(?<=\b\d{3}\s*(?:lbs?)?\s*)tackle\b/gi, 'OT'],
+  [/\b(?:hybrid|inside|outside|middle)\s*(?:line)?backer\b/gi, 'LB'],
+  [/\bMLB\b/g, 'LB'],
+  [/\b(?:lock\s*down|shut\s*down)\s+corner\b|\bnickel\s*\/\s*corner\b|\bcorner(?=\s*[\/|])/gi, 'CB'],
+  [/\bsaftey\b/gi, 'S'],
+  [/\bQB\d\b/g, 'QB'],
+  [/\broute\s+technician\b|\bwide\s*out\b/gi, 'WR'],
+  [/\b\d(?:\.\d)?\s*⭐️?\s*P(?=\s*\/)/g, 'P'],
+  [/(?<=^|[|•·\/]\s*)athlete(?=\s*(?:$|[|•·\/@]))/gi, 'ATH'],
+];
+
 export function bioPositions(text, { legacy = false } = {}) {
   const t = String(text || '');
   const labelled = t.match(new RegExp(`\\bPos(?:ition)?\\s*[:\\-]\\s*(${BIO_POS})\\b`, 'i'));
@@ -121,6 +142,11 @@ export function bioPositions(text, { legacy = false } = {}) {
   }
   if (legacy && worded.length) return [worded[0].pos];
   const hits = [...worded];
+  if (!legacy) {
+    for (const [pattern, pos] of BIO_SLANG) for (const m of t.matchAll(pattern)) hits.push({ pos, at: m.index });
+    for (const m of t.matchAll(/\b[1-3]\d{2}\s?(QB|RB|WR|TE|OL|OT|DL|DT|DE|LB|CB|DB)\b/g)) hits.push({ pos: m[1], at: m.index });
+    if (/\bkohl['’]?s\b/i.test(t)) for (const m of t.matchAll(/(?<![\w\/])K(?![\w\/])/g)) hits.push({ pos: 'K', at: m.index });
+  }
   for (const m of t.matchAll(new RegExp(`\\b(${BIO_POS})\\b`, 'gi'))) {
     const p = m[1].toUpperCase();
     if (['C', 'S', 'K', 'P'].includes(p) && !new RegExp(`(?:pos(?:ition)?\\s*[:=-]\\s*${p}\\b|\\b${p}\\s*[/|,]\\s*[A-Z]{1,4}\\b|\\b[A-Z]{1,4}\\s*[/|,]\\s*${p}\\b)`, 'i').test(t)) continue;

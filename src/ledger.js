@@ -5,9 +5,34 @@ import { indexPlayers, mergeInto, nameKey } from './resolve/players.js';
 
 export const offerKey = (playerId, schoolId) => `${playerId}::${schoolId}`;
 
-export function openLedger(players, offers) {
+export const blockKeys = (name, handle, schoolId) => [
+  ...(nameKey(name) ? [`${nameKey(name)}|${schoolId}`] : []),
+  ...(handle ? [`@${String(handle).toLowerCase()}|${schoolId}`] : []),
+];
+
+export const isVerified = (row) => (row.evidence || []).some((e) => e.attribution?.check === 'confirmed');
+
+export const listedOnly = (row) => (row.evidence || []).every((e) => e.via === 'public recruiting feed');
+
+export function block(db, name, handle, schoolId) {
+  const keys = blockKeys(name, handle, schoolId);
+  if (!keys.length) return [];
+  for (const key of keys) db.blocked.add(key);
+  const byId = new Map(db.players.map((p) => [p.id, p]));
+  const gone = db.offers.filter((o) => o.schoolId === schoolId && listedOnly(o)
+    && blockKeys(byId.get(o.playerId)?.name || o.playerName, byId.get(o.playerId)?.handle, schoolId).some((key) => keys.includes(key)));
+  if (gone.length) {
+    db.offers = db.offers.filter((o) => !gone.includes(o));
+    db.offerMap = new Map(db.offers.map((o) => [offerKey(o.playerId, o.schoolId), o]));
+    db.newOffers = db.newOffers.filter((o) => !gone.includes(o));
+    db.removed.push(...gone.map((o) => ({ ...o, reason: 'post_names_a_different_school' })));
+  }
+  return gone;
+}
+
+export function openLedger(players, offers, blocked = []) {
   return {
-    players, offers, review: [],
+    players, offers, review: [], removed: [], blocked: new Set(blocked),
     offerMap: new Map(offers.map((o) => [offerKey(o.playerId, o.schoolId), o])),
     _index: indexPlayers(players),
     _new: [], newOffers: [],
@@ -18,6 +43,8 @@ export function upsert(db, rec, post, confidence, observedAt = new Date().toISOS
   const school = byId.get(rec.school_id);
   if (!school) return null;
   if (schoolOnlyFromPlayerName(rec, post)) return null;
+  if (post.via === 'public recruiting feed' && db.blocked
+    && blockKeys(rec.player_name, rec.published_handle || rec.player_handle, school.id).some((key) => db.blocked.has(key))) return null;
 
   const player = ensurePlayer(db, rec, post, observedAt);
   if (!player) return null;
@@ -67,6 +94,7 @@ export function upsert(db, rec, post, confidence, observedAt = new Date().toISOS
     offer.status = offer.corroborations > 1 ? 'corroborated' : offer.status;
   }
   offer.playerName ||= player.name;
+  offer.verified = isVerified(offer);
   return offer;
 }
 
@@ -79,6 +107,7 @@ function combineOffers(target, source) {
   target.confidence = Math.max(target.confidence, source.confidence);
   if (target.corroborations > 1) target.status = 'corroborated';
   if (source.firstSeenAt < target.firstSeenAt) target.firstSeenAt = source.firstSeenAt;
+  target.verified = isVerified(target);
 }
 
 const differs = (a, b) => a != null && b != null && String(a).toLowerCase() !== String(b).toLowerCase();

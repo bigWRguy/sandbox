@@ -28,26 +28,38 @@ export function packQueries(head, terms, tail = '', limit = QUERY_LIMIT) {
 }
 
 const OTHER_SPORTS = '-basketball -baseball -softball -volleyball -soccer -portal';
+const FOOTBALL = '(football OR star OR recruit OR prospect OR 2027 OR 2028 OR 2029 OR 2030 OR QB OR WR OR DB OR OL OR DL OR LB)';
+const PLAYER_VOICE = '(blessed OR grateful OR excited OR honored OR football OR coach OR AGTG OR recruiting OR 2027 OR 2028 OR 2029)';
+const EVERYDAY = /^(?:navy|army|air force|washington|houston|rice|buffalo|temple|liberty|troy)$/i;
 
-export function tierQueries() {
-  const handles = SCHOOLS.flatMap((s) => [s.handle, ...s.altHandles]).map((h) => `@${h}`);
+const single = (terms, tail = '') => ['(' + terms.join(' OR ') + ')', tail, FILTERS].filter(Boolean).join(' ');
+
+export function tierQueries(sources = []) {
+  const handles = SCHOOLS.flatMap((s) => [s.handle, ...s.altHandles]).map((h) => '@' + h);
   const names = [...new Set(SCHOOLS.flatMap(schoolNames))];
-  const hashtags = [...HASHTAGS.keys()].map((tag) => `#${tag}`);
+  const hashtags = [...HASHTAGS.keys()].map((tag) => '#' + tag);
   const quoted = names.map(quote);
+  const reporters = sources.filter((h) => /^[a-z0-9_]{1,15}$/i.test(h)).slice(0, 45).map((h) => 'from:' + h);
   return {
     offers: [
+      ...(reporters.length ? packQueries('(offer OR offered OR offers)', reporters) : []),
       ...packQueries('(offer OR offered)', handles),
-      ...packQueries('("offer from" OR "offered by" OR "offer to")', quoted, OTHER_SPORTS),
-      ...packQueries('', names.map((n) => quote(`${n} offered`))),
+      ...packQueries('("offer from" OR "offered by" OR "offer to play")', quoted, PLAYER_VOICE + ' ' + OTHER_SPORTS),
+      ...packQueries('', names.filter((n) => !EVERYDAY.test(n)).map((n) => quote(n + ' offered'))),
+      ...packQueries('', names.filter((n) => EVERYDAY.test(n)).map((n) => quote(n + ' offered')), PLAYER_VOICE + ' ' + OTHER_SPORTS),
       ...packQueries('(offer OR offered)', hashtags),
+      single(['"has offered"', '"have offered"'], FOOTBALL + ' ' + OTHER_SPORTS),
+      single(['"offers 2027"', '"offers 2028"', '"offers 2029"', '"offers 2030"'], OTHER_SPORTS),
+      single(['"picked up an offer"', '"picks up an offer"', '"adds an offer"', '"lands offer"', '"earns offer"'], FOOTBALL + ' ' + OTHER_SPORTS),
     ],
     commits: [
       ...packQueries('(committed OR commitment OR commits OR decommit OR decommitted OR flipped)', handles, OTHER_SPORTS),
-      ...packQueries('("committed to" OR "commitment to" OR "commitment from" OR "decommitted from" OR "flipped to") (football OR recruit OR 2027 OR 2028 OR QB OR WR OR OL OR DL OR LB OR DB)', quoted, OTHER_SPORTS),
+      ...packQueries('("committed to" OR "commitment to" OR "commitment from" OR "decommitted from" OR "flipped to")', quoted, FOOTBALL + ' ' + OTHER_SPORTS),
     ],
     extra: [
-      ...packQueries('', names.map((n) => quote(`${n} offer`))),
-      ...packQueries('("official offer" OR "first offer" OR "D1 offer" OR "blessed to receive" OR "received an offer")', quoted, OTHER_SPORTS),
+      single(['"D1 offer"', '"division 1 offer"', '"blessed to receive an offer"', '"blessed to receive a offer"'], '(football OR AGTG OR coach) ' + OTHER_SPORTS),
+      ...packQueries('offers', handles, OTHER_SPORTS),
+      ...packQueries('', names.map((n) => quote(n + ' offer')), PLAYER_VOICE + ' ' + OTHER_SPORTS),
     ],
   };
 }

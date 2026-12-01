@@ -1,5 +1,6 @@
 import { findSchools } from './schools.js';
 import { decodeEntities, sha1 } from '../lib/store.js';
+import { repairName } from './names.js';
 import { resolve as resolvePlayer, mergeInto, nameKey, fuzzyKey, parseBio } from './players.js';
 
 export function schoolOnlyFromPlayerName(rec, post) {
@@ -25,7 +26,7 @@ export function tidyPlayerName(name) {
 export function ensurePlayer(db, rec, post, observedAt) {
   const own = !!(post.authorBio && rec.player_handle && post.author === String(rec.player_handle).toLowerCase());
   const incoming = {
-    name: rec.player_name && tidyPlayerName(rec.player_name),
+    name: rec.player_name && repairName(tidyPlayerName(rec.player_name)),
     bio: rec.author_bio || (own ? post.authorBio : null),
     handle: rec.player_handle ? String(rec.player_handle).toLowerCase().replace(/^@/, '') : null,
     classYear: rec.class_year ?? null,
