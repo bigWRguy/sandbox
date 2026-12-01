@@ -94,4 +94,8 @@ assert.equal(repairName('Kash Olson LINEBACKER'), 'Kash Olson');
 assert.ok(junkName(repairName('Commit From Arizona')));
 assert.equal(extractOffer({ ...post('2028 Peoria (IL) G Jordan Example has received an offer from Northern Illinois.'), author: 'verbalcommits' }).status, 'rejected');
 
+const scout = extractOffer({ ...post('FIRST OFFER Class of 2030 OL Bex Mason (@BexMason2030) of Providence Day has picked up his first offer from East Carolina'), author: 'sixstarfootball', authorName: 'Six Star', authorBio: 'Class of 2030 OL Football' });
+assert.ok(scout.records.every((r) => r.player_name !== 'Six Star'));
+assert.equal(trimTail('Cortez Jones Westlake', 'Nebraska offers Atlanta (Ga.) Westlake LB Cortez Jones\nWestlake is the alma mater'), 'Cortez Jones');
+
 console.log('school, name and position assertions passed');

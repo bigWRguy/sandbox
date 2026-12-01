@@ -352,7 +352,8 @@ export function extractOffer(post, ctx = {}) {
   const selfShaped = !elsewhere && (
     (kind === 'recruit' && (fresh || text.length <= 220))
     || ((kind === 'unknown' || kind === 'unclear') && fresh && firstPerson));
-  const useSelf = selfShaped && !(third && !firstPerson && recruitTags(post, text, known).length && findReportedName(text));
+  const aboutOthers = third && !firstPerson && (/\bhis\b/i.test(text) || recruitTags(post, text, known).length >= 2);
+  const useSelf = selfShaped && !aboutOthers && !(third && !firstPerson && recruitTags(post, text, known).length && findReportedName(text));
 
   if (!useSelf) {
     if (kind === 'different sport' && !third) return reject('other_sport');

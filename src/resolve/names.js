@@ -6,7 +6,7 @@ const PLACE_END = /\s(?:city|creek|springs|falls|ranch|village|beach|rapids|gap|
 const PLACE_START = /^(?:fort|mount|mt\.?|st\.|baton|salt|greater|archbishop|pope|santa|las|rancho|la grange)\s/i;
 const PLACES = new Set(['american fork', 'brother rice', 'cypress ranch', 'denton guyer', 'drexel hill', 'fuquay varina', 'gulf shores', 'lake zurich', 'marvin ridge',
   'orange beach', 'trophy club', 'tarpon springs', 'waverly-shell rock', 'warner robins', 'good counsel', 'midwest city', 'southlake carroll', 'missouri state',
-  'omaha westside', 'lincoln southeast', 'bassfield mississippi', 'katy cinco ranch', 'rabun gap-nacoochee', 'sandy creek', 'ridge point', 'traverse city', 'poland seminary']);
+  'omaha westside', 'lincoln southeast', 'bassfield mississippi', 'katy cinco ranch', 'rabun gap-nacoochee', 'sandy creek', 'ridge point', 'traverse city', 'poland seminary', 'yea alabama', 'six star', 'five star']);
 
 export function repairName(value) {
   let name = String(value || '').replace(/\s+/g, ' ').trim();
@@ -24,7 +24,8 @@ export function looksLikePlace(value) {
 
 const STATE_WORDS = new Set(['alabama', 'alaska', 'arizona', 'arkansas', 'california', 'colorado', 'florida', 'georgia', 'illinois', 'indiana', 'iowa', 'kansas', 'kentucky', 'louisiana', 'maryland', 'michigan', 'minnesota', 'mississippi', 'missouri', 'nebraska', 'ohio', 'oklahoma', 'oregon', 'tennessee', 'texas', 'wisconsin']);
 
-export function trimTail(name, text = '') {
+export function trimTail(name, raw = '') {
+  const text = String(raw).replace(/\s+/g, ' ');
   let words = String(name || '').split(' ').filter(Boolean);
   while (words.length > 2) {
     const last = words[words.length - 1];
