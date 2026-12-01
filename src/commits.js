@@ -31,13 +31,13 @@ export function newCommitDb(events = []) {
   return { events, eventMap, newEvents: [] };
 }
 
-export function playerStatus(cdb, playerId) {
-  return statusOf(cdb.events.filter((e) => e.playerId === playerId)
+export function playerStatus(cdb, playerId, until = Infinity) {
+  return statusOf(cdb.events.filter((e) => e.playerId === playerId && Date.parse(e.at) <= until)
     .map((e) => ({ kind: e.kind, school: e.schoolId, at: Date.parse(e.at) })));
 }
 
-export function currentCommitSchool(cdb, playerId) {
-  return playerStatus(cdb, playerId).school;
+export function currentCommitSchool(cdb, playerId, until = Infinity) {
+  return playerStatus(cdb, playerId, until).school;
 }
 
 function knownPlayerByName(db, name) {
@@ -133,7 +133,7 @@ export function extractCommit(post, ctx) {
     let viaLastKnown = false;
     if (signal.type === 'decommit' && target.status !== 'accepted' && ['commit_school_not_tagged', 'unresolved_commit_target', 'no_target_clause'].includes(target.reason)) {
       const probe = knownPlayerByName(ctx.db, rec.player_name) || (rec.player_handle ? ctx.db.players.find((p) => p.handle === rec.player_handle) : null);
-      const last = probe ? currentCommitSchool(ctx.cdb, probe.id) : null;
+      const last = probe ? currentCommitSchool(ctx.cdb, probe.id, Date.parse(post.createdAt) || Infinity) : null;
       if (last) {
         target = { status: 'accepted', schoolId: last, reason: 'last_known_commit', evidence: { targetText: String(signal.clause || '').slice(0, 180), schoolEvidenceType: 'last_known_commit', affiliationSource: 'commit_ledger' } };
         viaLastKnown = true;
@@ -208,6 +208,13 @@ export function upsertCommit(cdb, db, rec, post, confidence, observedAt, matched
   };
   let event = cdb.eventMap.get(key);
   if (event && Math.abs(new Date(at) - new Date(event.at)) > SAME_EVENT_WINDOW) event = null;
+  if (!event && rec.kind === 'commit') {
+    const held = playerStatus(cdb, player.id, Date.parse(at));
+    if (held.state === 'committed' && held.school === school.id) {
+      event = cdb.events.filter((e) => e.playerId === player.id && e.schoolId === school.id && e.kind === 'commit' && Date.parse(e.at) <= Date.parse(at))
+        .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0] || null;
+    }
+  }
   if (!event) {
     event = {
       id: 'c_' + sha1(key + '|' + String(at).slice(0, 10)),

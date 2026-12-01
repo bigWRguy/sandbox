@@ -35,7 +35,7 @@ const school = (item) => {
 };
 
 const CUE = /(?:\boffers?(?:\s+list)?(?:\s+(?:so\s+far|thus\s+far|to\s+date|received|currently|as\s+of\s+(?:today|now|[\d\/.]{3,10}|[A-Za-z]{3,9}\.?\s*\d{0,4})))?\s*(?::|⬇️?|\u{1F447}\u{1F3FB}?|\u{1F447}[\u{1F3FC}-\u{1F3FF}]?|➡️?|\n|\s[-–—]\s)|\boffers?\s+(?:from|to\s+(?:play|continue)(?:\s+(?:my\s+)?(?:football|education|career|academic\s+and\s+athletic\s+career))*\s+(?:at|for|with))\b|\b(?:schools|programs|colleges|universities)\s+(?:that\s+)?(?:have\s+)?offered(?:\s+me)?\b\s*:?)/giu;
-const STOP = /\b(?:interest(?:ed|s)?|visit(?:s|ed|ing)?|camps?|top\s*\d|final(?:ists?)?|(?:de)?commit(?:s|ted|ment|ting)?|invites?|talking|in\s+contact)\b/i;
+const STOP = /\b(?:interest(?:ed|s)?|visit(?:s|ed|ing)?|camps?|top\s*\d|final(?:ists?)?|(?:de)?commit(?:s|ted|ment|ting)?|invites?|talking|in\s+contact|contact|hudl|tags?|hashtags?|email)\b/i;
 const NO_OFFER = /\bwalk[\s-]?on\b|\bPWO\b|\bhis\s+offers\b|\bcongrat\w*|\b(?:baseball|basketball|softball|soccer|volleyball|lacrosse|track)\s+offers?\b|\b(?:no|zero|waiting|hoping|praying)\b[^.!?\n]{0,30}\boffers?\b/i;
 const SPLIT = /(?<=@\w{2,15})\s+(?=@)|\n|[,;|•·▪▫●]|\s[\/&+]\s|\s&amp;\s|\band\b|\s[-–—]\s|(?<![A-Za-z])\d{1,2}[.)]\s|[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}️]+|[.!?]+(?:\s|$)/u;
 
@@ -60,13 +60,17 @@ export function offerList(raw, author = {}, { bio = false } = {}) {
     let tail = text.slice(cue.index + cue[0].length, cue.index + cue[0].length + 700);
     const stop = tail.search(STOP);
     if (stop >= 0) tail = tail.slice(0, stop);
+    if (!labelled) {
+      const end = tail.search(/[!?]+(?:\s|$)/);
+      if (end >= 0) tail = tail.slice(0, end);
+    }
     const items = tail.split(SPLIT).map((item) => String(item || '').trim()).filter(Boolean);
     const run = [];
     let misses = 0;
     for (const item of items) {
       const id = school(item);
       if (id) { run.push(id); misses = 0; continue; }
-      if (item.split(/\s+/).length > 5 || ++misses > 2) break;
+      if (item.split(/\s+/).length > 5 || /:$/.test(item) || ++misses > 2) break;
     }
     if (new Set(run).size >= 2) for (const id of run) found.add(id);
   }

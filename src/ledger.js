@@ -39,6 +39,7 @@ export const rejectedPosts = (removed = []) => new Set(removed.filter((o) => FIN
 export function openLedger(players, offers, blocked = [], removed = []) {
   return {
     players, offers, review: [], removed: [], blocked: new Set(blocked), rejected: rejectedPosts(removed),
+    cited: new Set(offers.flatMap((o) => (o.evidence || []).map((e) => `${e.postId}|${o.schoolId}`))),
     offerMap: new Map(offers.map((o) => [offerKey(o.playerId, o.schoolId), o])),
     _index: indexPlayers(players),
     _new: [], newOffers: [],
@@ -53,7 +54,7 @@ export function upsert(db, rec, post, confidence, observedAt = new Date().toISOS
   if (post.via === 'public recruiting feed' && db.blocked
     && blockKeys(rec.player_name, rec.published_handle || rec.player_handle, school.id).some((key) => db.blocked.has(key))) return null;
 
-  const player = ensurePlayer(db, rec, post, observedAt);
+  const player = ensurePlayer(db, rec, post, observedAt, { create: !db.cited?.has(`${post.id}|${school.id}`) });
   if (!player) return null;
 
   const key = offerKey(player.id, school.id);

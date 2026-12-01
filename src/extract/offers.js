@@ -57,7 +57,7 @@ const FRESH = [
   /\boffer(?:ed)?\s*(?:[!‼]|🙏|🔥|🎩)/iu,
   /\b(?:wo+w+|omg|agtg)\b[\s\S]{0,120}\boffer(?:ed)?\b/i,
   /\boffered\b\s*(?:[!‼.]|$)/i,
-  /\boffered\b\s*\p{Extended_Pictographic}/iu,
+  /(?<!\b(?:d1|d-1|division\s*1|fbs|fcs|p4|p5|power\s*[45])\s)\boffered\b\s*\p{Extended_Pictographic}/iu,
 ];
 
 const POINTS_ELSEWHERE = /\bcongrat\w*\b|\bhis\s+(?:[\w.]+\s+){0,3}offer\b|\bproud\s+of\b|\b(?:my|our)\s+(?:teammate|brother|player|guy|son|dawg|bro|athlete|qb)\b|\boffer\s+alert\b/i;
@@ -170,7 +170,7 @@ export function scrubName(name) {
 
 const NOT_A_PERSON = /\b(?:QB|RB|FB|WR|TE|OT|OG|OL|IOL|DL|DE|DT|EDGE|LB|ILB|OLB|CB|DB|SAF|ATH)\b|\b(?:university|college|state|high|school|football|offer)\b/i;
 
-const AFTER_POSITION = /\b(?:QB|RB|FB|WR|TE|OT|OG|OL|IOL|DL|DE|DT|EDGE|LB|ILB|OLB|CB|DB|SAF|ATH|LS|K|P|S)(?:\/(?:[A-Z]{1,5}))*(?:\s+(?:commit|prospect|recruit|signee))?\s+((?:[A-Z][a-zA-Z'’.-]+)(?:\s+(?:Jr\.?|Sr\.?|II|III|IV|[A-Z][a-zA-Z'’.-]+)){1,2})(?!\s*\([A-Z]{2}\))/g;
+const AFTER_POSITION = /\b(?:QB|RB|FB|WR|TE|OT|OG|OL|IOL|DL|DE|DT|EDGE|LB|ILB|OLB|CB|DB|SAF|ATH|LS|K|P|S)(?:\/(?:[A-Z]{1,5}))*(?:\s+(?:commit|prospect|recruit|signee))?\s+((?:[A-Z][a-zA-Z'’.-]+)(?:[ \t]+(?:Jr\.?|Sr\.?|II|III|IV|[A-Z][a-zA-Z'’.-]+)){1,2})(?!\s*\([A-Z]{2}\))/g;
 
 const placeName = (text, name) => {
   const at = text.indexOf(name);

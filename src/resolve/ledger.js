@@ -23,7 +23,7 @@ export function tidyPlayerName(name) {
   return words.join(' ');
 }
 
-export function ensurePlayer(db, rec, post, observedAt) {
+export function ensurePlayer(db, rec, post, observedAt, { create = true } = {}) {
   const own = !!(post.authorBio && rec.player_handle && post.author === String(rec.player_handle).toLowerCase());
   const incoming = {
     name: rec.player_name && repairName(tidyPlayerName(rec.player_name)),
@@ -76,6 +76,7 @@ export function ensurePlayer(db, rec, post, observedAt) {
       mergeInto(existing, incoming);
       return existing;
     }
+    if (!create) return null;
     player = {
       id,
       ...incoming,

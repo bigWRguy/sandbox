@@ -8,13 +8,16 @@ import { fetchHistory } from '../src/collect/history.js';
 import { applyHistory, historyQueue, nextProgress, bioEvidence } from '../src/histories.js';
 import { openLedger, upsert } from '../src/ledger.js';
 import { ingestOffers } from '../src/ingest.js';
-import { newCommitDb, applyStanding } from '../src/commits.js';
+import { newCommitDb, applyStanding, extractCommit, upsertCommit } from '../src/commits.js';
+import { findReportedName } from '../src/extract/rules.js';
+import { reportedPlayer } from '../src/extract/offers.js';
 import { commitSignals } from '../src/extract/commits.js';
 import { parseProfileRecruiting } from '../src/collect/public-recruiting.js';
 import { newProfileCache } from '../src/resolve/profiles.js';
 import { loadStaff } from '../src/resolve/staff.js';
 import { loadBios } from '../src/resolve/coachbio.js';
 import { byId } from '../src/resolve/schools.js';
+import { resolveOfferTarget } from '../src/resolve/attribution.js';
 
 assert.deepEqual(offerList('Blessed to have offers from Toledo, Akron and Bowling Green!'), ['toledo', 'akron', 'bowling-green']);
 assert.deepEqual(offerList('He currently holds offers from many top schools, including Florida, Indiana, and Auburn'), []);
@@ -174,5 +177,35 @@ assert.equal(commitSignals('Reports that I have committed to Toledo are not true
 const walker = openLedger([{ id: 'w', name: 'Jordan Example', handle: 'jordan', classYear: 2027, aliases: [] }], []);
 await ingestOffers([{ id: '91', author: 'jordan', createdAt: '2026-10-01T00:00:00Z', text: 'My preferred walk-on offers: Toledo, Akron' }, { id: '92', author: 'jordan', createdAt: '2026-10-01T00:00:00Z', text: 'My offers: Marshall, Liberty for track and field' }], { db: walker, affiliations: { accounts: {} }, known: new Set(), staff: loadStaff(null), bios: loadBios(null), profiles: newProfileCache(null) });
 assert.deepEqual(walker.offers.map((o) => o.schoolId), []);
+assert.equal(reportedPlayer('Nebraska offers 2028 Palatine (Ill.) four-star EDGE Eliaz Egbe\n\nRidiculously explosive LB/EDGE prospect'), 'Eliaz Egbe');
+assert.equal(reportedPlayer('Oklahoma State offers C/O 2029 ATH Jaxson Patterson\n\nBuford HS | Buford, GA'), 'Jaxson Patterson');
+assert.equal(findReportedName('OFFER: 2027 Running Back Michael Colburn (@ColburnMichael0) has received an offer from Akron!'), 'Michael Colburn');
+
+const ludwig = openLedger([], []);
+await ingestOffers([{ id: '93', author: 'liamludwig47312', createdAt: '2026-09-30T00:00:00Z', text: 'MID SZN FILM 2026 SEASON \ud83d\udccf 6\u20197.5 | 285 LBS CLASS OF 2028 FLORIDA 6A FOOTBALL \u2b50 D1 OFFERED \ud83c\udfa5 HIGHLIGHTS #AGTG' }], { db: ludwig, affiliations: { accounts: {} }, known: new Set(), staff: loadStaff(null), bios: loadBios(null), profiles: newProfileCache(null), rounds: 1 });
+assert.deepEqual(ludwig.offers, []);
+
+const wallet = [{ id: 'p_w', name: 'Carter Wallace', classYear: 2027, position: 'RB', handle: 'carterwallace27', aliases: [] }];
+const walletEvents = () => [
+  { id: 'c1', kind: 'commit', playerId: 'p_w', playerName: 'Carter Wallace', schoolId: 'arkansas-state', at: '2026-06-01T00:00:00.000Z', evidence: [] },
+  { id: 'c2', kind: 'decommit', playerId: 'p_w', playerName: 'Carter Wallace', schoolId: 'arkansas-state', at: '2026-11-18T00:00:00.000Z', evidence: [] },
+  { id: 'c3', kind: 'commit', playerId: 'p_w', playerName: 'Carter Wallace', schoolId: 'navy', at: '2026-11-19T00:00:00.000Z', evidence: [] }];
+const reopen = { id: '95', author: 'carterwallace27', authorName: 'Carter Wallace', authorBio: 'RB | Class of 2027', createdAt: '2026-11-18T20:41:39Z', text: 'With the recent firing of Coach Butch Jones at Arkansas State, and a lot of prayer I have decided to re-open my recruitment. I am thankful for Coach Jones.' };
+const ctxAt = (events) => ({ db: openLedger(wallet.map((p) => ({ ...p })), []), cdb: newCommitDb(events), affiliations: { accounts: {} }, known: new Set() });
+assert.notEqual(extractCommit(reopen, ctxAt(walletEvents())).status, 'accepted');
+assert.deepEqual(extractCommit(reopen, ctxAt(walletEvents().slice(0, 1))).records.map((r) => [r.kind, r.school_id]), [['decommit', 'arkansas-state']]);
+
+const taylorDb = openLedger([], []);
+const taylorCommits = newCommitDb([{ id: 'c9', kind: 'commit', playerId: 'p_t', playerName: 'Jamar Taylor', schoolId: 'rutgers', schoolName: 'Rutgers', at: '2026-05-13T00:00:00.000Z', evidence: [{ postId: 'd1', author: 'profile', postedAt: '2026-05-13T00:00:00.000Z' }], corroborations: 1, confidence: 0.8 }]);
+const repeat = upsertCommit(taylorCommits, taylorDb, { kind: 'commit', school_id: 'rutgers', player_name: 'Jamar Taylor', voice: 'player', attribution: {} }, { id: 'x1', author: 'iamjamartaylor1', createdAt: '2026-09-25T17:50:42Z', text: 'Game day #Committed' }, 0.55, '2026-12-01T00:00:00Z', { id: 'p_t', name: 'Jamar Taylor' });
+assert.equal(taylorCommits.events.length, 1);
+assert.equal(repeat.evidence.length, 2);
+assert.equal(taylorCommits.newEvents.length, 0);
+assert.equal(resolveOfferTarget({ text: 'Blessed to receive an offer from KSU!!! @kennesawstfb @Coach_Blocker' }).schoolId, 'kennesaw-state');
+assert.equal(resolveOfferTarget({ text: 'Blessed to receive an offer from KSU!!! @KStateFB @Coach_Blocker' }).schoolId, 'kansas-state');
+assert.notEqual(resolveOfferTarget({ text: 'Blessed to receive an offer from KSU!!!' }).status, 'accepted');
+assert.deepEqual(offerList('First D1 offer earned. \u2b50 D1 Offer: Texas State University\n\n\ud83c\udfa5 Hudl: \n\nRECRUITING TAGS:\n@northshorerecruits @txstatefootball @lsufootball @canesfootball', { name: 'Michael Camacho Jr.', classYear: 2029 }), []);
+assert.deepEqual(offerList('Blessed to receive an offer from KSU!!! @kennesawstfb @Coach_Blocker', { name: 'Dylan Haley', classYear: 2027 }), []);
+assert.deepEqual(offerList('Blessed to receive offers from Toledo, Akron and Bowling Green! @CoachX'), ['toledo', 'akron', 'bowling-green']);
 console.log('movers, history and date assertions passed');
 process.exit(0);

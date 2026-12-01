@@ -180,11 +180,11 @@ export function findTaggedRecruit(post, schools, known) {
   return { handle: c.handle, name: looksHuman ? clean : null };
 }
 
-const NAME = String.raw`([A-Z][a-zA-Z'’.-]+(?:\s+[A-Z][a-zA-Z'’.-]+){1,2})`;
+const NAME = String.raw`([A-Z][a-zA-Z'’.-]+(?:[ \t]+[A-Z][a-zA-Z'’.-]+){1,2})`;
 const REPORTER_GRAMMARS = [
   new RegExp(NAME + String.raw`\s+(?:has\s+)?(?:been\s+)?(?:offered\b|received\s+an?\s+offer|picked\s+up\s+an?\s+offer|picks\s+up\s+an?\s+offer|lands?\s+an?\s+offer|earns?\s+an?\s+offer|adds?\s+an?\s+offer|brings\s+in\s+an?\s+\w+\s+offer)`),
   new RegExp(String.raw`(?:has\s+offered|offered|extends?\s+an?\s+offer\s+to|offer\s+to)\s+(?:the\s+)?(?:(?:\d{4}|\d{1,3}|[a-z-]+-star|[A-Z]{1,5}(?:\/[A-Z]{1,5})*)\s+){0,3}` + NAME),
-  new RegExp(String.raw`\b20\d{2}\s+(?:(?:[a-z-]+|\d{1,3}|[A-Z]{1,5}(?:\/[A-Z]{1,5})*)\s+){0,3}` + NAME),
+  new RegExp(String.raw`\b20\d{2}\s+(?:(?:[a-z-]+|\d{1,3}|[A-Z]{1,5}(?:\/[A-Z]{1,5})*|Running\s+Back|Wide\s+Receiver|Tight\s+End|Quarterback|Linebacker|Cornerback|Safety|Athlete|Defensive\s+(?:End|Tackle|Lineman|Back)|Offensive\s+(?:Tackle|Guard|Lineman))\s+){0,3}` + NAME),
 ];
 
 const prepNameText = (text) => (text || '')
