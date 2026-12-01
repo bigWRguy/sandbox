@@ -5,6 +5,7 @@ import { fetchPublicRecruiting, parse247Commitments, parseCommitOdds, parseProfi
 import { budgetPlan, tierWindow, collectApify } from '../src/collect/apify.js';
 import { tierQueries, withWindow } from '../src/collect/apify-queries.js';
 import { xLaneState, xLaneAfter } from '../src/collect/x-lane.js';
+import { timelineTargets, fetchTimelines } from '../src/collect/timelines.js';
 import { normalizeApifyPosts } from '../src/collect/apify-posts.js';
 import { commitSignals } from '../src/extract/commits.js';
 import { ensurePlayer } from '../src/resolve/ledger.js';
@@ -168,3 +169,20 @@ const mark={at:'2026-08-31T00:00:00.000Z'}; const w=liveWindowQuery({query:'offe
 assert.match(w.query,/since_time:.*until_time:/); assert.equal(advanceLiveWindow(mark,w.window,[{createdAt:'2026-08-31T01:00:00Z'}],true),false); assert.ok(mark.window);
 const q2=liveWindowQuery({query:'offer'},mark,Date.parse('2026-08-31T03:00:00Z'),0); assert.equal(q2.window.upper,w.window.upper); assert.ok(new Date(q2.window.until_time)<new Date(w.window.until_time));
 assert.equal(advanceLiveWindow(mark,q2.window,[],false),true); assert.equal(mark.at,w.window.upper); console.log('reliability assertions passed');
+
+const now = Date.parse('2027-01-02T12:00:00Z');
+const people = [{ id: 'a', handle: 'recruit_a' }, { id: 'b', handle: 'recruit_b' }, { id: 'c', handle: 'recruit_c' }];
+const ledger = people.map((player, i) => ({ playerId: player.id, offeredAt: `2026-12-2${i}T00:00:00Z`, evidence: [{ author: player.handle }] }));
+const targets = timelineTargets({ offers: ledger, players: people, known: new Set(['reporter_x']), polled: { recruit_c: '2027-01-02T11:00:00Z' }, nowMs: now });
+assert.deepEqual(targets, ['reporter_x', 'recruit_b', 'recruit_a']);
+let attempts = 0;
+const timeline = await fetchTimelines(['recruit_a'], { pauseMs: 1, fetchImpl: async () => {
+  if (!attempts++) return Response.json({ code: 404, results: [] });
+  return Response.json({ results: [{ id: '123', text: 'Blessed to receive an offer from @AuburnFootball', created_timestamp: now / 1000 - 60,
+    author: { screen_name: 'Recruit_A', name: 'Recruit A', description: "C/O 2028 | WR" },
+    quote: { id: '122', text: 'older post', created_timestamp: now / 1000 - 600, author: { screen_name: 'coach', name: 'Coach' } } }] });
+} });
+assert.equal(timeline.stats.answered, 1);
+assert.deepEqual(timeline.posts.map((post) => [post.id, post.author]), [['123', 'recruit_a'], ['122', 'coach']]);
+assert.equal(timeline.posts[0].authorBio, 'C/O 2028 | WR');
+console.log('timeline assertions passed');

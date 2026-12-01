@@ -47,7 +47,7 @@ function freshPosts(posts, seenList, nowMs, maxAge) {
   for (const post of posts) {
     const created = Date.parse(post.createdAt);
     if (!post.id || seen.has(post.id) || !Number.isFinite(created)) continue;
-    if (nowMs - created > maxAge || created - nowMs > 2 * HOUR) continue;
+    if (nowMs - created > (post.via === 'timeline' ? Math.max(maxAge, TIMELINE_MAX_AGE) : maxAge) || created - nowMs > 2 * HOUR) continue;
     seen.add(post.id);
     out.push(post);
   }
@@ -62,7 +62,7 @@ export function migrateState(state) {
   return state;
 }
 
-async function collect(state, { nowMs, inputPosts, dryRun, log }) {
+async function collect(state, { nowMs, inputPosts, dryRun, log, db, known, profiles }) {
   const sources = {};
   const posts = new Map();
   const add = (list) => { for (const post of list) if (post?.id && !posts.has(post.id)) posts.set(post.id, post); };
@@ -90,7 +90,11 @@ async function collect(state, { nowMs, inputPosts, dryRun, log }) {
   const token = process.env.APIFY_TOKEN;
   const apifyJob = token && !dryRun
     ? collectApify({ token, state: state.apify, nowMs, capUsd: Number(process.env.OFFERWIRE_APIFY_CAP_USD || 4.5), log }) : null;
-  const [apify, trackers] = await Promise.allSettled([apifyJob, dryRun || process.env.OFFERWIRE_TRACKERS === '0' ? null : fetchPublicRecruiting(new Date(nowMs))]);
+  const targets = dryRun || process.env.OFFERWIRE_TIMELINES === '0' ? []
+    : timelineTargets({ offers: db.offers, players: db.players, known, polled: state.timelines, nowMs });
+  const [apify, trackers, timelines] = await Promise.allSettled([apifyJob,
+    dryRun || process.env.OFFERWIRE_TRACKERS === '0' ? null : fetchPublicRecruiting(new Date(nowMs)),
+    targets.length ? fetchTimelines(targets, { profiles }) : null]);
   if (apifyJob) {
     if (apify.status === 'fulfilled' && apify.value) {
       state.apify = apify.value.state;
@@ -102,6 +106,16 @@ async function collect(state, { nowMs, inputPosts, dryRun, log }) {
       sources.apify = { ok: false, error: message };
       log(`  apify: ${message}`);
     }
+  }
+  if (timelines.status === 'fulfilled' && timelines.value) {
+    const { posts: found, answered, stats } = timelines.value;
+    add(found);
+    const missed = targets.filter((handle) => !answered.includes(handle));
+    state.timelines = rememberPolled(rememberPolled(state.timelines, missed, new Date(nowMs - 12 * HOUR).toISOString()), answered, new Date(nowMs).toISOString());
+    sources.timelines = { ok: stats.answered > 0, posts: found.length, ...stats, ...(stats.answered ? {} : { error: 'no timeline answered' }) };
+    log(`  timelines: ${stats.answered} of ${stats.asked} accounts answered, ${found.length} posts`);
+  } else if (timelines.status === 'rejected') {
+    sources.timelines = { ok: false, error: timelines.reason.message };
   }
   let records = [];
   if (trackers.status === 'fulfilled' && trackers.value) {
@@ -141,7 +155,7 @@ export async function main(argv = process.argv.slice(2)) {
   const pending = readJson('pending.json', { version: 2, candidates: {} });
 
   log('collect:');
-  const { posts, sources, records } = await collect(state, { nowMs: started, inputPosts, dryRun, log });
+  const { posts, sources, records } = await collect(state, { nowMs: started, inputPosts, dryRun, log, db, known, profiles });
   const maxAge = inputPosts ? Infinity : RECENT_MS;
   const offerSet = freshPosts(posts.filter(isOfferCandidate), state.seenPostIds, started, maxAge);
   const commitSet = freshPosts(posts.filter(commitCandidate), state.seenCommitPostIds, started, maxAge);

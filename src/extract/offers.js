@@ -31,6 +31,8 @@ const LOWER_LEVEL = /\b(?:d(?:iv(?:ision)?\.?\s*)?(?:2|3|ii|iii)|naia|njcaa|juco
 const COLLEGE_PLAYER = /@\w*juco\w*|\b(?:junior|community|jr\.?)\s+college\s+(?:\w+\s+){0,2}?(?:QB|RB|WR|TE|OT|OL|DL|DE|EDGE|LB|CB|DB|ATH|lineman|prospect)\b|\bjunior\s+college\b|\btransfer\s+portal\b|\bin\s+the\s+portal\b|\bgrad(?:uate)?\s+transfer\b|\bjuco\s*(?:bounce\s*back|product|prospect)?\b|\bfull\s+qualifier\b|\bbounce[\s-]?back\b/i;
 const NOT_AN_OFFER = /\bto\s+offer\b|\b(?:job|contract|trade|buyout)\s+offer\b|\boffer(?:s|ed)?\s+(?:\$|\d+(?:\.\d+)?\s*(?:million|billion)|free\b|great\b|unique\b|students\b|discounts?\b)/i;
 const ASPIRATION = /\b(?:looking|searching|waiting|hoping|praying|grinding|ready|trying|working)\s+(?:hard\s+)?(?:for|on|to\s+(?:get|earn|receive|land))\b[^.!?\n]{0,40}\boffers?\b|\b(?:need|needs|deserves?|wants?|would\s+love|dreaming\s+of)\b[^.!?\n]{0,30}\boffers?\b|\b(?:no|zero)\s+(?:d1\s+|college\s+|fbs\s+)?offers?\b|\bwithout\s+(?:an?\s+|any\s+)?offers?\b|\b(?:should|gotta|needs?\s+to|better)\b[^.!?\n]{0,30}\boffer\s+(?:him|her|this|that)\b|\boffer\s+(?:this\s+(?:kid|man|young\s+man|dude|guy)|him\s+now)\b|\boffer\s+would\s+be\b|\bwho(?:'s|\s+is)?\s+(?:going\s+to|gonna)\s+offer\b/i;
+const NOT_YET = /\b(?:hasn'?t|haven'?t|has\s+not|have\s+not|yet\s+to|not\s+yet)\b[^.!?\n]{0,40}\boffer|\bif\s+i\s+(?:received?|recieve|got|get|earned?)\b[^.!?\n]{0,40}\boffer/i;
+const DATED_EARLIER = /\boffer(?:ed|s)?\b[^.!?\n]{0,90}\b(?:back\s+)?in\s+(?:january|february|march|april|june|july|august)\b/i;
 const THROWBACK = /\bthrowback\b|\bon\s+this\s+day\b|\byears?\s+ago\b|\blast\s+(?:year|season|spring|summer|fall|winter)\b|\b(?:previously|already|formerly)\s+(?:had\s+)?offered\b/i;
 const COMMIT_EVENT = /\bde-?commit\w*\b|\b(?:committed|commits|commitment|pledged)\s+to\s+(?!the\s+(?:grind|process|work|game|journey)|getting|being|my\b)|\b(?:i'?m|i\s+am)\s+(?:100\s*%\s*)?committed\b|\bflipped\s+(?:to|from|my)\b|\bsigned\s+with\b|\b(?:national\s+)?signing\s+day\b/i;
 const RECAP = /\boffer\s*list\b|\bofferlist\b|\boffers\s*(?:so\s+far\s*)?[:\-–—]\s*[#@A-Z]|\boffers\s+include\b|\b(?:\d{1,3}\+?)\s+(?:total\s+|current\s+)?(?:(?:d1|division\s*(?:1|i|one)|fbs|college|p4|power\s*4|d-?1)\s+)?offers\b|\b(?:holds?|boasts?|has|have|with)\s+(?:\w+\s+){0,2}offers\s+(?:from|to|at)\b/i;
@@ -88,8 +90,8 @@ export function screenOffer(text) {
   if (!footballSign && (OTHER_SPORT_HANDLE.test(text) || OTHER_SPORT_ICON.test(text))) return 'other_sport';
   if (LOWER_LEVEL.test(text)) return 'lower_level';
   if (COLLEGE_PLAYER.test(text)) return 'college_or_transfer';
-  if (ASPIRATION.test(text)) return 'aspiration';
-  if (THROWBACK.test(text)) return 'old_news';
+  if (ASPIRATION.test(text) || NOT_YET.test(text)) return 'aspiration';
+  if (THROWBACK.test(text) || DATED_EARLIER.test(text)) return 'old_news';
   const fresh = FRESH.some((re) => re.test(text));
   if (NOT_AN_OFFER.test(text) && !(fresh && !HAS_TO_OFFER.test(text)) && !/\b(?:receive|received|earned)\b[^.!?\n]{0,60}\boffer\b/i.test(text)) return 'not_a_scholarship_offer';
   if (COMMIT_EVENT.test(text) && !(fresh && /\b(?:receive|received|recieved|earned)\b/i.test(text))) return 'commitment_post';
@@ -143,6 +145,10 @@ const bioLead = (bio) => {
 const NAME_NOISE = new Set(['this', 'the', 'yrs', 'old', 'offer', 'offered', 'has', 'is', 'from', 'class', 'football', 'recruit', 'prospect', 'commit',
   ...SCHOOLS.flatMap((s) => s.nickname.toLowerCase().split(' '))]);
 
+const NOT_A_PLAYER = /\b(?:coach|football|recruit(?:s|ing)?|sports|media|scout(?:ing)?|nation|report|network|academy|athletics|all[\s-]state|official)\b|^the\s/i;
+
+export const validPlayerName = (name) => !!name && !!nameKey(name) && !NOT_A_PLAYER.test(name);
+
 export function scrubName(name) {
   const words = [];
   for (const word of String(name || '').split(/\s+/).filter(Boolean)) {
@@ -170,7 +176,7 @@ function selfRecord(post, text, ctx, author, senior) {
   const bio = author.bio || null;
   const display = post.authorName || author.name || '';
   const name = known?.name || tidy(display) || tidy(author.name) || bioLead(bio) || nameFromHandle(post.authorHandle || post.author);
-  if (!name || !nameKey(name)) return { reason: 'player_name_unusable' };
+  if (!validPlayerName(name)) return { reason: 'player_name_unusable' };
   const info = parseBio([bio, display].filter(Boolean).join(' | '), senior - 1);
   const stated = explicitClass(text, senior);
   const fromBio = info.classYear ?? null;
@@ -230,7 +236,7 @@ function thirdRecord(post, text, ctx, senior) {
   const profile = tag ? profileOf(ctx, tag.handle) || null : null;
   if (tag && profile?.bio && authorKind(tag.handle, profile.name, profile.bio, known) === 'not high-school recruit') return { reason: 'college_or_transfer' };
   const name = ledger?.name || prose || (profile && tidy(profile.name)) || (tag?.name && tidy(tag.name)) || null;
-  if (!name || !nameKey(name)) return { reason: 'reporter_missing_player_name' };
+  if (!validPlayerName(name)) return { reason: 'reporter_missing_player_name' };
   const named = !ledger ? ctx.playerByName?.(name) || null : null;
   const info = profile?.bio ? parseBio([profile.bio, profile.name].filter(Boolean).join(' | '), senior - 1) : {};
   const inRange = (year) => year != null && year >= senior && year <= senior + 5;

@@ -127,3 +127,21 @@ assert.equal(twins.offers.length, 1);
 assert.equal(twins.offers[0].offeredAt, '2026-10-30T00:00:00Z');
 
 console.log('engine assertions passed');
+
+const coaches = { accounts: Object.fromEntries([['coachmac', 'georgia'], ['coachg', 'oklahoma-state'], ['coachluther', 'ucf'], ['ob_aztecs', 'san-diego-state']]
+  .map(([handle, fbsSchoolId]) => [handle, { handle, fbsSchoolId, affiliationType: 'coach', expiresAt: '2099-01-01T00:00:00Z' }])) };
+const withCoaches = { profile: () => null, affiliations: coaches };
+for (const text of [
+  'Blessed to receive a offer from el Camino college @Coachmac',
+  'Blessed to receive my second offer from @LEADPrepAcad. Thank you @CoachG',
+  'Great gameday, honored to receive an offer @LutherFootball @CoachLuther',
+  'blessed to receive a offer from east ms @CoachMac',
+]) assert.notEqual(run(text, {}, withCoaches).status, 'accepted', text);
+one(run('After a conversation with @OB_Aztecs I am blessed to receive another D1 offer!', {}, withCoaches), 'san-diego-state');
+one(run('Brother Rice 2028 WR was offered by Boston College and is visiting Penn State this weekend @PennStateFball'), 'boston-college');
+for (const text of [
+  'Notre Dame hasn’t offered him yet. If I received an offer from Notre Dame it would mean a lot',
+  '#Mizzou offered Class of 2028 CB Jordan Hall in June.',
+]) assert.notEqual(run(text).status, 'accepted', text);
+assert.notEqual(run('Blessed to receive an offer from @AlabamaFTBL', { authorName: 'Six Star Football', author: 'sixstar' }).records[0]?.player_name, 'Six Star Football');
+console.log('attribution guard assertions passed');

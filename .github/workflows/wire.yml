@@ -59,8 +59,9 @@ jobs:
           node scripts/fixture-run.mjs
           node scripts/engine-test.mjs
 
-      - name: is direct search available
+      - name: is direct search switched on
         id: lane
+        if: vars.OFFERWIRE_DIRECT_SEARCH == 'on'
         env:
           X_SESSIONS: ${{ secrets.X_SESSIONS }}
           X_AUTH_TOKEN: ${{ secrets.X_AUTH_TOKEN }}

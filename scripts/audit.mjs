@@ -8,11 +8,12 @@ const sum = (rows, pick) => rows.reduce((total, row) => total + (pick(row) || 0)
 const top = (counts, n = 14) => Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, n);
 const reasons = {};
 
-console.log('day         runs  apify  x-search  candidates  recorded  new  tracker-new  waiting  commits');
+console.log('day         runs  apify  timelines  x-search  candidates  recorded  new  tracker-new  waiting  commits');
 for (const file of files) {
   const rows = readNdjson(`audit/${file}`).filter((r) => r.offers);
   for (const row of rows) for (const [reason, n] of Object.entries(row.offers.reasons || {})) reasons[reason] = (reasons[reason] || 0) + n;
   console.log([file.slice(0, 10), String(rows.length).padStart(4), String(sum(rows, (r) => r.sources?.apify?.posts)).padStart(6),
+    String(sum(rows, (r) => r.sources?.timelines?.posts)).padStart(10),
     String(sum(rows, (r) => r.sources?.x?.posts)).padStart(9), String(sum(rows, (r) => r.offers.candidates)).padStart(11),
     String(sum(rows, (r) => r.offers.accepted)).padStart(9), String(sum(rows, (r) => r.offers.brandNew)).padStart(4),
     String(sum(rows, (r) => r.trackers?.newOffers)).padStart(12), String(rows.at(-1)?.offers.pending ?? 0).padStart(8),
