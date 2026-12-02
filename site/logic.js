@@ -114,3 +114,15 @@ export function lostCommits(events) {
   }
   return [...seen.values()];
 }
+
+export function trendScores(offers, { since, weight }) {
+  const out = new Map();
+  for (const row of offers) {
+    if (row.k === 'x' || row.t < since) continue;
+    const item = out.get(row.p) || { score: 0, rows: [] };
+    item.score += weight(row.s);
+    item.rows.push(row);
+    out.set(row.p, item);
+  }
+  return out;
+}

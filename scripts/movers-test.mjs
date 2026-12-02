@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { offerList, recapList } from '../src/extract/offer-list.js';
 import { statedCounts, noteStated } from '../src/stated.js';
 import { settledDate, markUndated, writtenRepost, recapMention, FEED } from '../src/dates.js';
-import { lateMovers, bestLevel } from '../site/logic.js';
+import { lateMovers, bestLevel, trendScores } from '../site/logic.js';
 import { buildBoard, eliteList } from '../src/board.js';
 import { fetchHistory } from '../src/collect/history.js';
 import { applyHistory, historyQueue, nextProgress, bioEvidence } from '../src/histories.js';
@@ -18,6 +18,7 @@ import { loadStaff } from '../src/resolve/staff.js';
 import { loadBios } from '../src/resolve/coachbio.js';
 import { byId } from '../src/resolve/schools.js';
 import { repairName } from '../src/resolve/names.js';
+import { fillHandles } from '../src/resolve/positions.js';
 import { mergeInto, fuzzyKey } from '../src/resolve/players.js';
 import { resolveOfferTarget } from '../src/resolve/attribution.js';
 
@@ -241,6 +242,11 @@ assert.equal(repeatDb.newEvents.length, 0);
 const flipBoard = buildBoard([], [{ id: 'p', name: 'P Q', classYear: 2027, position: 'QB' }], [mk('b', 'commit', 'baylor', '2026-12-01T20:34:14Z', { flipFrom: 'utsa' }), mk('c', 'decommit', 'utsa', '2026-12-01T20:35:41Z')], '2026-12-02T00:00:00Z');
 assert.deepEqual(flipBoard.commits.map((r) => r.m), ['c', 'd']);
 assert.equal(flipBoard.commits[0].t, flipBoard.commits[1].t);
+assert.deepEqual(flipBoard.offers.map((o) => o.s).sort(), ['baylor', 'utsa']);
+assert.ok(flipBoard.offers.every((o) => o.i === 1 && o.k === 'x' && !o.u));
+const withOffer = buildBoard([{ id: 'o9', playerId: 'p', playerName: 'P Q', schoolId: 'baylor', schoolName: 'Baylor', offeredAt: '2026-10-01T00:00:00Z', evidence: [{ postId: 'z', author: 'pq', postedAt: '2026-10-01T00:00:00Z', text: 'offer', attribution: { check: 'confirmed' } }] }], [{ id: 'p', name: 'P Q', classYear: 2027, position: 'QB' }], [mk('b', 'commit', 'baylor', '2026-12-01T20:34:14Z')], '2026-12-02T00:00:00Z');
+assert.equal(withOffer.offers.length, 1);
+assert.equal(withOffer.offers[0].i, undefined);
 const dir = parseProfileRecruiting(JSON.stringify({ CLASS_2027: [
   { id: 'abc1', name: 'Myles McDonald', pos: 'WR', socialTag: '@mylesmc', state: 'SC', commitment: 'South Carolina State', commitDate: '2026-06-01' },
   { id: 'abc2', name: 'Plain Open', pos: 'WR', socialTag: '@plainopen', state: 'SC' },
@@ -277,5 +283,16 @@ const shortened = openLedger([person('s1', 'Namajay Thompson', { position: 'WR',
 assert.equal(mergeDuplicates(shortened, [moveOf('s1', 'commit', 'nc-state', '2026-12-01T00:00:00Z'), moveOf('s2', 'commit', 'nc-state', '2026-12-01T01:00:00Z')]).length, 1);
 const unrelated = openLedger([person('v1', 'Jayden Smith', { position: 'WR', state: 'NC' }), person('v2', 'Jayden Smyth', { position: 'WR', state: 'NC' })], []);
 assert.equal(mergeDuplicates(unrelated, []).length, 0);
+const handleDb = [{ id: 'h1', name: 'Kane Morris', classYear: 2027, position: 'WR', aliases: [] }, { id: 'h2', name: 'Same Name', classYear: 2027, position: 'WR', aliases: [] }, { id: 'h3', name: 'Wrong Spot', classYear: 2027, position: 'QB', aliases: [] }, { id: 'h4', name: 'Has Handle', classYear: 2027, position: 'WR', handle: 'kept', aliases: [] }, { id: 'h5', name: 'Taken Handle', classYear: 2027, position: 'WR', aliases: [] }];
+const handleDirectory = [{ name: 'Kane Morris', classYear: 2027, position: 'WR', handle: 'kanemorris21' }, { name: 'Same Name', classYear: 2027, position: 'WR', handle: 'samename1' }, { name: 'Same Name', classYear: 2027, position: 'WR', handle: 'samename2' }, { name: 'Wrong Spot', classYear: 2027, position: 'CB', handle: 'wrongspot' }, { name: 'Has Handle', classYear: 2027, position: 'WR', handle: 'other' }, { name: 'Taken Handle', classYear: 2027, position: 'WR', handle: 'kept' }];
+assert.equal(fillHandles(handleDb, handleDirectory), 1);
+const twinsDb = [{ id: 'k1', name: 'Jordan Reed', classYear: 2027, position: 'WR', aliases: [] }, { id: 'k2', name: 'Jordan Reed', classYear: 2027, position: 'WR', aliases: [] }];
+assert.equal(fillHandles(twinsDb, [{ name: 'Jordan Reed', classYear: 2027, position: 'WR', handle: 'jordanreed' }]), 0);
+assert.deepEqual(handleDb.map((p) => p.handle), ['kanemorris21', undefined, undefined, 'kept', undefined]);
+const trend = trendScores([{ p: 1, s: 'a', t: 100 }, { p: 1, s: 'b', t: 90 }, { p: 2, s: 'a', t: 50 }, { p: 3, s: 'a', t: 100, k: 'x' }], { since: 60, weight: (school) => (school === 'a' ? 3 : 1) });
+assert.equal(trend.get(1).score, 4);
+assert.equal(trend.get(1).rows.length, 2);
+assert.equal(trend.get(2), undefined);
+assert.equal(trend.get(3), undefined);
 console.log('movers, history and date assertions passed');
 process.exit(0);

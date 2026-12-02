@@ -20,7 +20,7 @@ import { seniorClass } from './extract/offers.js';
 import { ingestOffers, hydrate, isOfferCandidate, playersNeedingProfiles, enrichPlayers } from './ingest.js';
 import { openLedger, upsert, mergeDuplicates, isVerified } from './ledger.js';
 import { settlePositions } from './resolve/coaches.js';
-import { fillPositions, fillListed } from './resolve/positions.js';
+import { fillPositions, fillListed, fillHandles } from './resolve/positions.js';
 import { SCHOOLS, HANDLES } from './resolve/schools.js';
 import { decorateOffers } from './resolve/tiers.js';
 import { buildAffiliations } from './resolve/affiliations.js';
@@ -285,6 +285,8 @@ export async function main(argv = process.argv.slice(2)) {
     log(`  offers removed (tagged coach belongs to a non-FBS program): ${swept.removed.map((o) => `${o.playerName} / ${o.schoolName}`).join(', ')}`);
   }
   pruneStaff(staff);
+  const handled = fillHandles(db.players, directory);
+  if (handled) log(`  handles: ${handled} players matched to a handle in the public directory`);
   const merged = mergeDuplicates(db, cdb.events);
   cdb.events = tidyEvents(cdb.events);
   if (merged.length) log(`  merged ${merged.length} duplicate player record(s)`);

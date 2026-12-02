@@ -75,7 +75,18 @@ export function buildBoard(offers, players, commits, generatedAt = new Date().to
       e: evidenceFor(row),
     })];
   }).sort((a, b) => b.t - a.t);
-  const offerRows = rows(offers, (row) => ({ u: !row.evidence.some((e) => e.attribution?.check === 'confirmed') }));
+  const offerKeys = new Set(offers.map((o) => `${o.playerId}|${o.schoolId}`));
+  const implied = [];
+  for (const event of commits) {
+    const key = `${event.playerId}|${event.schoolId}`;
+    if (offerKeys.has(key)) continue;
+    offerKeys.add(key);
+    implied.push({ playerId: event.playerId, schoolId: event.schoolId, offeredAt: event.at, evidence: event.evidence.map((item) => ({ ...item, dateKind: 'listed' })) });
+  }
+  const offerRows = [
+    ...rows(offers, (row) => ({ u: !row.evidence.some((e) => e.attribution?.check === 'confirmed') })),
+    ...rows(implied, () => ({ i: 1 })),
+  ].sort((a, b) => b.t - a.t);
   const commitRows = rows(commits, (row) => ({ m: KIND[row.kind], f: row.flipFrom }));
   for (const row of commitRows) {
     if (row.m !== 'd') continue;

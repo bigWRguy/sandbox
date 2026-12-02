@@ -36,6 +36,39 @@ export function fillPositions(players, rows, profiles = null, posts = new Map())
   return filled;
 }
 
+const FAMILY = { QB: 'QB', RB: 'RB', FB: 'RB', WR: 'WR', TE: 'TE', OL: 'OL', OT: 'OL', OG: 'OL', IOL: 'OL', C: 'OL', DL: 'DL', DT: 'DL', DE: 'DL', EDGE: 'DL', LB: 'LB', ILB: 'LB', OLB: 'LB', DB: 'DB', CB: 'DB', S: 'DB', SAF: 'DB', FS: 'DB', SS: 'DB' };
+
+export function fillHandles(players, directory = []) {
+  const taken = new Set(players.map((p) => p.handle).filter(Boolean));
+  const entries = new Map();
+  for (const entry of directory) {
+    const key = nameKey(entry.name);
+    if (!key) continue;
+    const full = key + '|' + entry.classYear;
+    entries.set(full, entries.has(full) ? null : entry);
+  }
+  const same = new Map();
+  for (const player of players) {
+    const key = nameKey(player.name) + '|' + player.classYear;
+    same.set(key, (same.get(key) || 0) + 1);
+  }
+  let filled = 0;
+  for (const player of players) {
+    if (player.handle || player.classYear == null) continue;
+    const key = nameKey(player.name) + '|' + player.classYear;
+    if (same.get(key) !== 1) continue;
+    const entry = entries.get(key);
+    if (!entry?.handle || taken.has(entry.handle)) continue;
+    const a = FAMILY[player.position];
+    const b = FAMILY[String(entry.position || '').toUpperCase()];
+    if (a && b && a !== b) continue;
+    player.handle = entry.handle;
+    taken.add(entry.handle);
+    filled++;
+  }
+  return filled;
+}
+
 export function fillListed(players, directory = []) {
   const handles = new Map();
   const names = new Map();
