@@ -137,10 +137,11 @@ select,#toggle{flex:1 1 calc(50% - 6px);min-width:0}
 </div>
 <div class="line" data-for="offers commits">
 <div class="chips" id="ranges" role="group" aria-label="Time range"></div>
+<label class="check" data-for="commits"><input type="checkbox" id="signings"> Show signings</label>
 <input type="hidden" id="range">
 </div>
 <div class="line" id="extra" hidden>
-<select id="kind" aria-label="Event type" data-for="commits"><option value="">Commits, decommits and signings</option><option value="c">Commits</option><option value="d">Decommits</option><option value="s">Signed</option></select>
+<select id="kind" aria-label="Event type" data-for="commits"><option value="">Commits and decommits</option><option value="c">Commits</option><option value="d">Decommits</option><option value="s">Signed</option></select>
 <select id="status" aria-label="Status" data-for="players"><option value="">Any status</option><option value="unsigned">Unsigned</option><option value="open">Open</option><option value="committed">Committed</option><option value="signed">Signed</option></select>
 <select id="sort" aria-label="Sort" data-for="players"><option value="recent">Latest change first</option><option value="total">Most offers</option><option value="p4">Most Power 4 offers</option><option value="name">Name</option></select>
 <select id="conf" aria-label="Conference"></select>

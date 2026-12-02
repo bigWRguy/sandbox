@@ -109,7 +109,7 @@ const isCurrent = (row) => {
   return (s.state === 'committed' || s.state === 'signed') && s.school === row.s && s.at === row.t * 1000;
 };
 
-const filters = () => ({ ...Object.fromEntries(FILTERS.map((id) => [id, $(id).value])), current: $('current').checked });
+const filters = () => ({ ...Object.fromEntries(FILTERS.map((id) => [id, $(id).value])), current: $('current').checked, signings: $('signings').checked });
 
 function playerMatches(i, f, { schools = true } = {}) {
   const p = board.players[i];
@@ -187,7 +187,7 @@ function offersView(f) {
 function commitsView(f) {
   const cutoff = f.range ? Date.now() / 1000 - Number(f.range) * 3600 : 0;
   const scoped = board.commits.filter((r) => r.k !== 'x' && playerMatches(r.p, f, { schools: false }) && (!f.school || r.s === f.school) && (!f.conf || conference(r.s) === f.conf));
-  const rows = scoped.filter((r) => !f.kind || r.m === f.kind).filter((r) => !f.current || isCurrent(r)).filter((r) => !cutoff || r.t >= cutoff).sort((a, b) => b.t - a.t);
+  const rows = scoped.filter((r) => !f.kind || r.m === f.kind).filter((r) => f.signings || f.kind === 's' || r.m !== 's').filter((r) => !f.current || isCurrent(r)).filter((r) => !cutoff || r.t >= cutoff).sort((a, b) => b.t - a.t);
   const people = new Set(rows.map((r) => r.p)).size;
   const csv = [['Player', 'Handle', 'Class', 'Position', 'State', 'Event', 'School', 'Flip from', 'Date', 'Date source', 'Source'],
     ...rows.map((r) => { const p = board.players[r.p]; const c = csvRow(r, p); return [...c.slice(0, 5), LABEL[r.m], c[5], r.f ? schoolName(r.f) : '', ...c.slice(6)]; })];
@@ -253,7 +253,7 @@ function render() {
   $('summary').innerHTML = out.summary;
   $('more').hidden = out.total <= shown;
   const base = defaults();
-  $('clear').hidden = !(FILTERS.some((id) => $(id).value !== base[id]) || f.current);
+  $('clear').hidden = !(FILTERS.some((id) => $(id).value !== base[id]) || f.current || f.signings);
   for (const id of FILTERS) $(id).classList.toggle('set', $(id).value !== base[id]);
   for (const el of document.querySelectorAll('[data-for]')) el.hidden = !el.dataset.for.split(' ').includes(view);
   for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', b.dataset.view === view);
@@ -339,6 +339,7 @@ function save() {
   if (view !== 'offers') params.set('view', view);
   for (const id of FILTERS) if ($(id).value !== base[id]) params.set(id, $(id).value);
   if ($('current').checked) params.set('current', '1');
+  if ($('signings').checked) params.set('signings', '1');
   if (open) params.set('player', open);
   const text = params.toString();
   try { history.replaceState(null, '', text ? '#' + text : location.pathname + location.search); } catch {}
@@ -354,6 +355,7 @@ function restore() {
     if ($(id).tagName === 'SELECT' && $(id).value !== value) $(id).value = base[id];
   }
   $('current').checked = params.get('current') === '1';
+  $('signings').checked = params.get('signings') === '1';
   if (['conf', 'state', 'level', 'current', 'kind', 'status', 'sort'].some((id) => params.get(id))) more(true);
   const wanted = params.get('player');
   if (wanted) {
@@ -419,10 +421,11 @@ async function load() {
 const reset = () => { shown = PAGE; render(); };
 for (const id of FILTERS) $(id).addEventListener(id === 'q' ? 'input' : 'change', reset);
 $('current').addEventListener('change', reset);
+$('signings').addEventListener('change', reset);
 $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { view = b.dataset.view; open = null; reset(); } });
 $('ranges').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { $('range').value = b.dataset.range; reset(); } });
 $('toggle').addEventListener('click', () => more($('extra').hidden));
-$('clear').addEventListener('click', () => { const base = defaults(); for (const id of FILTERS) $(id).value = base[id]; $('current').checked = false; reset(); });
+$('clear').addEventListener('click', () => { const base = defaults(); for (const id of FILTERS) $(id).value = base[id]; $('current').checked = false; $('signings').checked = false; reset(); });
 $('more').addEventListener('click', () => { shown += PAGE; render(); });
 $('export').addEventListener('click', download);
 document.addEventListener('click', (e) => {
