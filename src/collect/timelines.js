@@ -64,7 +64,7 @@ export function timelineTargets({ offers, players, known, polled = {}, nowMs = D
     ...signing.players.filter((h) => due(h, 8 * 3600e3)).sort(oldestFirst).slice(0, 60),
   ] : [];
   const taken = new Set([...first, ...urgent, ...reporters]);
-  const active = players.filter((p) => p.handle && latest.has(p.id) && !taken.has(p.handle) && due(p.handle, PLAYER_REFRESH))
+  const active = players.filter((p) => p.handle && p.identity?.status !== 'review' && latest.has(p.id) && !taken.has(p.handle) && due(p.handle, PLAYER_REFRESH))
     .sort((a, b) => oldestFirst(a.handle, b.handle) || latest.get(b.id) - latest.get(a.id))
     .slice(0, signing ? recruits / 2 : recruits).map((p) => p.handle);
   return [...new Set([...first, ...urgent, ...reporters, ...active])];

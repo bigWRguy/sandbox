@@ -23,6 +23,12 @@ import { offerList } from '../src/extract/offer-list.js';
 
 const write = process.argv.includes('--write');
 const observedAt = new Date().toISOString();
+const TRACKER_VIA = new Set(['public recruiting feed', 'profile-recruiting', 'on3-rivals', '247sports']);
+const stripCheck = (item) => {
+  const attribution = { ...(item.attribution || {}) };
+  delete attribution.check;
+  return { ...item, attribution };
+};
 const removed = readJson('removed.json', { blocked: [], offers: [], players: [], commits: [] });
 const db = openLedger(readJson('players.json', []), readJson('offers.json', []), removed.blocked, removed.offers);
 const cdb = newCommitDb(readJson('commits.json', []));
@@ -71,7 +77,10 @@ for (const offer of db.offers) {
   let contradicted = false;
   let track = false;
   for (const item of offer.evidence) {
-    if (item.via === 'public recruiting feed' || item.attribution?.reviewed) { evidence.push(item); continue; }
+    if (TRACKER_VIA.has(item.via) || item.attribution?.reviewed) {
+      evidence.push(TRACKER_VIA.has(item.via) ? stripCheck(item) : item);
+      continue;
+    }
     if (trackOffer(fullText(item))) { track = true; continue; }
     if (item.attribution?.schoolEvidenceType === 'offer_list') {
       if (offerList(fullText(item), player || {}, { bio: item.via === 'bio' }).includes(offer.schoolId)) evidence.push(item); else contradicted = true;
@@ -132,7 +141,10 @@ for (const event of cdb.events) {
   const evidence = [];
   for (const item of event.evidence) {
     if (/^\s*RT @/.test(item.text || '')) continue;
-    if (item.via === 'public recruiting feed' || flip || item.attribution?.schoolEvidenceType === 'official_account') { evidence.push(item); continue; }
+    if (TRACKER_VIA.has(item.via) || flip || item.attribution?.schoolEvidenceType === 'official_account') {
+      evidence.push(TRACKER_VIA.has(item.via) ? stripCheck(item) : item);
+      continue;
+    }
     const result = verifySchool(fullText(item), event.schoolId, 'commit');
     if (result) evidence.push({ ...item, attribution: { ...item.attribution, check: result.check } });
   }
@@ -150,7 +162,7 @@ const usable = (name) => name && validPlayerName(name) && !looksLikePlace(name);
 const fromPosts = (rows) => {
   for (const row of rows) {
     for (const item of row.evidence) {
-      if (item.via === 'public recruiting feed') continue;
+      if (TRACKER_VIA.has(item.via)) continue;
       const name = reportedPlayer(fullText(item));
       if (name && usable(repairName(name))) return repairName(name);
     }

@@ -27,7 +27,7 @@ export function ledgerLookups(db) {
     if (list !== db.players) { list = db.players; seen = 0; handles = new Map(); names = new Map(); }
     for (; seen < list.length; seen++) {
       const p = list[seen];
-      if (p.handle) handles.set(p.handle, p);
+      if (p.handle && p.identity?.status !== 'review') handles.set(p.handle, p);
       const key = nameKey(p.name);
       if (key) names.set(key, names.has(key) ? null : p);
     }
@@ -136,7 +136,7 @@ export function playersNeedingProfiles(db, profiles, limit) {
     if (!latest.has(o.playerId) || at > latest.get(o.playerId)) latest.set(o.playerId, at);
   }
   return db.players
-    .filter((p) => p.handle && !p.profileCheckedAt && cachedProfile(profiles, p.handle) !== null)
+    .filter((p) => p.handle && p.identity?.status !== 'review' && !p.profileCheckedAt && cachedProfile(profiles, p.handle) !== null)
     .sort((a, b) => String(latest.get(b.id) || '').localeCompare(String(latest.get(a.id) || '')))
     .slice(0, limit)
     .map((p) => p.handle);
@@ -169,7 +169,7 @@ export function applyProfile(player, profile, nowIso = new Date().toISOString())
 export function enrichPlayers(db, profiles, nowIso = new Date().toISOString()) {
   const stats = { checked: 0, filled: 0, classChanged: 0 };
   for (const player of db.players) {
-    if (!player.handle) continue;
+    if (!player.handle || player.identity?.status === 'review') continue;
     const profile = cachedProfile(profiles, player.handle);
     if (!profile?.bio || player.profileCheckedAt === profile.at) continue;
     const changes = applyProfile(player, profile, nowIso);

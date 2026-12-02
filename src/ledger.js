@@ -13,7 +13,8 @@ export const blockKeys = (name, handle, schoolId) => [
 
 export const isVerified = (row) => (row.evidence || []).some((e) => e.attribution?.check === 'confirmed');
 
-export const listedOnly = (row) => (row.evidence || []).every((e) => e.via === 'public recruiting feed');
+const TRACKER_VIA = new Set(['public recruiting feed', 'profile-recruiting', 'on3-rivals', '247sports']);
+export const listedOnly = (row) => (row.evidence || []).every((e) => TRACKER_VIA.has(e.via));
 
 export function block(db, name, handle, schoolId) {
   const keys = blockKeys(name, handle, schoolId);

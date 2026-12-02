@@ -6,6 +6,7 @@ import { offerSpan, resolveOfferTarget } from '../src/resolve/attribution.js';
 
 const offers = JSON.parse(fs.readFileSync(path.join(DATA, 'offers.json'), 'utf8'));
 const showPairs = process.argv.includes('--pairs');
+const TRACKER_VIA = new Set(['public recruiting feed', 'profile-recruiting', 'on3-rivals', '247sports']);
 
 function writtenTarget(text) {
   const span = offerSpan(text);
@@ -27,7 +28,7 @@ const pairs = new Map();
 let noEvidence = 0;
 
 for (const o of offers) {
-  const ev = (o.evidence || [])[0];
+  const ev = (o.evidence || []).find((item) => item?.text && !TRACKER_VIA.has(item.via));
   if (!ev?.text) { noEvidence++; continue; }
   const text = decodeEntities(ev.text);
   const school = byId.get(o.schoolId);

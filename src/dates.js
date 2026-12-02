@@ -2,6 +2,7 @@ import { findSchools, HANDLES } from './resolve/schools.js';
 
 const DAY = 864e5;
 export const FEED = 'public recruiting feed';
+const TRACKER = new Set([FEED, 'profile-recruiting', '247sports', 'on3-rivals']);
 const RECAP_PHRASE = /\b(?:holds?|holding|boasts?|currently\s+(?:has|have))\s+(?:(?:an?|other|additional|several|multiple|more|\d+\+?|d-?1|fbs|college|p4|power\s*4)\s+){0,4}offers?\s+(?:from|at|including)\b|\b(?:additional|other)\s+offers?\b|\boffers\s+(?:also\s+)?include\b/i;
 
 export function recapMention(text, schoolId) {
@@ -18,11 +19,11 @@ export function settledDate(row) {
   const listed = evidence.find((e) => e.dateKind === 'listed');
   let dated = evidence.find((e) => e.dateKind !== 'listed');
   if (!dated || (listed && Date.parse(dated.postedAt) - Date.parse(listed.postedAt) > DAY)) return { at: (listed || evidence[0]).postedAt, kind: 'unknown' };
-  if (dated.via === FEED) {
+  if (TRACKER.has(dated.via)) {
     const start = Date.parse(dated.postedAt);
-    dated = evidence.find((e) => e.via !== FEED && e.dateKind !== 'listed' && Date.parse(e.postedAt) - start <= 3 * DAY) || dated;
+    dated = evidence.find((e) => !TRACKER.has(e.via) && e.dateKind !== 'listed' && Date.parse(e.postedAt) - start <= 3 * DAY) || dated;
   }
-  return { at: dated.postedAt, kind: dated.via === FEED ? 'tracker' : 'post' };
+  return { at: dated.postedAt, kind: TRACKER.has(dated.via) ? 'tracker' : 'post' };
 }
 
 const WRITTEN = /\b(?:official|written)\s+(?:(?:d-?1|division\s*(?:1|i|one)|fbs|full|scholarship|football|athletics?)\s+){0,2}(?:offer|scholarship)\b|\boffer\s+letter\b/i;

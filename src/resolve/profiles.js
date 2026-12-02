@@ -2,9 +2,11 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const SOURCES = [
   { base: 'https://api.fxtwitter.com/', read: (body) => body?.user && {
-    handle: body.user.screen_name, name: body.user.name, bio: body.user.description, location: body.user.location, followers: body.user.followers } },
+    id: body.user.id, handle: body.user.screen_name, name: body.user.name, bio: body.user.description,
+    location: body.user.location, followers: body.user.followers, joined: body.user.joined } },
   { base: 'https://api.vxtwitter.com/', read: (body) => body?.screen_name && {
-    handle: body.screen_name, name: body.name, bio: body.description, location: body.location, followers: body.followers_count } },
+    id: body.id, handle: body.screen_name, name: body.name, bio: body.description,
+    location: body.location, followers: body.followers_count } },
 ];
 const DAY = 864e5;
 const FOUND_TTL = 45 * DAY;
@@ -39,8 +41,22 @@ export function rememberProfile(cache, handle, found, nowIso = new Date().toISOS
     return null;
   }
   const bio = String(found.bio || '').replace(/\s+/g, ' ').trim() || null;
-  cache.handles[key] = { at: nowIso, name: found.name || null, bio, location: found.location || null, followers: found.followers ?? null };
+  const id = found.id && /^\d+$/.test(String(found.id)) ? String(found.id) : null;
+  cache.handles[key] = {
+    at: nowIso, id, name: found.name || null, bio, location: found.location || null,
+    followers: found.followers ?? null, ...(found.joined ? { joined: String(found.joined) } : {}),
+  };
   return cache.handles[key];
+}
+
+export async function lookupProfile(cache, handle, { fetchImpl = fetch, nowIso = new Date().toISOString(), force = false } = {}) {
+  const key = String(handle || '').toLowerCase();
+  if (!/^[a-z0-9_]{1,15}$/.test(key)) return { found: null, answered: false, cached: false };
+  const previous = force ? undefined : cachedProfile(cache, key);
+  if (previous !== undefined) return { found: previous, answered: true, cached: true };
+  const { found, answered } = await readOne(key, fetchImpl);
+  const stored = rememberProfile(cache, key, found, nowIso);
+  return { found: stored, answered, cached: false };
 }
 
 async function readOne(handle, fetchImpl) {
