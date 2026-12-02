@@ -3,10 +3,8 @@ import { statusOf, lateMovers, bestLevel, byPlayer } from './logic.js';
 const BASE = ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://raw.githubusercontent.com/bigWRguy/sandbox/main/site/';
 const PAGE = 100;
 const DAY = 864e5;
-const VISIT_GAP = 30 * 60e3;
 const FANTASY = ['QB', 'RB', 'FB', 'WR', 'TE', 'ATH'];
 const GROUPS = { fantasy: FANTASY, QB: ['QB'], RB: ['RB', 'FB'], WR: ['WR'], TE: ['TE'], ATH: ['ATH'], 'Offensive line': ['OL', 'OT', 'OG', 'IOL', 'C', 'OC', 'LT', 'RT', 'LG', 'RG'], 'Defensive tackle': ['DL', 'DT'], Edge: ['DE', 'EDGE'], LB: ['LB', 'OLB', 'ILB'], 'Defensive back': ['DB', 'CB', 'S', 'SAF'], 'Kicker, punter, snapper': ['K', 'P', 'LS'] };
-const COLORS = { SEC: '#e8a13a', B1G: '#4c8fe8', ACC: '#e0605c', B12: '#3dbb74', AAC: '#a173dc', MW: '#d964a8', SBC: '#3aaecb', CUSA: '#c7a52f', MAC: '#38bda6', PAC: '#6f8bd0' };
 const KINDS = { c: 'commit', d: 'decommit', s: 'signed' };
 const LABEL = { o: 'Offer', c: 'Commit', d: 'Decommit', s: 'Signed' };
 const TONE = { o: '', c: 'good', d: 'bad', s: 'best' };
@@ -25,8 +23,6 @@ let view = 'movers';
 let shown = PAGE;
 let open = null;
 let table = [];
-let stars = store.get('ow.stars', {});
-let visit = store.get('ow.visit', null);
 
 const senior = () => {
   const made = new Date(board.generatedAt);
@@ -62,7 +58,7 @@ const sourceLink = (item) => {
 
 const schoolName = (id) => board.schools[id]?.[0] || id;
 const tier = (id) => board.schools[id]?.[2] || '';
-const schoolTag = (id) => '<b style="color:' + (COLORS[board.schools[id]?.[1]] || 'inherit') + '">' + esc(schoolName(id)) + '</b>';
+const schoolTag = (id) => '<b class="s ' + (elite().has(id) ? 'elite' : tier(id) === 'P4' ? 'p4' : 'g5') + '">' + esc(schoolName(id)) + '</b>';
 const playerKey = (p) => p.h || p.id;
 const size = (p) => [p.ht, p.wt].filter(Boolean).join(' ');
 const hometown = (p) => [p.hs, p.st].filter(Boolean).join(', ');
@@ -99,15 +95,12 @@ const statusPill = (i) => {
   const s = statusFor(i);
   if (s.state === 'signed') return '<span class="pill best">SIGNED ' + esc(schoolName(s.school)) + '</span>';
   if (s.state === 'committed') return '<span class="pill good">COMMITTED ' + esc(schoolName(s.school)) + '</span>';
-  return '<span class="pill">OPEN</span>';
+  const outside = board.players[i].oc;
+  return outside ? '<span class="pill" title="Committed to a school outside FBS">COMMITTED ' + esc(outside[0]).toUpperCase() + ' (NOT FBS)</span>' : '<span class="pill">OPEN</span>';
 };
 const levelPill = (i) => {
   const value = level(i);
   return value && value !== 'Group of 5 or lower' ? '<span class="pill ' + (value === 'Elite' ? 'warn' : '') + '">' + value.toUpperCase() + '</span>' : '';
-};
-const star = (i) => {
-  const on = !!stars[playerKey(board.players[i])];
-  return '<button class="star' + (on ? ' on' : '') + '" data-star="' + i + '" aria-pressed="' + on + '" aria-label="Star ' + esc(board.players[i].n) + '">' + (on ? '★' : '☆') + '</button>';
 };
 
 const filters = () => Object.fromEntries([...FILTERS.map((id) => [id, $(id).value]), ['all', $('all').checked]]);
@@ -131,12 +124,12 @@ function playerMatches(i, f, { schools = true } = {}) {
 
 function reasonText(reason) {
   const on = ' · ' + shortDate(reason.at / 1000);
-  if (reason.type === 'elite') return 'First elite offer on record: ' + schoolTag(reason.school) + on;
-  if (reason.type === 'p4') return 'First Power 4 offer on record: ' + schoolTag(reason.school) + on;
-  if (reason.type === 'decommit') return '<span class="bad">Decommitted</span> from ' + schoolTag(reason.school) + on;
+  if (reason.type === 'elite') return '<span class="tag gold">FIRST ELITE OFFER</span>' + schoolTag(reason.school) + on;
+  if (reason.type === 'p4') return '<span class="tag violet">FIRST POWER 4 OFFER</span>' + schoolTag(reason.school) + on;
+  if (reason.type === 'decommit') return '<span class="tag red">DECOMMITTED</span>from ' + schoolTag(reason.school) + on;
   if (reason.type === 'opening') {
     const other = board.players[reason.who];
-    return 'Opening: ' + schoolTag(reason.school) + ' lost ' + esc(other.p || '') + ' <a href="#" data-p="' + reason.who + '">' + esc(other.n) + '</a> (' + esc(reason.how === 'decommit' ? 'decommitted' : reason.how) + ')' + on;
+    return '<span class="tag">OPENING</span>' + schoolTag(reason.school) + ' lost ' + esc(other.p || '') + ' <a href="#" data-p="' + reason.who + '">' + esc(other.n) + '</a> (' + esc(reason.how === 'decommit' ? 'decommitted' : reason.how) + ')' + on;
   }
   return '';
 }
@@ -146,11 +139,12 @@ function moverRow(row) {
   const fresh = offersOf(row.id).filter((o) => !o.u && o.k !== 'x' && o.t * 1000 >= Date.now() - Number($('days').value) * DAY);
   const lines = [];
   for (const type of ['decommit', 'elite', 'p4']) for (const r of row.reasons.filter((x) => x.type === type)) lines.push(reasonText(r));
-  if (fresh.length) lines.push(plural(fresh.length, 'new offer') + ': ' + fresh.map((o) => schoolTag(o.s) + ' <span class="dim">' + esc(dated(o)) + '</span>').join(', '));
+  if (fresh.length) lines.push('<span class="tag blue">' + (fresh.length === 1 ? 'NEW OFFER' : fresh.length + ' NEW OFFERS') + '</span>' + fresh.map((o) => schoolTag(o.s) + ' <span class="dim">' + esc(dated(o)) + '</span>').join(', '));
   const openings = row.reasons.filter((x) => x.type === 'opening').sort((a, b) => b.at - a.at);
   for (const r of openings.slice(0, 2)) lines.push(reasonText(r));
   if (openings.length > 2) lines.push('<span class="dim">' + plural(openings.length - 2, 'more opening') + '</span>');
-  return '<div class="row" data-p="' + row.id + '">' + star(row.id) + '<div class="body"><div class="top"><button class="name" data-p="' + row.id + '">' + esc(p.n) + '</button>' + statusPill(row.id) + levelPill(row.id) + '</div>'
+  const accent = row.reasons.some((x) => x.type === 'decommit') ? 'a-red' : row.reasons.some((x) => x.type === 'elite') ? 'a-gold' : row.reasons.some((x) => x.type === 'p4') ? 'a-violet' : fresh.length ? 'a-blue' : '';
+  return '<div class="row ' + accent + '" data-p="' + row.id + '"><div class="body"><div class="top"><button class="name" data-p="' + row.id + '">' + esc(p.n) + '</button>' + statusPill(row.id) + levelPill(row.id) + '</div>'
     + '<div class="meta">' + meta(p) + ' · ' + plural(offersOf(row.id).length, 'offer') + ' on record' + (p.sn && p.sn[0] > offersOf(row.id).length ? ', player says ' + p.sn[0] : '') + '</div><ul>' + lines.map((l) => '<li>' + l + '</li>').join('') + '</ul>'
     + (row.undated ? '<div class="meta">' + plural(row.undated, 'offer') + ' with no known date not counted as new</div>' : '') + '</div></div>';
 }
@@ -197,7 +191,7 @@ function feed(f) {
     const p = board.players[row.p];
     const label = new Date(row.t * 1000).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
     if (label !== day) { html += (day ? '</div>' : '') + '<h2 class="day">' + esc(label) + '</h2><div class="list">'; day = label; }
-    html += '<div class="row" data-p="' + row.p + '">' + star(row.p) + '<div class="body"><div class="top"><button class="name" data-p="' + row.p + '">' + esc(p.n) + '</button><span class="pill ' + TONE[row.m] + '">' + LABEL[row.m].toUpperCase() + '</span>' + schoolTag(row.s)
+    html += '<div class="row" data-p="' + row.p + '"><div class="body"><div class="top"><button class="name" data-p="' + row.p + '">' + esc(p.n) + '</button><span class="pill ' + TONE[row.m] + '">' + LABEL[row.m].toUpperCase() + '</span>' + schoolTag(row.s)
       + (row.f ? '<span class="dim">from ' + esc(schoolName(row.f)) + '</span>' : '') + (row.u ? '<span class="pill warn">UNCONFIRMED</span>' : '') + '</div>'
       + '<div class="meta">' + meta(p) + ' · ' + esc(row.k === 'x' ? 'date unknown, listed by this day' : row.k === 'r' ? 'tracker date' : ago(row.t) + ' ago') + ' · ' + (row.e || []).slice(0, 1).map(sourceLink).join('') + '</div></div></div>';
   }
@@ -217,7 +211,7 @@ function playerRow(i) {
   const ranked = [...list].sort((a, b) => elite().has(b.s) - elite().has(a.s) || (tier(b.s) === 'P4') - (tier(a.s) === 'P4') || b.t - a.t);
   const chips = ranked.slice(0, 8).map((o) => '<span class="chip">' + schoolTag(o.s) + '</span>').join('') + (list.length > 8 ? '<span class="chip">+' + (list.length - 8) + '</span>' : '');
   const latest = latestOf(i);
-  return '<div class="row" data-p="' + i + '">' + star(i) + '<div class="body"><div class="top"><button class="name" data-p="' + i + '">' + esc(p.n) + '</button>' + statusPill(i) + levelPill(i) + '</div>'
+  return '<div class="row" data-p="' + i + '"><div class="body"><div class="top"><button class="name" data-p="' + i + '">' + esc(p.n) + '</button>' + statusPill(i) + levelPill(i) + '</div>'
     + '<div class="meta">' + meta(p) + ' · ' + plural(list.length, 'offer') + ' on record, ' + list.filter((o) => tier(o.s) === 'P4').length + ' Power 4' + (p.sn ? ' · says ' + p.sn[0] : '') + (latest ? ' · latest ' + ago(latest) + ' ago' : '') + '</div><div class="chips">' + chips + '</div></div></div>';
 }
 
@@ -236,62 +230,8 @@ function players(f) {
 }
 
 const eventsOf = (i) => [...offersOf(i).map((o) => ({ ...o, m: 'o' })), ...model.own.get(i).commits];
-const eventKey = (row) => row.m + ':' + row.s + (row.m === 'o' ? '' : ':' + new Date(row.t * 1000).toISOString().slice(0, 10));
-const rawEvents = (i) => [...model.own.get(i).offers.map((o) => ({ ...o, m: 'o' })), ...model.own.get(i).commits];
 
-function openVisit() {
-  const now = Date.now();
-  const fresh = !visit || now - visit.at > VISIT_GAP;
-  if (fresh) {
-    const since = visit?.at || now;
-    for (const entry of Object.values(stars)) entry.base = entry.now || entry.base || [];
-    visit = { at: now, since };
-  }
-  visit.at = now;
-  store.set('ow.visit', visit);
-}
-
-function track() {
-  for (const [key, entry] of Object.entries(stars)) {
-    const i = model.keys.get(key);
-    if (i == null) continue;
-    entry.now = rawEvents(i).map(eventKey);
-    entry.base ||= entry.now;
-  }
-  store.set('ow.stars', stars);
-}
-
-function news(i) {
-  const entry = stars[playerKey(board.players[i])];
-  if (!entry) return { fresh: [], late: [] };
-  const seen = new Set(entry.base || []);
-  const added = rawEvents(i).filter((row) => !seen.has(eventKey(row)) && visible(row)).sort((a, b) => b.t - a.t);
-  const recent = (row) => row.k !== 'x' && row.t * 1000 >= (visit?.since || Date.now()) - 2 * DAY;
-  return { fresh: added.filter(recent), late: added.filter((row) => !recent(row)) };
-}
-
-const newsCount = () => Object.keys(stars).reduce((n, key) => { const i = model.keys.get(key); return n + (i == null ? 0 : news(i).fresh.length); }, 0);
-
-function starred() {
-  const ids = Object.keys(stars).map((key) => model.keys.get(key)).filter((i) => i != null);
-  const unique = [...new Set(ids)];
-  unique.sort((a, b) => news(b).fresh.length - news(a).fresh.length || latestOf(b) - latestOf(a));
-  const item = (row) => '<li><span class="pill ' + TONE[row.m] + '">' + LABEL[row.m].toUpperCase() + '</span> ' + schoolTag(row.s) + ' <span class="dim">' + esc(dated(row)) + '</span></li>';
-  const html = unique.map((i) => {
-    const { fresh, late } = news(i);
-    const p = board.players[i];
-    return '<div class="row" data-p="' + i + '">' + star(i) + '<div class="body"><div class="top"><button class="name" data-p="' + i + '">' + esc(p.n) + '</button>' + statusPill(i) + levelPill(i) + '</div><div class="meta">' + meta(p) + '</div>'
-      + (fresh.length ? '<div class="since">New since your last visit</div><ul>' + fresh.map(item).join('') + '</ul>' : '')
-      + (late.length ? '<div class="since dim">Older, added to the data since your last visit</div><ul>' + late.map(item).join('') + '</ul>' : '')
-      + (!fresh.length && !late.length ? '<div class="meta">Nothing new since your last visit</div>' : '') + '</div></div>';
-  }).join('');
-  const csv = [['Player', 'Handle', 'Class', 'Position', 'Status', 'New since last visit'],
-    ...unique.map((i) => { const p = board.players[i]; return [p.n, p.h ? '@' + p.h : '', p.c, p.p, statusFor(i).state, news(i).fresh.map((r) => LABEL[r.m] + ' ' + schoolName(r.s)).join('; ')]; })];
-  return { html: unique.length ? '<div class="list gap">' + html + '</div>' : '', total: unique.length, csv, empty: 'Tap ☆ on any player to follow them here. Stars are kept in this browser.',
-    summary: '<b>' + unique.length + '</b> starred' + (unique.length ? ' · <button class="btn small" id="seen">Mark all seen</button>' : '') };
-}
-
-const VIEWS = { movers, feed, players, starred };
+const VIEWS = { movers, feed, players };
 
 function render() {
   if (!board) return;
@@ -306,9 +246,7 @@ function render() {
   for (const id of FILTERS) $(id).classList.toggle('set', $(id).value !== base[id]);
   for (const el of document.querySelectorAll('[data-for]')) el.hidden = !el.dataset.for.split(' ').includes(view);
   for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', b.dataset.view === view);
-  const count = newsCount();
-  $('badge').textContent = count ? String(count) : '';
-  $('badge').hidden = !count;
+  placeDetail();
   save();
 }
 
@@ -325,10 +263,8 @@ function timeline(i) {
   }).join('');
 }
 
-function showPlayer(i) {
+function detailHtml(i) {
   const p = board.players[i];
-  if (!p) return close();
-  open = playerKey(p);
   const list = offersOf(i);
   const sure = model.own.get(i).offers.filter((o) => !o.u).length;
   const loose = model.own.get(i).offers.length - sure;
@@ -336,50 +272,51 @@ function showPlayer(i) {
   const said = (value) => (value ? value[0] + ({ d1: ' Division I', fbs: ' FBS', p4: ' Power 4' }[value[1]] || '') + ' offers (' + shortDate(value[2]) + (link({ u: value[3] }) || value[3]?.includes('/status/') ? ' <a href="' + esc(value[3]) + '" target="_blank" rel="noopener">source ↗</a>' : '') + ')' : '');
   const status = statusFor(i);
   const facts = [['Position', p.p ? p.p + (p.pc ? ' (from coaches tagged)' : '') : 'Not listed'], ['Class', p.c], ['Size', size(p)], ['High school', p.hs], ['State', p.st],
-    ['Status', status.state === 'open' ? 'Open' : (status.state === 'signed' ? 'Signed with ' : 'Committed to ') + schoolName(status.school)], ['Best offer level', level(i) || 'No offer on record'], ['GPA', p.g]]
+    ['Status', status.state === 'open' ? (p.oc ? 'Committed to ' + p.oc[0] + ' (not FBS)' : 'Open') : (status.state === 'signed' ? 'Signed with ' : 'Committed to ') + schoolName(status.school)], ['Best offer level', level(i) || 'No offer on record'], ['GPA', p.g]]
     .filter(([, v]) => v).map(([k, v]) => '<div class="fact"><span>' + k + '</span>' + esc(v) + '</div>').join('');
-  $('panel').innerHTML = '<button class="btn close" id="close">Close</button><h2>' + star(i) + ' ' + esc(p.n) + '</h2><div class="actions">'
-    + '<button class="btn small" id="copy">Copy link</button>' + (p.h ? '<a href="https://x.com/' + encodeURIComponent(p.h) + '" target="_blank" rel="noopener">@' + esc(p.h) + ' ↗</a>' : '') + statusPill(i) + (p.j ? '<span class="pill">JUCO</span>' : '') + '</div>'
+  return '<div class="detail-head"><h2> ' + esc(p.n) + '</h2><button class="btn small" id="close">Close</button></div><div class="actions">'
+    + (p.h ? '<a href="https://x.com/' + encodeURIComponent(p.h) + '" target="_blank" rel="noopener">@' + esc(p.h) + ' ↗</a>' : '') + statusPill(i) + (p.j ? '<span class="pill">JUCO</span>' : '') + '</div>'
     + '<div class="facts">' + facts + '</div>'
     + '<div class="counts"><div><b>' + sure + '</b> FBS offers on record' + (loose ? ', plus ' + loose + ' unconfirmed' : '') + (unknown ? ' · ' + unknown + ' with no known date' : '') + '</div>'
     + (p.sn || p.s4 ? '<div>Player has said: ' + [said(p.sn), said(p.s4)].filter(Boolean).join(' · ') + '</div><div class="meta">Their count can include schools below FBS.</div>' : '<div class="meta">No offer count stated by the player.</div>') + '</div>'
     + (p.b ? '<div class="bio">' + esc(p.b) + '</div>' : '')
     + '<h3>Timeline</h3>' + (timeline(i) || '<div class="meta">Nothing on record yet.</div>');
-  $('panel').hidden = false;
-  $('shade').hidden = false;
-  $('panel').scrollTop = 0;
+}
+
+function placeDetail() {
+  for (const el of document.querySelectorAll('.detail')) el.remove();
+  if (!open) return;
+  const i = model.keys.get(open);
+  if (i == null) { open = null; return; }
+  const html = '<section class="detail" id="detail">' + detailHtml(i) + '</section>';
+  const row = $('list').querySelector('.row[data-p="' + i + '"]');
+  if (row) row.insertAdjacentHTML('afterend', html); else $('list').insertAdjacentHTML('afterbegin', html);
+}
+
+function showPlayer(i) {
+  const p = board.players[i];
+  if (!p) return close();
+  open = playerKey(p);
+  placeDetail();
+  const el = $('detail');
+  if (el) el.scrollIntoView({ block: 'nearest' });
   save();
 }
 
 function close() {
   open = null;
-  $('panel').hidden = true;
-  $('shade').hidden = true;
+  for (const el of document.querySelectorAll('.detail')) el.remove();
   save();
 }
 
 function editElite() {
   const chosen = elite();
   const names = Object.entries(board.schools).sort((a, b) => chosen.has(b[0]) - chosen.has(a[0]) || a[1][0].localeCompare(b[1][0]));
-  $('panel').innerHTML = '<button class="btn close" id="close">Close</button><h2>Elite schools</h2><p class="meta">' + chosen.size + ' selected. Used for “first elite offer” and “best offer level”. Saved in this browser only.</p>'
+  $('drawer').innerHTML = '<div class="detail-head"><h2>Elite schools</h2><button class="btn small" id="closedrawer">Close</button></div><p class="meta">' + chosen.size + ' selected. Used for “first elite offer” and “best offer level”. Saved in this browser only.</p>'
     + '<div class="actions"><button class="btn small" id="reset">Use the default list</button></div><div class="picker">'
     + names.map(([id, s]) => '<label><input type="checkbox" data-elite="' + id + '"' + (chosen.has(id) ? ' checked' : '') + '> ' + esc(s[0]) + ' <span class="dim">' + esc(s[1]) + '</span></label>').join('') + '</div>';
-  open = null;
-  $('panel').hidden = false;
-  $('shade').hidden = false;
-  $('panel').scrollTop = 0;
-}
-
-function toggleStar(i) {
-  const p = board.players[i];
-  const keys = [playerKey(p), p.id, ...(p.a || [])];
-  const held = keys.find((key) => stars[key]);
-  if (held) for (const key of keys) delete stars[key];
-  else { const now = rawEvents(i).map(eventKey); stars[playerKey(p)] = { base: now, now }; }
-  store.set('ow.stars', stars);
-  const inPanel = open;
-  render();
-  if (inPanel) showPlayer(model.keys.get(inPanel));
+  $('drawer').hidden = false;
+  $('drawer').scrollIntoView({ block: 'nearest' });
 }
 
 function download() {
@@ -469,12 +406,9 @@ async function load() {
     board = await data.json();
     build();
     fill();
-    if (first) { restore(); openVisit(); } else { visit.at = Date.now(); store.set('ow.visit', visit); }
-    track();
+    if (first) restore();
     health(info && info.ok ? await info.json() : null);
-    const wanted = open;
     render();
-    if (wanted && model.keys.has(wanted)) showPlayer(model.keys.get(wanted));
   } catch (error) {
     $('note').hidden = false;
     $('note').textContent = 'Could not load the data (' + error.message + '). It will retry in 5 minutes.';
@@ -490,23 +424,19 @@ $('clear').addEventListener('click', () => { const base = defaults(); for (const
 $('more').addEventListener('click', () => { shown += PAGE; render(); });
 $('export').addEventListener('click', download);
 $('elite').addEventListener('click', editElite);
-$('shade').addEventListener('click', close);
-document.addEventListener('click', async (e) => {
-  const starButton = e.target.closest('[data-star]');
-  if (starButton) { toggleStar(Number(starButton.dataset.star)); return; }
+document.addEventListener('click', (e) => {
   if (e.target.id === 'close') { close(); return; }
-  if (e.target.id === 'seen') { for (const entry of Object.values(stars)) entry.base = entry.now; store.set('ow.stars', stars); render(); return; }
   if (e.target.id === 'reset') { store.set('ow.elite', null); build(); render(); editElite(); return; }
-  if (e.target.id === 'copy') {
-    const url = location.origin + location.pathname + '#player=' + encodeURIComponent(open);
-    try { await navigator.clipboard.writeText(url); e.target.textContent = 'Link copied'; } catch { prompt('Copy this link', url); }
-    return;
-  }
+  if (e.target.id === 'closedrawer') { $('drawer').hidden = true; return; }
   if (e.target.closest('summary') || e.target.closest('label')) return;
   const anchor = e.target.closest('a');
   if (anchor && !anchor.dataset.p) return;
   const target = e.target.closest('[data-p]');
-  if (target) { e.preventDefault(); showPlayer(Number(target.dataset.p)); }
+  if (target) {
+    e.preventDefault();
+    const index = Number(target.dataset.p);
+    if (open && model.keys.get(open) === index && target.classList.contains('row')) close(); else showPlayer(index);
+  }
 });
 document.addEventListener('change', (e) => {
   if (!e.target.dataset.elite) return;
@@ -516,9 +446,9 @@ document.addEventListener('change', (e) => {
   store.set('ow.elite', [...chosen]);
   render();
 });
-window.addEventListener('hashchange', () => { if (!board) return; restore(); render(); if (open) showPlayer(model.keys.get(open)); else { $('panel').hidden = true; $('shade').hidden = true; } });
+window.addEventListener('hashchange', () => { if (!board) return; restore(); render(); });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (!$('panel').hidden) close(); else if ($('q').value) { $('q').value = ''; reset(); } return; }
+  if (e.key === 'Escape') { if (open) close(); else if (!$('drawer').hidden) $('drawer').hidden = true; else if ($('q').value) { $('q').value = ''; reset(); } return; }
   if (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); $('q').focus(); }
 });
 load();

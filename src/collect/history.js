@@ -40,7 +40,7 @@ export async function fetchHistory(handle, { since = '2024-01-01', maxPages = 60
         const post = timelinePost(item);
         if (!post || posts.has(post.id)) continue;
         added++;
-        posts.set(post.id, { ...post, via: 'history', seenOn: owner, ...(repost && item === status ? { repost: true } : {}) });
+        posts.set(post.id, { ...post, via: 'history', seenOn: owner, ...(repost && item === status ? { repost: true, isRetweet: true } : {}) });
         if (post.author === owner) {
           if (profiles && post.authorBio) rememberProfile(profiles, post.author, { name: post.authorName, bio: post.authorBio });
         }

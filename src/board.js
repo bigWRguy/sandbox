@@ -59,6 +59,7 @@ export function buildBoard(offers, players, commits, generatedAt = new Date().to
     list.push(clean({
       id: p.id, a: p.mergedIds?.length ? p.mergedIds : null,
       n: cased(p.name), h: p.handle, c: p.classYear, p: p.position, pc: p.positionBy === 'coach', hs: p.highSchool, st: p.state,
+      oc: p.otherCommit?.school ? [p.otherCommit.school, p.otherCommit.at ? Math.floor(Date.parse(p.otherCommit.at) / 1000) : null] : null,
       ht: p.height, wt: p.weight, g: p.gpa, b: tidy(p.bio, 240), sn: stated(p.stated), s4: stated(p.statedP4),
       j: juco.has(id) || JUCO.test(`${p.bio || ''} ${p.highSchool || ''}`) || p.classYear < senior
         || (!!p.bio && looksLikeRecruit(p.bio, p.name).why === 'not high-school recruit'),
@@ -76,6 +77,13 @@ export function buildBoard(offers, players, commits, generatedAt = new Date().to
   }).sort((a, b) => b.t - a.t);
   const offerRows = rows(offers, (row) => ({ u: !row.evidence.some((e) => e.attribution?.check === 'confirmed') }));
   const commitRows = rows(commits, (row) => ({ m: KIND[row.kind], f: row.flipFrom }));
+  for (const row of commitRows) {
+    if (row.m !== 'd') continue;
+    const pair = commitRows.find((c) => c.p === row.p && c.m === 'c' && c.f === row.s && row.t >= c.t && row.t - c.t <= 3 * 86400);
+    if (pair) row.t = pair.t;
+  }
+  const RANK = { s: 0, c: 1, d: 2 };
+  commitRows.sort((a, b) => b.t - a.t || (RANK[a.m] ?? 3) - (RANK[b.m] ?? 3));
   const schools = Object.fromEntries([...SCHOOLS].sort((a, b) => a.id.localeCompare(b.id)).map((s) => [s.id, [s.name, s.conference, tierOf(s)]]));
   return { generatedAt, schools, elite, players: list, offers: offerRows, commits: commitRows };
 }

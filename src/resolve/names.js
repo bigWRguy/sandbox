@@ -1,6 +1,6 @@
 const POSITION_TOKEN = /(?:^|\s)(?:QB|RB|FB|WR|TE|OT|OG|OL|IOL|DL|DE|DT|EDGE|LB|ILB|OLB|CB|DB|SAF|ATH|JUCO)(?=\s|$)/;
 const TRAILING = /\s+(?:commits|earns|picks|listed|player|profile|for|he|she|visited|top|don['’]t|huskers|cornhuskers|football|all[\s-]state|sophomore|freshman|tackle|guard|lb|linebacker|cornerback|quarterback|defensive back|safety n|safety|lbs|fs|fr|tm|official page|yrs old|lands|it|from|del)$/i;
-const LEADING = /^(?:prospect|flex|recruit)\.?\s+/i;
+const LEADING = /^(?:prospect|flex|recruit|athlete|running\s+back|wide\s+receiver|tight\s+end|quarterback|linebacker|cornerback|safety|defensive\s+(?:end|tackle|lineman|back)|offensive\s+(?:tackle|guard|lineman))\.?\s+(?=\S+\s+\S)/i;
 const NOT_NAME_WORD = /\b(?:route\s+runner|usa|smg|hasn['’]t|commit|from|wire|today|machine|counsel|high|highschool|school|county|hybrid|tackling|sophomore|prospect|university|college|football|recruiting|sports|media|network|nation|report|athletics)\b/i;
 const PLACE_END = /\s(?:city|creek|springs|falls|ranch|village|beach|rapids|gap|central|seminary|academy|prep|moines|rouge)$/i;
 const PLACE_START = /^(?:fort|mount|mt\.?|st\.|baton|salt|greater|archbishop|pope|santa|las|rancho|la grange)\s/i;

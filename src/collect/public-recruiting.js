@@ -168,6 +168,7 @@ export function parseProfileRecruiting(json, now = new Date()) {
   const today = dayOf(now);
   const records = [];
   const standing = [];
+  const others = [];
   const unknownSchools = new Set();
   const directory = [];
   for (const [key, classRows] of classes) {
@@ -186,6 +187,9 @@ export function parseProfileRecruiting(json, now = new Date()) {
         if (decommit?.school) events.push({ kind: 'decommit', school: decommit.school, date: decommit.decommitDate });
       }
       for (const { kind, school: label, date } of events) {
+        if (kind === 'commit' && typeof label === 'string' && label.trim() && !schoolByPublishedName.get(norm(label))) {
+          others.push({ name: athlete.name, classYear, handle: publishedHandle, school: label.trim(), at: profileDate(date), state: athlete.state || null });
+        }
         const reportedAt = profileDate(date);
         if (!(reportedAt <= today)) continue;
         const recent = reportedAt >= today - 7 * DAY;
@@ -202,7 +206,7 @@ export function parseProfileRecruiting(json, now = new Date()) {
       }
     }
   }
-  return { records, standing, directory, unknownSchools: [...unknownSchools].sort(), incompleteGroups: [] };
+  return { records, standing, others, directory, unknownSchools: [...unknownSchools].sort(), incompleteGroups: [] };
 }
 
 export async function fetchPublicRecruiting(now = new Date(), fetchImpl = fetch) {
@@ -222,6 +226,7 @@ export async function fetchPublicRecruiting(now = new Date(), fetchImpl = fetch)
   const health = {};
   const directory = results.flatMap((result) => (result.status === 'fulfilled' ? result.value.directory || [] : []));
   const standing = results.flatMap((result) => (result.status === 'fulfilled' ? result.value.standing || [] : []));
+  const others = results.flatMap((result) => (result.status === 'fulfilled' ? result.value.others || [] : []));
   for (const [index, result] of results.entries()) {
     const [url] = sources[index];
     if (result.status === 'rejected') { health[url] = { error: result.reason.message }; continue; }
@@ -234,5 +239,5 @@ export async function fetchPublicRecruiting(now = new Date(), fetchImpl = fetch)
   }
   const latestAt = [...records.values()].reduce((latest, { post }) => post.createdAt > latest ? post.createdAt : latest, '');
   if (!records.size) throw new Error(`No recent FBS records from public recruiting sources: ${JSON.stringify(health)}`);
-  return { records: [...records.values()], latestAt, health, directory, standing };
+  return { records: [...records.values()], latestAt, health, directory, standing, others };
 }

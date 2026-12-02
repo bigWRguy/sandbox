@@ -18,14 +18,66 @@ const SCHOOL_HANDLES = new Set(SCHOOLS.map((s) => s.handle.toLowerCase()));
 
 const reject = (reason, extra = {}) => ({ status: 'rejected', reason, ...extra });
 
+const retweeted = (post) => !!post.isRetweet || /^\s*RT @/.test(post.text || '');
+
 export function commitCandidate(post) {
+  if (retweeted(post)) return false;
   const text = decodeEntities([post.text, post.extra].filter(Boolean).join(' '));
   if (!COMMIT_HINT.test(text)) return false;
   const hay = text + ' ' + (post.mentions || []).map((m) => '@' + m).join(' ') + ' ' + (post.hashtags || []).map((h) => '#' + h).join(' ');
   return findSchools(hay).some((s) => s.id && s.confidence >= 0.8);
 }
 
-export function newCommitDb(events = []) {
+const mergeEvent = (target, other) => {
+  const seen = new Set(target.evidence.map((e) => e.postId));
+  target.evidence.push(...other.evidence.filter((e) => !seen.has(e.postId)));
+  target.evidence.sort((a, b) => new Date(a.postedAt) - new Date(b.postedAt));
+  if (Date.parse(other.at) < Date.parse(target.at)) target.at = other.at;
+  target.corroborations = new Set(target.evidence.map((e) => e.author)).size;
+  target.confidence = Math.max(target.confidence || 0, other.confidence || 0);
+  if (!target.flipFrom && other.flipFrom) target.flipFrom = other.flipFrom;
+};
+
+const KIND_ORDER = { decommit: 0, commit: 1, signed: 2 };
+
+export function tidyEvents(events) {
+  const unique = new Map();
+  for (const event of events) {
+    if (unique.has(event.id)) mergeEvent(unique.get(event.id), event); else unique.set(event.id, event);
+  }
+  const byPlayer = new Map();
+  for (const event of unique.values()) {
+    if (!byPlayer.has(event.playerId)) byPlayer.set(event.playerId, []);
+    byPlayer.get(event.playerId).push(event);
+  }
+  const drop = new Set();
+  for (const list of byPlayer.values()) {
+    list.sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || (KIND_ORDER[a.kind] ?? 3) - (KIND_ORDER[b.kind] ?? 3));
+    let held = null;
+    let heldEvent = null;
+    const left = new Map();
+    for (const event of list) {
+      if (event.kind === 'commit') {
+        if (held === event.schoolId && heldEvent?.kind === 'commit') { mergeEvent(heldEvent, event); drop.add(event); continue; }
+        held = event.schoolId;
+        heldEvent = event;
+        left.delete(event.schoolId);
+      } else if (event.kind === 'decommit') {
+        if (held === event.schoolId) { held = null; heldEvent = null; left.set(event.schoolId, event); }
+        else if (left.has(event.schoolId)) { mergeEvent(left.get(event.schoolId), event); drop.add(event); }
+        else left.set(event.schoolId, event);
+      } else if (event.kind === 'signed') {
+        held = event.schoolId;
+        heldEvent = event;
+        left.delete(event.schoolId);
+      }
+    }
+  }
+  return [...unique.values()].filter((event) => !drop.has(event));
+}
+
+export function newCommitDb(raw = []) {
+  const events = tidyEvents(raw);
   const eventMap = new Map();
   for (const e of [...events].sort((a, b) => new Date(a.at) - new Date(b.at))) eventMap.set(`${e.playerId}::${e.schoolId}::${e.kind}`, e);
   return { events, eventMap, newEvents: [] };
@@ -60,6 +112,7 @@ function nameSentenceIndex(text, name) {
 }
 
 export function extractCommit(post, ctx) {
+  if (retweeted(post)) return reject('retweet');
   const text = decodeEntities(post.text || '');
   if (!COMMIT_HINT.test(text)) return reject('no_commit_term');
   if (wrongSport(post)) return reject('other_sport');
@@ -182,6 +235,28 @@ export function applyStanding(cdb, db, standing, observedAt) {
   return added;
 }
 
+export function applyOthers(db, others, directoryOk) {
+  if (!directoryOk) return 0;
+  for (const p of db.players) delete p.otherCommit;
+  const handles = new Map();
+  const names = new Map();
+  for (const p of db.players) {
+    if (p.handle) handles.set(p.handle, p);
+    const key = `${nameKey(p.name)}|${p.classYear}`;
+    names.set(key, names.has(key) ? null : p);
+  }
+  let set = 0;
+  for (const other of others) {
+    let player = other.handle ? handles.get(other.handle) : null;
+    const named = names.get(`${nameKey(other.name)}|${other.classYear}`);
+    if (!player && named && !(other.handle && named.handle) && !(other.state && named.state && other.state !== named.state)) player = named;
+    if (!player || player.classYear !== other.classYear) continue;
+    player.otherCommit = { school: other.school, at: Number.isFinite(other.at) ? new Date(other.at).toISOString() : null };
+    set++;
+  }
+  return set;
+}
+
 export function upsertCommit(cdb, db, rec, post, confidence, observedAt, matched = null) {
   const school = byId.get(rec.school_id);
   if (!school) return null;
@@ -208,6 +283,13 @@ export function upsertCommit(cdb, db, rec, post, confidence, observedAt, matched
   };
   let event = cdb.eventMap.get(key);
   if (event && Math.abs(new Date(at) - new Date(event.at)) > SAME_EVENT_WINDOW) event = null;
+  if (!event && rec.kind === 'decommit') {
+    const standing = playerStatus(cdb, player.id, Date.parse(at));
+    if (standing.state === 'open' && standing.left === school.id) {
+      event = cdb.events.filter((e) => e.playerId === player.id && e.schoolId === school.id && e.kind === 'decommit' && Date.parse(e.at) <= Date.parse(at))
+        .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0] || null;
+    }
+  }
   if (!event && rec.kind === 'commit') {
     const held = playerStatus(cdb, player.id, Date.parse(at));
     if (held.state === 'committed' && held.school === school.id) {

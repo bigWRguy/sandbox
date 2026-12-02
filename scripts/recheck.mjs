@@ -131,11 +131,12 @@ for (const event of cdb.events) {
     || cdb.events.some((other) => other.playerId === event.playerId && other.flipFrom === event.schoolId);
   const evidence = [];
   for (const item of event.evidence) {
+    if (/^\s*RT @/.test(item.text || '')) continue;
     if (item.via === 'public recruiting feed' || flip || item.attribution?.schoolEvidenceType === 'official_account') { evidence.push(item); continue; }
     const result = verifySchool(fullText(item), event.schoolId, 'commit');
     if (result) evidence.push({ ...item, attribution: { ...item.attribution, check: result.check } });
   }
-  if (!evidence.length) { log.removedCommits.push({ player: event.playerName, school: event.schoolId, text: event.evidence[0]?.text }); removed.commits.push({ ...event, reason: 'post_names_a_different_school' }); continue; }
+  if (!evidence.length) { log.removedCommits.push({ player: event.playerName, school: event.schoolId, text: event.evidence[0]?.text }); removed.commits.push({ ...event, reason: event.evidence.every((e) => /^\s*RT @/.test(e.text || '')) ? 'retweet' : 'post_names_a_different_school' }); continue; }
   event.evidence = evidence;
   keptCommits.push(event);
 }

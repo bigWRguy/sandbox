@@ -66,6 +66,7 @@ export function mergeInto(target, incoming) {
   for (const f of ['classYear', 'position', 'highSchool', 'state', 'handle', 'height', 'weight', 'stars', 'gpa', 'forty', 'bio']) {
     if (target[f] == null && incoming[f] != null) target[f] = incoming[f];
   }
+  if (target.position === 'ATH' && incoming.position && incoming.position !== 'ATH') target.position = incoming.position;
   if (!target.name && incoming.name) target.name = incoming.name;
   const aliases = new Set([...(target.aliases || []), target.name, incoming.name].filter(Boolean));
   target.aliases = [...aliases];

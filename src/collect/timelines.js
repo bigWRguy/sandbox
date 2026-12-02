@@ -82,6 +82,7 @@ export function timelinePost(status) {
     authorBio: String(author.description || '').replace(/\s+/g, ' ').trim() || null,
     createdAt: new Date(at).toISOString(), mentions: mentioned, mentioned: mentioned.map((h) => ({ handle: h, name: null })),
     url: `https://x.com/${handle}/status/${status.id}`, source: 'x', via: 'timeline',
+    isRetweet: /^\s*RT @/.test(text),
   };
 }
 
