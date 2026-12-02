@@ -9,7 +9,7 @@ import { collectApify } from './collect/apify.js';
 import { allJobs, commitJobsDue } from './collect/queries.js';
 import { xLaneState, xLaneAfter } from './collect/x-lane.js';
 import { timelineTargets, fetchTimelines, rememberPolled, busyReporters, priorityReporters, TIMELINE_MAX_AGE } from './collect/timelines.js';
-import { commitCandidate, newCommitDb, processCommits, upsertCommit, buildCommitView, playerStatus, applyStanding, applyOthers } from './commits.js';
+import { commitCandidate, newCommitDb, processCommits, upsertCommit, buildCommitView, playerStatus, applyStanding, applyOthers, tidyEvents } from './commits.js';
 import { ingestSignings } from './signings.js';
 import { signCandidate } from './extract/signed.js';
 import { signingCycle, signingDays, earlyStart } from './signing-calendar.js';
@@ -286,6 +286,7 @@ export async function main(argv = process.argv.slice(2)) {
   }
   pruneStaff(staff);
   const merged = mergeDuplicates(db, cdb.events);
+  cdb.events = tidyEvents(cdb.events);
   if (merged.length) log(`  merged ${merged.length} duplicate player record(s)`);
   const unplaced = new Set(db.players.filter((player) => !player.position && player.handle).map((player) => player.handle));
   const own = new Map();

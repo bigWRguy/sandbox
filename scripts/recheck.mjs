@@ -3,7 +3,7 @@ import path from 'node:path';
 import readline from 'node:readline';
 import { DATA, readJson, writeJson } from '../src/lib/store.js';
 import { openLedger, mergeDuplicates, offerKey, blockKeys, isVerified, listedOnly } from '../src/ledger.js';
-import { newCommitDb, buildCommitView } from '../src/commits.js';
+import { newCommitDb, buildCommitView, tidyEvents } from '../src/commits.js';
 import { reportedPlayer, validPlayerName } from '../src/extract/offers.js';
 import { verifySchool, confirmSchool } from '../src/resolve/confirm.js';
 import { junkName, looksLikePlace, repairName } from '../src/resolve/names.js';
@@ -248,6 +248,7 @@ db.offers = [...rekeyed.values()];
 db.offerMap = rekeyed;
 db._index = indexPlayers(db.players);
 const merged = mergeDuplicates(db, cdb.events);
+cdb.events = tidyEvents(cdb.events);
 
 const used = new Set([...db.offers, ...cdb.events].map((row) => row.playerId));
 const idle = db.players.filter((p) => !used.has(p.id));

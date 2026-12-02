@@ -4,7 +4,7 @@ import readline from 'node:readline';
 import { DATA, readJson, writeJson } from '../src/lib/store.js';
 import { ingestOffers, isOfferCandidate, hydrate, enrichPlayers, playersNeedingProfiles } from '../src/ingest.js';
 import { openLedger, mergeDuplicates } from '../src/ledger.js';
-import { commitCandidate, newCommitDb, processCommits } from '../src/commits.js';
+import { commitCandidate, newCommitDb, processCommits, tidyEvents } from '../src/commits.js';
 import { ingestSignings } from '../src/signings.js';
 import { signCandidate } from '../src/extract/signed.js';
 import { applyHistory, bioEvidence } from '../src/histories.js';
@@ -104,6 +104,7 @@ db.offerMap = new Map(db.offers.map((o) => [`${o.playerId}::${o.schoolId}`, o]))
 db.newOffers = db.newOffers.filter((o) => !swept.removed.includes(o));
 pruneStaff(staff);
 const merged = mergeDuplicates(db, cdb.events);
+cdb.events = tidyEvents(cdb.events);
 if (enrichCap) {
   budget = enrichCap;
   await lookup(playersNeedingProfiles(db, profiles, enrichCap));

@@ -40,8 +40,9 @@ export function canMerge(a, b) {
   const ka = nameKey(a.name), kb = nameKey(b.name);
   if (!ka || !kb) return { merge: false, why: 'unparseable name', score: 0 };
 
-  const exact = ka === kb;
-  const fuzzy = fuzzyKey(a.name) === fuzzyKey(b.name);
+  const namesA = [a.name, ...(a.aliases || [])];
+  const exact = namesA.some((n) => nameKey(n) === kb);
+  const fuzzy = namesA.some((n) => fuzzyKey(n) === fuzzyKey(b.name));
   if (!exact && !fuzzy) return { merge: false, why: 'different name', score: 0 };
 
   if (conflict(a.classYear, b.classYear)) return { merge: false, why: 'class year conflict', score: 0 };
@@ -90,10 +91,11 @@ export function resolve(index, rec, { exactName = false } = {}) {
 export function indexPlayers(players) {
   const idx = new Map();
   for (const p of players) {
-    const fk = fuzzyKey(p.name);
-    if (!fk) continue;
-    if (!idx.has(fk)) idx.set(fk, []);
-    idx.get(fk).push(p);
+    for (const fk of new Set([p.name, ...(p.aliases || [])].map(fuzzyKey))) {
+      if (!fk) continue;
+      if (!idx.has(fk)) idx.set(fk, []);
+      idx.get(fk).push(p);
+    }
   }
   return idx;
 }
