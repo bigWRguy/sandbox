@@ -268,5 +268,14 @@ const twins = openLedger([person('c', 'Jay Smith', { position: 'WR' }), person('
 assert.equal(mergeDuplicates(twins, [moveOf('c', 'commit', 'toledo', '2026-11-01T00:00:00Z'), moveOf('d', 'commit', 'toledo', '2026-11-02T00:00:00Z')]).length, 0);
 assert.equal(mergeDuplicates(openLedger([person('e', 'Jay Smith', { handle: 'jaysmith1' }), person('f', 'Jayden Smith', { handle: 'jaydensmith2' })], []), []).length, 0);
 assert.equal(mergeDuplicates(openLedger([person('g', 'Jay Smith', { position: 'WR' }), person('h', 'Jayden Smith', { position: 'CB' })], []), []).length, 0);
+const typo = openLedger([person('t1', 'Brice McCurdy', { handle: 'brice_mccurdy', state: 'TX' }), person('t2', 'Brice McCury', { position: 'ATH' })], []);
+assert.equal(mergeDuplicates(typo, [moveOf('t1', 'commit', 'baylor', '2026-12-01T20:00:00Z'), moveOf('t2', 'commit', 'baylor', '2026-12-01T20:30:00Z')]).length, 1);
+assert.equal(typo.players[0].name, 'Brice McCurdy');
+const notTypo = openLedger([person('u1', 'Brice McCurdy', { handle: 'brice_mccurdy' }), person('u2', 'Brice McCury')], []);
+assert.equal(mergeDuplicates(notTypo, []).length, 0);
+const shortened = openLedger([person('s1', 'Namajay Thompson', { position: 'WR', state: 'NC' }), person('s2', 'Majay Thompson', { position: 'WR', state: 'NC' })], []);
+assert.equal(mergeDuplicates(shortened, [moveOf('s1', 'commit', 'nc-state', '2026-12-01T00:00:00Z'), moveOf('s2', 'commit', 'nc-state', '2026-12-01T01:00:00Z')]).length, 1);
+const unrelated = openLedger([person('v1', 'Jayden Smith', { position: 'WR', state: 'NC' }), person('v2', 'Jayden Smyth', { position: 'WR', state: 'NC' })], []);
+assert.equal(mergeDuplicates(unrelated, []).length, 0);
 console.log('movers, history and date assertions passed');
 process.exit(0);

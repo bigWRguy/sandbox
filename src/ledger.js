@@ -125,43 +125,46 @@ const differs = (a, b) => a != null && b != null && String(a).toLowerCase() !== 
 const FAMILY = { QB: 'QB', RB: 'RB', FB: 'RB', WR: 'WR', TE: 'TE', OL: 'OL', OT: 'OL', OG: 'OL', IOL: 'OL', C: 'OL', DL: 'DL', DT: 'DL', DE: 'DL', EDGE: 'DL', LB: 'LB', ILB: 'LB', OLB: 'LB', DB: 'DB', CB: 'DB', S: 'DB', SAF: 'DB', FS: 'DB', SS: 'DB' };
 const sameFamily = (a, b) => !FAMILY[a] || !FAMILY[b] || FAMILY[a] === FAMILY[b];
 const letters = (value) => String(value || '').toLowerCase().replace(/[^a-z]/g, '');
-const prefixOf = (a, b) => { const [short, long] = a.length <= b.length ? [a, b] : [b, a]; return short.length >= 3 && long.length > short.length && long.startsWith(short); };
 const PAIR_DAYS = 3 * 864e5;
 
+const related = (a, b) => {
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  if (long.length <= short.length) return false;
+  return (short.length >= 3 && long.startsWith(short)) || (short.length >= 4 && long.endsWith(short));
+};
+
+function oneEdit(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1);
+  return a.length < b.length ? a.slice(i) === b.slice(i + 1) : a.slice(i + 1) === b.slice(i);
+}
+
 function variantGroups(players, offers, commits) {
-  const buckets = new Map();
-  for (const p of players) {
-    const key = nameKey(p.name);
-    if (!key || p.classYear == null) continue;
-    const bucket = `${key.split(' ')[1]}|${p.classYear}`;
-    if (!buckets.has(bucket)) buckets.set(bucket, []);
-    buckets.get(bucket).push(p);
-  }
-  const wanted = new Set([...buckets.values()].filter((list) => list.length > 1).flat().map((p) => p.id));
-  if (!wanted.size) return [];
   const moves = new Map();
   for (const e of commits) {
-    if (!wanted.has(e.playerId)) continue;
     if (!moves.has(e.playerId)) moves.set(e.playerId, []);
     moves.get(e.playerId).push({ key: `${e.schoolId}|${e.kind}`, at: Date.parse(e.at) });
   }
   const given = new Map();
   for (const o of offers) {
-    if (!wanted.has(o.playerId)) continue;
     if (!given.has(o.playerId)) given.set(o.playerId, new Set());
     given.get(o.playerId).add(o.schoolId);
   }
-  const together = (a, b) => {
-    const [fa, la] = nameKey(a.name).split(' ');
-    const [fb] = nameKey(b.name).split(' ');
-    const target = letters((fa.length >= fb.length ? fa : fb) + la);
-    if (letters(a.handle).includes(target) || letters(b.handle).includes(target)) return true;
-    if (a.highSchool && b.highSchool) return true;
+  const buckets = new Map();
+  for (const p of players) {
+    const key = nameKey(p.name);
+    if (!key || p.classYear == null) continue;
+    const bucket = `${p.classYear}|${key.split(' ')[1].slice(0, 3)}`;
+    if (!buckets.has(bucket)) buckets.set(bucket, []);
+    buckets.get(bucket).push(p);
+  }
+  const closeness = (a, b) => {
     const shared = new Set();
     for (const x of moves.get(a.id) || []) for (const y of moves.get(b.id) || []) if (x.key === y.key && Math.abs(x.at - y.at) <= PAIR_DAYS) shared.add(x.key);
-    if (shared.size >= 2) return true;
-    const common = [...(given.get(a.id) || [])].filter((s) => (given.get(b.id) || new Set()).has(s)).length;
-    return shared.size >= 1 && common >= 2;
+    const other = given.get(b.id) || new Set();
+    return { pairs: shared.size, common: [...(given.get(a.id) || [])].filter((s) => other.has(s)).length };
   };
   const out = [];
   for (const list of buckets.values()) {
@@ -171,9 +174,24 @@ function variantGroups(players, offers, commits) {
         const b = list[j];
         const ka = nameKey(a.name);
         const kb = nameKey(b.name);
-        if (ka === kb || !prefixOf(ka.split(' ')[0], kb.split(' ')[0])) continue;
+        if (ka === kb) continue;
         if (differs(a.handle, b.handle) || differs(a.state, b.state) || differs(a.highSchool, b.highSchool) || !sameFamily(a.position, b.position)) continue;
-        if (together(a, b)) out.push([a, b]);
+        const [fa, la] = ka.split(' ');
+        const [fb, lb] = kb.split(' ');
+        const firstName = la === lb && related(fa, fb);
+        const letterA = letters(a.name);
+        const letterB = letters(b.name);
+        const typo = !firstName && letterA.length >= 8 && oneEdit(letterA, letterB);
+        if (!firstName && !typo) continue;
+        const { pairs, common } = closeness(a, b);
+        const sameSchool = !!(a.highSchool && b.highSchool);
+        let ok = sameSchool || (typo && pairs >= 1);
+        if (firstName) {
+          const target = letters((fa.length >= fb.length ? fa : fb) + la);
+          const sameState = !!(a.state && a.state === b.state && a.position && a.position === b.position);
+          ok = ok || letters(a.handle).includes(target) || letters(b.handle).includes(target) || pairs >= 2 || (pairs >= 1 && (common >= 2 || sameState));
+        }
+        if (ok) out.push([a, b]);
       }
     }
   }
