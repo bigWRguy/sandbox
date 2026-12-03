@@ -86,6 +86,9 @@ assert.equal(fillListed(players, [{ name: 'Jaxon Austin', handle: 'jaxon1', clas
 assert.equal(players[0].position, 'TE');
 
 assert.equal(reportedPlayer('Cincinnati Bearcats offer 2027 3-star Mississippi State DB commit Julian McDonald. McDonald is from Mobile, Alabama, the same area as current Cincy DB Ty Goodwill'), 'Julian McDonald');
+assert.equal(reportedPlayer('Oregon offers 2029 WR from Sierra Canyon. @georgewrighster'), null);
+assert.equal(reportedPlayer('Texas A&M has offered Villa Park (IL) Willowbrook 2028 OL Liam Pagan #GigEm'), 'Liam Pagan');
+assert.equal(reportedPlayer('Oregon offers 2029 WR John Smith from Sierra Canyon.'), 'John Smith');
 assert.equal(trimTail('Cortez Jones Westlake', 'Nebraska offers 2028 Atlanta (Ga.) Westlake LB Cortez Jones Westlake is the alma mater'), 'Cortez Jones');
 assert.equal(trimTail('Nosiah Davis Alabama', 'Nebraska offers 2028 EDGE Nosiah Davis Alabama and Ole Miss'), 'Nosiah Davis');
 assert.equal(trimTail('Antwaun Adams Coley', 'DB Antwaun Adams Coley picks up an offer'), 'Antwaun Adams Coley');

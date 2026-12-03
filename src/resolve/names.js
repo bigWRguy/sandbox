@@ -6,7 +6,8 @@ const PLACE_END = /\s(?:city|creek|springs|falls|ranch|village|beach|rapids|gap|
 const PLACE_START = /^(?:fort|mount|mt\.?|st\.|baton|salt|greater|archbishop|pope|santa|las|rancho|la grange)\s/i;
 const PLACES = new Set(['american fork', 'brother rice', 'cypress ranch', 'denton guyer', 'drexel hill', 'fuquay varina', 'gulf shores', 'lake zurich', 'marvin ridge',
   'orange beach', 'trophy club', 'tarpon springs', 'waverly-shell rock', 'warner robins', 'good counsel', 'midwest city', 'southlake carroll', 'missouri state',
-  'omaha westside', 'lincoln southeast', 'bassfield mississippi', 'katy cinco ranch', 'rabun gap-nacoochee', 'sandy creek', 'ridge point', 'traverse city', 'poland seminary', 'yea alabama', 'six star', 'five star']);
+  'omaha westside', 'lincoln southeast', 'bassfield mississippi', 'katy cinco ranch', 'rabun gap-nacoochee', 'sandy creek', 'ridge point', 'traverse city', 'poland seminary', 'yea alabama', 'six star', 'five star',
+  'villa park', 'sierra canyon', 'mansfield timberview', 'st louis']);
 
 export function repairName(value) {
   let name = String(value || '').replace(/\s+/g, ' ').trim();

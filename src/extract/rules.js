@@ -230,6 +230,7 @@ const POS_WORD = String.raw`(?:QB|RB|FB|WR|TE|OT|OG|OL|IOL|DL|DE|DT|EDGE|LB|ILB|
 // the grammar lands there, fall back to the position-labelled subject that
 // reporters put before the school ("WR Trysten Shaw").
 const PLACE_LEAD = /\b(?:out\s+of|from|at|in)\s+(?:the\s+)?$/i;
+const COMMIT_FROM_LEAD = /\b(?:commitment|commit|pledge|verbal)\s+from\s+(?:the\s+)?$/i;
 const COACH_LEAD = /\b(?:head\s+)?coach\s+(?:[A-Z][\w'’.-]*\s+){0,3}$/i;
 const SUBJECT = new RegExp(String.raw`(?:^|[\s,;:])` + POS_WORD + String.raw`(?:\/[A-Za-z]{1,5})?\s+(?:(?:prospect|commit|recruit|signee)\s+)?(?:(?:'?\d{2}|20\d{2})\s+)?` + NAME);
 const NAME_BODY = String.raw`[A-Z][a-zA-Z'’.-]+(?:[ \t]+[A-Z][a-zA-Z'’.-]+){1,2}`;
@@ -272,11 +273,11 @@ const usableName = (value) => {
 
 export function findCommitName(text) {
   const t = prepNameText(text).replace(VERB_RUN, (run) => run.toLowerCase()).replace(VERB_ONLY, (verb) => verb.toLowerCase());
-  let rejected = null;
+  const rejected = [];
   const accept = (name, index) => {
     const before = t.slice(Math.max(0, index - 48), index).replace(/\s+/g, ' ');
     if (!PLACE_LEAD.test(before) && !COACH_LEAD.test(before)) return true;
-    rejected = name;
+    rejected.push({ name, from: COMMIT_FROM_LEAD.test(before) });
     return false;
   };
   for (const re of COMMIT_GRAMMARS) {
@@ -285,14 +286,16 @@ export function findCommitName(text) {
     const name = usableName(found);
     if (name) return name;
   }
-  if (rejected) {
+  if (rejected.length) {
     const subject = firstGrammarName(t, [SUBJECT], (_name, index) => !PLACE_LEAD.test(t.slice(Math.max(0, index - 48), index).replace(/\s+/g, ' ')));
     const name = subject && usableName(subject);
     if (name) return name;
     const bridge = t.match(SUBJECT_FROM_SCHOOL);
     const bridged = bridge && usableName(bridge[1]);
     if (bridged) return bridged;
-    return usableName(rejected);
+    // "commitment from X" is a real subject; "out of/from <school>" is not.
+    const from = rejected.find((candidate) => candidate.from);
+    return from ? usableName(from.name) : null;
   }
   return null;
 }

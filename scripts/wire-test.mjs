@@ -25,6 +25,12 @@ for (const [text, name] of [
   [`2027 3⭐ QB RJ Day (OH) and son of Ohio State head coach Ryan Day committed to Northwestern over Purdue, Virginia Tech and USF.`, 'RJ Day'],
 ]) assert.equal(findCommitName(text), name, text);
 
+for (const text of [
+  'out of Mansfield Timberview flips his commitment to North Texas.',
+  'head coach Ryan Day committed to Ohio State.',
+]) assert.equal(findCommitName(text), null, text);
+assert.equal(findCommitName('WKU Football gets a commitment from Kevin Davis, a 6-1 205lb linebacker from Alabaster, AL.'), 'Kevin Davis');
+
 const trysten = extractCommit({ id: 'm1', author: 'tfloss32', authorHandle: 'TFloss32', authorName: 'Todd Glawson',
   createdAt: '2026-12-03T02:46:20.000Z', mentions: ['shawtrysten', 'jcolemanfb', 'tviewwolves'],
   mentioned: [{ handle: 'shawtrysten', name: 'ROUTE RUNNER' }, { handle: 'jcolemanfb', name: 'Coach Coleman' }, { handle: 'tviewwolves', name: 'Timberview "The Pack" Wolves' }],

@@ -178,15 +178,19 @@ const placeName = (text, name) => {
   return at >= 0 && /^\s*(?:\([A-Za-z]{2,4}\.?\)|(?:High School|HS|High)\b)/.test(text.slice(at + name.length));
 };
 
+const PLACE_LEAD = /\b(?:out\s+of|from|at|in)\s+(?:the\s+)?$/i;
+const placeLead = (text, at) => at > 0 && PLACE_LEAD.test(text.slice(Math.max(0, at - 48), at).replace(/\s+/g, ' '));
+
 export function reportedPlayer(text) {
   const source = String(text || '').split(/\u{1F4F8}|\u{1F4F7}/u)[0].replace(/@[A-Za-z0-9_]+/g, ' ');
   for (const match of source.matchAll(AFTER_POSITION)) {
     if (/\b(?:current|former|alum\w*|same|like|alongside)\b[^.!?\n]{0,40}$/i.test(source.slice(0, match.index))) continue;
     const name = personOnly(trimTail(match[1], source));
-    if (name && name.includes(' ') && !placeName(source, name) && !NOT_A_PLAYER.test(name)) return name;
+    const at = match.index + match[0].lastIndexOf(match[1]);
+    if (name && name.includes(' ') && !placeName(source, name) && !placeLead(source, at) && !NOT_A_PLAYER.test(name)) return name;
   }
   const prose = personOnly(trimTail(findReportedName(source) || '', source));
-  return prose && !placeName(source, prose) ? prose : null;
+  return prose && !placeName(source, prose) && !placeLead(source, source.indexOf(prose)) ? prose : null;
 }
 
 function personOnly(name) {
