@@ -51,6 +51,10 @@ for (const player of [...players]) {
   if (!cue) continue;
   const corrected = reportedPlayer(cue);
   if (corrected && nameKey(corrected) !== nameKey(player.name)) {
+    if (!looksLikePlace(player.name)) {
+      log.push({ name: player.name, corrected, status: 'kept', reason: 'not_a_known_place', offers: rows.length });
+      continue;
+    }
     const target = players.find((candidate) => candidate.id !== player.id
       && candidate.classYear === player.classYear && candidate.position === player.position
       && nameKey(candidate.name) === nameKey(corrected));
