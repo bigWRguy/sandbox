@@ -4,6 +4,7 @@
 import { readJson, writeJson, sha1 } from '../src/lib/store.js';
 import { reportedPlayer } from '../src/extract/offers.js';
 import { nameKey } from '../src/resolve/players.js';
+import { looksLikePlace } from '../src/resolve/names.js';
 import { offerKey } from '../src/ledger.js';
 
 const args = process.argv.slice(2);
@@ -15,9 +16,11 @@ const bare = (p) => !p.handle && !p.bio && !p.highSchool && !p.state;
 
 const players = readJson('players.json', []);
 const offers = readJson('offers.json', []);
+const commits = readJson('commits.json', []);
 const removed = readJson('removed.json', { blocked: [], offers: [], players: [], commits: [] });
 const wire = readJson('site/wire.json', null);
 const status = readJson('site/status.json', null);
+const commitIds = new Set(commits.map((event) => event.playerId));
 const removedIds = new Set();
 const removedOfferIds = new Set();
 const movedOffers = new Map();
@@ -38,7 +41,7 @@ function placeCue(text, name) {
 }
 
 for (const player of [...players]) {
-  if (!bare(player)) continue;
+  if (!bare(player) || commitIds.has(player.id)) continue;
   const rows = offers.filter((offer) => offer.playerId === player.id);
   if (!rows.length) continue;
   let cue = null;
@@ -81,6 +84,14 @@ for (const player of [...players]) {
     for (const row of rows) row.playerName = corrected;
     renamed.push({ from: oldName, to: corrected, id: player.id });
     log.push({ name: oldName, corrected, status: 'renamed', offers: rows.length, lead: 'place' });
+    continue;
+  }
+  if (corrected && nameKey(corrected) === nameKey(player.name)) {
+    log.push({ name: player.name, status: 'kept', reason: 'valid_player_subject', offers: rows.length });
+    continue;
+  }
+  if (!looksLikePlace(player.name)) {
+    log.push({ name: player.name, status: 'kept', reason: 'not_a_known_place', offers: rows.length });
     continue;
   }
   for (const row of rows) {
