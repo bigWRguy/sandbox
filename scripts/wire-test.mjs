@@ -15,6 +15,27 @@ for (const text of [
   'BREAKING: Class of 2027 RB Dylan Medlock has Decommitted from UTSA',
 ]) assert.equal(findCommitName(text), 'Dylan Medlock', text);
 
+for (const [text, name] of [
+  [`'27 WR Trysten Shaw (@ShawTrysten) out of Mansfield Timberview flips his commitment to North Texas.`, 'Trysten Shaw'],
+  [`Trysten Shaw (@ShawTrysten) out of Mansfield Timberview commits to North Texas.`, 'Trysten Shaw'],
+  [`Trysten Shaw from Mansfield Timberview committed to North Texas.`, 'Trysten Shaw'],
+  [`Four-Star Trysten Shaw from Mansfield Timberview commits to North Texas.`, 'Trysten Shaw'],
+  [`Four-Star Trysten Shaw has committed to North Texas.`, 'Trysten Shaw'],
+  [`Missouri State lands a verbal commitment from St. Louis (MO) Lindbergh 2027 big-time 6'3" 260 DE prospect Jameson Honey:@JamesonHoney_52 @MoStateFootball`, 'Jameson Honey'],
+  [`2027 3⭐ QB RJ Day (OH) and son of Ohio State head coach Ryan Day committed to Northwestern over Purdue, Virginia Tech and USF.`, 'RJ Day'],
+]) assert.equal(findCommitName(text), name, text);
+
+const trysten = extractCommit({ id: 'm1', author: 'tfloss32', authorHandle: 'TFloss32', authorName: 'Todd Glawson',
+  createdAt: '2026-12-03T02:46:20.000Z', mentions: ['shawtrysten', 'jcolemanfb', 'tviewwolves'],
+  mentioned: [{ handle: 'shawtrysten', name: 'ROUTE RUNNER' }, { handle: 'jcolemanfb', name: 'Coach Coleman' }, { handle: 'tviewwolves', name: 'Timberview "The Pack" Wolves' }],
+  text: `'27 WR Trysten Shaw (@ShawTrysten) out of Mansfield Timberview flips his commitment to North Texas. #GMG\n\n@JColemanFB | @TViewWolves` },
+{ db: openLedger([{ id: 'p_trysten', name: 'Trysten Shaw', classYear: 2027, position: 'WR', handle: 'shawtrysten', aliases: ['Trysten Shaw'] }], []),
+  cdb: newCommitDb([]), affiliations: { accounts: {} }, known: new Set(['shawtrysten']) });
+assert.equal(trysten.status, 'accepted');
+assert.equal(trysten.records[0].player_name, 'Trysten Shaw');
+assert.equal(trysten.records[0].player_handle, 'shawtrysten');
+assert.equal(trysten.records[0].school_id, 'north-texas');
+
 const players = [{ id: 'p_m', name: 'Dylan Medlock', classYear: 2027, position: 'WR', handle: 'medlock_dylan09', aliases: [] }];
 const ctx = { db: openLedger(players, []), cdb: newCommitDb([]), affiliations: { accounts: {} }, known: new Set(['hayesfawcett3']) };
 const flip = extractCommit({ id: '1', author: 'hayesfawcett3', authorName: 'Hayes Fawcett', createdAt: '2026-12-01T18:54:03Z', mentions: ['rivals'],

@@ -194,11 +194,12 @@ const prepNameText = (text) => (text || '')
   .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B50}]/gu, ' ')
   .replace(/\b\d\s*(?:star|stars|\*)\b/gi, ' ')
   .replace(/\b\d\s*-\s*stars?\b/gi, ' ')
+  .replace(/\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\s*[- ]\s*stars?\b/gi, ' ')
   .replace(/\bNat'?l\b|\bcomposite\b|\bNo\.?\s*\d+\b|\brank(?:ed|ing)?\b/gi, ' ')
   .replace(/["“”]\s*[\w-]+\s*["“”]/g, ' ')
   .replace(/\s+/g, ' ');
 
-function firstGrammarName(t, grammars) {
+function firstGrammarName(t, grammars, accept = null) {
   for (const re of grammars) {
     const m = t.match(re);
     if (!m) continue;
@@ -212,6 +213,8 @@ function firstGrammarName(t, grammars) {
     if (words.some((w) => STOP_NAME.has(w.toLowerCase().replace(/[^a-z]/g, '')))) continue;
     if (/^(Ole|Texas|Michigan|Ohio|Florida|Georgia|Notre|Boston|Penn|Iowa|Kansas|Oregon|Arizona|Miami|West|North|South|East|New|Wake|Virginia|Washington|Oklahoma|Mississippi|Louisiana|Colorado|Central|Northern|Southern|Western|Eastern|Appalachian|Coastal|Middle|Old|Sam|San|Air)\b/.test(name)) continue;
     if (/\b(?:high school|school|hs|academy|university|college|memorial)\b/i.test(name)) continue;
+    const at = m.index + m[0].lastIndexOf(m[1]);
+    if (accept && !accept(name, at)) continue;
     if (words.length >= 2) return name;
   }
   return null;
@@ -223,6 +226,14 @@ export function findReportedName(text) {
 
 const COMMIT_VERB = String.raw`(?:de-?committed|de-?commits?|committed|commits|committing|flipped|flips|pledged|pledges|verbally\s+committed|announces?\s+(?:his|her)\s+commitment|announced\s+(?:his|her)\s+commitment)`;
 const POS_WORD = String.raw`(?:QB|RB|FB|WR|TE|OT|OG|OL|IOL|DL|DE|DT|EDGE|LB|ILB|OLB|CB|DB|S|SAF|ATH|quarterback|running back|wide receiver|tight end|offensive (?:tackle|guard|lineman)|defensive (?:end|tackle|lineman|back)|linebacker|cornerback|safety|athlete|edge|kicker|punter|long snapper)`;
+// "out of Mansfield Timberview flips" names the school, not the recruit. When
+// the grammar lands there, fall back to the position-labelled subject that
+// reporters put before the school ("WR Trysten Shaw").
+const PLACE_LEAD = /\b(?:out\s+of|from|at|in)\s+(?:the\s+)?$/i;
+const COACH_LEAD = /\b(?:head\s+)?coach\s+(?:[A-Z][\w'’.-]*\s+){0,3}$/i;
+const SUBJECT = new RegExp(String.raw`(?:^|[\s,;:])` + POS_WORD + String.raw`(?:\/[A-Za-z]{1,5})?\s+(?:(?:prospect|commit|recruit|signee)\s+)?(?:(?:'?\d{2}|20\d{2})\s+)?` + NAME);
+const NAME_BODY = String.raw`[A-Z][a-zA-Z'’.-]+(?:[ \t]+[A-Z][a-zA-Z'’.-]+){1,2}`;
+const SUBJECT_FROM_SCHOOL = new RegExp(String.raw`(` + NAME_BODY + String.raw`)\s+(?:\([^)]*\)\s*)?(?:[Oo]ut\s+[Oo]f|[Ff]rom)\s+(?:` + NAME_BODY + String.raw`)\s+(?:(?:has|have|just|officially|verbally|now|also)\s+)*` + COMMIT_VERB + String.raw`\b`);
 const COMMIT_GRAMMARS = [
   new RegExp(String.raw`\b20\d{2}\s+(?:(?:[A-Za-z'’-]+|\([^)]*\))\s+){0,5}?` + POS_WORD + String.raw`(?:\/[A-Za-z]{1,5})?\s+` + NAME),
   new RegExp(NAME + String.raw`\s+(?:(?:has|have|just|officially|verbally|now|also)\s+)*` + COMMIT_VERB + String.raw`\b`),
@@ -251,16 +262,37 @@ function tidyName(name) {
 const VERB_RUN = new RegExp(String.raw`\b(?:(?:has|have|just|officially|verbally|now|also)\s+)*(?=${COMMIT_VERB})`, 'gi');
 const VERB_ONLY = new RegExp(COMMIT_VERB, 'gi');
 
+const usableName = (value) => {
+  const name = tidyName(value);
+  const words = name.split(' ');
+  if (words.length < 2 || words.length > 4) return null;
+  if (words.some((w) => BAD_NAME_WORD.test(w) || POSITIONS.includes(w))) return null;
+  return name;
+};
+
 export function findCommitName(text) {
   const t = prepNameText(text).replace(VERB_RUN, (run) => run.toLowerCase()).replace(VERB_ONLY, (verb) => verb.toLowerCase());
+  let rejected = null;
+  const accept = (name, index) => {
+    const before = t.slice(Math.max(0, index - 48), index).replace(/\s+/g, ' ');
+    if (!PLACE_LEAD.test(before) && !COACH_LEAD.test(before)) return true;
+    rejected = name;
+    return false;
+  };
   for (const re of COMMIT_GRAMMARS) {
-    const found = firstGrammarName(t, [re]);
+    const found = firstGrammarName(t, [re], accept);
     if (!found) continue;
-    const name = tidyName(found);
-    const words = name.split(' ');
-    if (words.length < 2 || words.length > 4) continue;
-    if (words.some((w) => BAD_NAME_WORD.test(w) || POSITIONS.includes(w))) continue;
-    return name;
+    const name = usableName(found);
+    if (name) return name;
+  }
+  if (rejected) {
+    const subject = firstGrammarName(t, [SUBJECT], (_name, index) => !PLACE_LEAD.test(t.slice(Math.max(0, index - 48), index).replace(/\s+/g, ' ')));
+    const name = subject && usableName(subject);
+    if (name) return name;
+    const bridge = t.match(SUBJECT_FROM_SCHOOL);
+    const bridged = bridge && usableName(bridge[1]);
+    if (bridged) return bridged;
+    return usableName(rejected);
   }
   return null;
 }
