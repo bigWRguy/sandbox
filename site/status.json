@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-04T12:12:52.561Z",
-  "runMs": 308511,
+  "generatedAt": "2026-12-04T13:12:57.582Z",
+  "runMs": 321790,
   "searchConfigured": true,
   "searchCoverage": {
-    "at": "2026-12-04T12:12:52.561Z"
+    "at": "2026-12-04T13:12:57.582Z"
   },
   "sources": {
     "x": {
@@ -15,35 +15,35 @@
       "ok": true,
       "idle": false,
       "accounts": 6,
-      "pages": 35
+      "pages": 43
     },
     "apify": {
       "ok": true,
-      "posts": 10
+      "posts": 23
     },
     "timelines": {
       "ok": true,
-      "posts": 2359,
-      "asked": 207,
-      "answered": 118,
+      "posts": 2140,
+      "asked": 191,
+      "answered": 105,
       "statuses": {
-        "200": 127,
-        "404": 210,
-        "500": 9
+        "200": 113,
+        "404": 222,
+        "500": 7
       }
     },
     "trackers": {
       "ok": true,
-      "records": 649
+      "records": 651
     }
   },
   "apify": {
-    "usedUsd": 1.7177,
+    "usedUsd": 1.7188,
     "capUsd": 4.5,
     "cycleEnd": "2026-12-26T23:59:59.999Z",
     "dailyUsd": 0.1226,
-    "checkedAt": "2026-12-04T12:12:52.561Z",
-    "spentToday": 0.04365,
+    "checkedAt": "2026-12-04T13:12:57.582Z",
+    "spentToday": 0.0465,
     "lastError": null
   },
   "failedRuns": 0,
@@ -60,7 +60,7 @@
   },
   "schools": 138,
   "audit": {
-    "at": "2026-12-04T12:12:52.561Z",
+    "at": "2026-12-04T13:12:57.582Z",
     "sources": {
       "x": {
         "ok": false,
@@ -71,41 +71,48 @@
         "ok": true,
         "idle": false,
         "accounts": 6,
-        "pages": 35
+        "pages": 43
       },
       "apify": {
         "ok": true,
-        "posts": 10
+        "posts": 23
       },
       "timelines": {
         "ok": true,
-        "posts": 2359,
-        "asked": 207,
-        "answered": 118,
+        "posts": 2140,
+        "asked": 191,
+        "answered": 105,
         "statuses": {
-          "200": 127,
-          "404": 210,
-          "500": 9
+          "200": 113,
+          "404": 222,
+          "500": 7
         }
       },
       "trackers": {
         "ok": true,
-        "records": 649
+        "records": 651
       }
     },
     "offers": {
-      "candidates": 468,
+      "candidates": 469,
       "accepted": 0,
       "brandNew": 0,
-      "rejected": 0,
+      "rejected": 1,
       "pending": 468,
       "reasons": {
-        "unresolved_offer_target": 405,
+        "unresolved_offer_target": 406,
         "player_missing_class_year": 21,
         "ambiguous_target": 37,
         "conflicting_official_targets": 5
       },
-      "samples": []
+      "samples": [
+        {
+          "reason": "unresolved_offer_target",
+          "url": "https://x.com/grant_union/status/2128227547418914892",
+          "author": "grant_union",
+          "text": "💙💛 A PROUD DAY TO BE A PACER! Words cannot express how extremely proud we are of the six outstanding student-athletes who signed their scholarship offer letters today! Over the past four years, thes"
+        }
+      ]
     },
     "commits": {
       "candidates": 1,
@@ -115,15 +122,16 @@
       }
     },
     "signings": {
-      "candidates": 1,
-      "accepted": 0,
+      "candidates": 4,
+      "accepted": 1,
       "events": 0,
       "reasons": {
-        "about_someone_else": 1
+        "no_signing_statement": 2,
+        "roundup_too_long": 1
       }
     },
     "trackers": {
-      "records": 649,
+      "records": 651,
       "newOffers": 0
     },
     "lookups": {
@@ -133,27 +141,26 @@
     }
   },
   "log": [
-    "run @ 2026-12-04T12:12:52.561Z",
+    "run @ 2026-12-04T13:12:57.582Z",
     "collect:",
-    "  apify: $1.72 of $4.50 used this cycle, 23 day(s) left, $0.0231 available now",
-    "  apify wire: 0 results, 0 posts for 1.8h ($0.0000), 3 search(es) failed; window kept",
+    "  apify: $1.72 of $4.50 used this cycle, 23 day(s) left, $0.0266 available now",
+    "  apify wire: 0 results, 0 posts for 2.8h ($0.0000), 3 search(es) failed; moving on",
     "  apify signing: 0 results, 0 posts for 1.0h ($0.0000)",
-    "  apify offers: 7 results, 10 posts for 0.4h ($0.0010)",
-    "  apify commits: posts before 2026-12-02T12:08:52.561Z were too old and never searched",
-    "  apify commits: waiting for budget (window kept from 2026-12-02T12:08:52.561Z)",
-    "  apify extra: waiting for budget (window kept from 2026-12-03T09:33:39.232Z)",
-    "  timelines: 118 of 207 accounts answered, 2359 posts",
-    "  2369 posts collected, 0 new offer posts, 1 new commitment posts, 468 waiting retried",
+    "  apify offers: 19 results, 23 posts for 0.7h ($0.0028), truncated; window will be repeated in smaller pieces, 1 search(es) failed; window kept",
+    "  apify commits: posts before 2026-12-02T13:08:57.582Z were too old and never searched",
+    "  apify commits: waiting for budget (window kept from 2026-12-02T13:08:57.582Z)",
+    "  apify extra: 0 results, 0 posts for 0.3h ($0.0000), truncated; window will be repeated in smaller pieces, 1 search(es) failed; window kept",
+    "  timelines: 105 of 191 accounts answered, 2140 posts",
+    "  2163 posts collected, 1 new offer posts, 1 new commitment posts, 468 waiting retried",
     "extract:",
-    "  offers: 468 candidates, 0 posts recorded, 0 new offers, 468 waiting",
-    "  commits: 1 candidates, 0 accepted, 2 new events (3691 total)",
-    "  trackers: 649 records, 0 offers not already found",
-    "  trackers: 50 players committed to schools outside FBS",
-    "  signings: 1 candidates, 0 accepted, 0 new signings, 0 waiting",
-    "  histories: 6 accounts, 65 relevant older posts",
+    "  offers: 469 candidates, 0 posts recorded, 0 new offers, 468 waiting",
+    "  commits: 1 candidates, 0 accepted, 0 new events (3691 total)",
+    "  trackers: 651 records, 0 offers not already found",
+    "  trackers: 51 players committed to schools outside FBS",
+    "  signings: 4 candidates, 1 accepted, 0 new signings, 0 waiting",
+    "  histories: 6 accounts, 90 relevant older posts",
     "profiles:",
-    "  0 looked up, 0 found; 0 players filled, 0 class years corrected from bios",
-    "  handles: 1 players matched to a handle in the public directory",
+    "  0 looked up, 0 found; 1 players filled, 0 class years corrected from bios",
     "  positions: 1 settled from tagged coaches"
   ]
 }
