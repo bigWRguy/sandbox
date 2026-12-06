@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-06T05:57:24.194Z",
-  "runMs": 306366,
+  "generatedAt": "2026-12-06T06:57:38.226Z",
+  "runMs": 304301,
   "searchConfigured": true,
   "searchCoverage": {
-    "at": "2026-12-06T05:57:24.194Z"
+    "at": "2026-12-06T06:57:38.226Z"
   },
   "sources": {
     "x": {
@@ -14,8 +14,8 @@
     "histories": {
       "ok": true,
       "idle": false,
-      "accounts": 4,
-      "pages": 40
+      "accounts": 6,
+      "pages": 36
     },
     "apify": {
       "ok": true,
@@ -23,18 +23,17 @@
     },
     "timelines": {
       "ok": true,
-      "posts": 977,
-      "asked": 119,
-      "answered": 46,
+      "posts": 3154,
+      "asked": 217,
+      "answered": 156,
       "statuses": {
-        "200": 56,
-        "404": 159,
-        "500": 2
+        "200": 172,
+        "404": 166
       }
     },
     "trackers": {
       "ok": true,
-      "records": 586
+      "records": 566
     }
   },
   "apify": {
@@ -42,7 +41,7 @@
     "capUsd": 4.5,
     "cycleEnd": "2026-12-26T23:59:59.999Z",
     "dailyUsd": 0.131,
-    "checkedAt": "2026-12-06T05:57:24.194Z",
+    "checkedAt": "2026-12-06T06:57:38.226Z",
     "spentToday": 0,
     "lastError": null
   },
@@ -60,7 +59,7 @@
   },
   "schools": 138,
   "audit": {
-    "at": "2026-12-06T05:57:24.194Z",
+    "at": "2026-12-06T06:57:38.226Z",
     "sources": {
       "x": {
         "ok": false,
@@ -70,8 +69,8 @@
       "histories": {
         "ok": true,
         "idle": false,
-        "accounts": 4,
-        "pages": 40
+        "accounts": 6,
+        "pages": 36
       },
       "apify": {
         "ok": true,
@@ -79,61 +78,73 @@
       },
       "timelines": {
         "ok": true,
-        "posts": 977,
-        "asked": 119,
-        "answered": 46,
+        "posts": 3154,
+        "asked": 217,
+        "answered": 156,
         "statuses": {
-          "200": 56,
-          "404": 159,
-          "500": 2
+          "200": 172,
+          "404": 166
         }
       },
       "trackers": {
         "ok": true,
-        "records": 586
+        "records": 566
       }
     },
     "offers": {
-      "candidates": 527,
+      "candidates": 528,
       "accepted": 0,
       "brandNew": 0,
-      "rejected": 2,
+      "rejected": 3,
       "pending": 525,
       "reasons": {
-        "no_offer_event": 1,
-        "unresolved_offer_target": 460,
+        "recap_of_offers": 1,
+        "explicit_non_fbs_target": 2,
+        "unresolved_offer_target": 459,
         "ambiguous_target": 39,
         "player_missing_class_year": 22,
         "conflicting_official_targets": 5
       },
       "samples": [
         {
-          "reason": "no_offer_event",
-          "url": "https://x.com/bricemarich/status/2129423416876736986",
-          "author": "bricemarich",
-          "text": "Saline (Mich.) 2029 QB and legacy recruit, Case Campbell (@case_campbell2) balled out at @RisingStars6 camp tonight. Holds a scholarship offer from #Michigan among several others."
+          "reason": "recap_of_offers",
+          "url": "https://x.com/markrussellqb/status/2129447256986108192",
+          "author": "markrussellqb",
+          "text": "SAF Elijajuan “Fat” Houston @Fats_D1 | C/O ’27 @NorthCro_FB North Crowley (TX) Explosive out of his breaks Exceptional eye discipline Advanced route recognition The quarterback of the secondary Elite-"
         },
         {
-          "reason": "unresolved_offer_target",
-          "url": "https://x.com/bricemarich/status/2129419826229891397",
-          "author": "bricemarich",
-          "text": "Saline (Mich.) 2029 LB Caleb Harris (@calebharris1290) was one of the top performers at the @RisingStars6 camp. Already holds several offers including #Michigan."
+          "reason": "explicit_non_fbs_target",
+          "url": "https://x.com/blake_edinger09/status/2129281824199479751",
+          "author": "blake_edinger09",
+          "text": "After a great conversation with @Bigstef72, I’m honored to receive an offer to play football at Yale University! @CCandaele @RAlexander80 @vmhsfootball"
+        },
+        {
+          "reason": "explicit_non_fbs_target",
+          "url": "https://x.com/brock_norm82709/status/2127965460926972150",
+          "author": "brock_norm82709",
+          "text": "After a great phone call and conversation with @CoachSmith_3 I am blessed to have received an offer from Wayne State University! Thank you God! @TerrenceIsaac1 @CCandaele @CoachDeeWR @COACH_MERC_951"
         }
       ]
     },
     "commits": {
-      "candidates": 0,
+      "candidates": 3,
       "accepted": 0,
-      "reasons": {}
+      "reasons": {
+        "commit_school_not_tagged": 1,
+        "no_commit_event": 2
+      }
     },
     "signings": {
-      "candidates": 0,
+      "candidates": 2,
       "accepted": 0,
       "events": 0,
-      "reasons": {}
+      "reasons": {
+        "not_a_player": 1,
+        "no_signing_statement": 1
+      }
     },
     "trackers": {
-      "records": 586,
+      "records": 566,
       "newOffers": 0
     },
     "lookups": {
@@ -143,27 +154,27 @@
     }
   },
   "log": [
-    "run @ 2026-12-06T05:57:24.194Z",
+    "run @ 2026-12-06T06:57:38.226Z",
     "collect:",
-    "  apify: $1.75 of $4.50 used this cycle, 21 day(s) left, $0.0458 available now",
+    "  apify: $1.75 of $4.50 used this cycle, 21 day(s) left, $0.0487 available now",
     "  apify wire: waiting for budget (window kept from 2026-12-05T02:44:20.950Z)",
     "  apify signing: waiting for budget (window kept from 2026-12-05T05:08:12.279Z)",
-    "  apify offers: posts before 2026-12-04T05:53:24.194Z were too old and never searched",
-    "  apify offers: waiting for budget (window kept from 2026-12-04T05:53:24.194Z)",
-    "  apify commits: posts before 2026-12-04T05:53:24.194Z were too old and never searched",
-    "  apify commits: waiting for budget (window kept from 2026-12-04T05:53:24.194Z)",
-    "  apify extra: posts before 2026-12-04T05:53:24.194Z were too old and never searched",
-    "  apify extra: waiting for budget (window kept from 2026-12-04T05:53:24.194Z)",
-    "  timelines: 46 of 119 accounts answered, 977 posts",
-    "  977 posts collected, 2 new offer posts, 0 new commitment posts, 525 waiting retried",
+    "  apify offers: posts before 2026-12-04T06:53:38.226Z were too old and never searched",
+    "  apify offers: waiting for budget (window kept from 2026-12-04T06:53:38.226Z)",
+    "  apify commits: posts before 2026-12-04T06:53:38.226Z were too old and never searched",
+    "  apify commits: waiting for budget (window kept from 2026-12-04T06:53:38.226Z)",
+    "  apify extra: posts before 2026-12-04T06:53:38.226Z were too old and never searched",
+    "  apify extra: waiting for budget (window kept from 2026-12-04T06:53:38.226Z)",
+    "  timelines: 156 of 217 accounts answered, 3154 posts",
+    "  3154 posts collected, 3 new offer posts, 3 new commitment posts, 525 waiting retried",
     "extract:",
-    "  offers: 527 candidates, 0 posts recorded, 0 new offers, 525 waiting",
-    "  commits: 0 candidates, 0 accepted, 0 new events (3806 total)",
-    "  trackers: 586 records, 0 offers not already found",
+    "  offers: 528 candidates, 0 posts recorded, 0 new offers, 525 waiting",
+    "  commits: 3 candidates, 0 accepted, 0 new events (3807 total)",
+    "  trackers: 566 records, 0 offers not already found",
     "  trackers: 53 players committed to schools outside FBS",
-    "  histories: 4 accounts, 32 relevant older posts",
+    "  signings: 2 candidates, 0 accepted, 0 new signings, 0 waiting",
+    "  histories: 6 accounts, 43 relevant older posts",
     "profiles:",
-    "  0 looked up, 0 found; 0 players filled, 0 class years corrected from bios",
-    "  positions: 1 settled from tagged coaches"
+    "  0 looked up, 0 found; 0 players filled, 0 class years corrected from bios"
   ]
 }
