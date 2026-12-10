@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-10T22:27:19.498Z",
-  "runMs": 306774,
+  "generatedAt": "2026-12-10T23:27:10.508Z",
+  "runMs": 309333,
   "searchConfigured": true,
   "searchCoverage": {
-    "at": "2026-12-10T22:27:19.498Z"
+    "at": "2026-12-10T23:27:10.508Z"
   },
   "sources": {
     "x": {
@@ -19,30 +19,31 @@
     },
     "apify": {
       "ok": true,
-      "posts": 10
+      "posts": 11
     },
     "timelines": {
-      "ok": false,
-      "posts": 0,
+      "ok": true,
+      "posts": 186,
       "asked": 135,
-      "answered": 0,
+      "answered": 8,
       "statuses": {
-        "404": 283
-      },
-      "error": "no timeline answered"
+        "200": 8,
+        "404": 262,
+        "500": 26
+      }
     },
     "trackers": {
       "ok": true,
-      "records": 301
+      "records": 288
     }
   },
   "apify": {
-    "usedUsd": 1.7505,
+    "usedUsd": 1.7585,
     "capUsd": 4.5,
     "cycleEnd": "2026-12-26T23:59:59.999Z",
     "dailyUsd": 0.1618,
-    "checkedAt": "2026-12-10T22:27:19.498Z",
-    "spentToday": 0.0084,
+    "checkedAt": "2026-12-10T23:27:10.508Z",
+    "spentToday": 0.0111,
     "lastError": null
   },
   "failedRuns": 0,
@@ -50,16 +51,16 @@
   "quality": {
     "completeOffers": 10000,
     "incompleteOffers": 0,
-    "players": 4821,
-    "withPosition": 4798,
-    "withState": 1441
+    "players": 4822,
+    "withPosition": 4799,
+    "withState": 1443
   },
   "pending": {
-    "total": 238
+    "total": 237
   },
   "schools": 138,
   "audit": {
-    "at": "2026-12-10T22:27:19.498Z",
+    "at": "2026-12-10T23:27:10.508Z",
     "sources": {
       "x": {
         "ok": false,
@@ -74,94 +75,96 @@
       },
       "apify": {
         "ok": true,
-        "posts": 10
+        "posts": 11
       },
       "timelines": {
-        "ok": false,
-        "posts": 0,
+        "ok": true,
+        "posts": 186,
         "asked": 135,
-        "answered": 0,
+        "answered": 8,
         "statuses": {
-          "404": 283
-        },
-        "error": "no timeline answered"
+          "200": 8,
+          "404": 262,
+          "500": 26
+        }
       },
       "trackers": {
         "ok": true,
-        "records": 301
+        "records": 288
       }
     },
     "offers": {
-      "candidates": 239,
+      "candidates": 238,
       "accepted": 0,
       "brandNew": 0,
       "rejected": 1,
-      "pending": 238,
+      "pending": 237,
       "reasons": {
-        "old_news": 1,
-        "unresolved_offer_target": 221,
+        "commitment_post": 1,
+        "unresolved_offer_target": 220,
         "player_missing_class_year": 5,
         "ambiguous_target": 10,
         "conflicting_official_targets": 2
       },
       "samples": [
         {
-          "reason": "old_news",
-          "url": "https://x.com/coachschuman/status/2130435268545073302",
-          "author": "coachschuman",
-          "text": "📈 NUC SPORTS FASTEST RISING PROSPECTS OF THE WEEK 📈 Week of Nov 30 - Dec 6, 2026 🏈 FBS OFFENSE: Josh Dallas, WR, Georgia Southern 📊 12 REC (ties school record) | 140 YDS (Sun Belt title game recor"
+          "reason": "commitment_post",
+          "url": "https://x.com/grad_school_hub/status/2130445544732721195",
+          "author": "grad_school_hub",
+          "text": "\"Dear Colleagues, The Department of Civil and Environmental Engineering at UCLA is seeking applications for an Assistant Professor of Teaching, with an emphasis on structural engineering and related c"
         }
       ],
       "listed": 1
     },
     "commits": {
-      "candidates": 10,
+      "candidates": 7,
       "accepted": 0,
       "reasons": {
-        "roundup_too_long": 10
+        "roundup_too_long": 2,
+        "no_football_context": 2,
+        "no_commit_event": 3
       }
     },
     "signings": {
-      "candidates": 9,
+      "candidates": 1,
       "accepted": 0,
       "events": 0,
       "reasons": {
-        "not_a_player": 9
+        "no_signing_signal": 1
       }
     },
     "trackers": {
-      "records": 301,
-      "newOffers": 4
+      "records": 288,
+      "newOffers": 2
     },
     "lookups": {
-      "asked": 1,
-      "found": 1,
+      "asked": 3,
+      "found": 3,
       "missed": 0
     }
   },
   "log": [
-    "run @ 2026-12-10T22:27:19.498Z",
+    "run @ 2026-12-10T23:27:10.508Z",
     "collect:",
-    "  apify: $1.75 of $4.50 used this cycle, 17 day(s) left, $0.1613 available now",
-    "  apify wire: posts before 2026-12-08T22:23:19.498Z were too old and never searched",
-    "  apify wire: waiting for budget (window kept from 2026-12-08T22:23:19.498Z)",
-    "  apify offers: posts before 2026-12-08T22:23:19.498Z were too old and never searched",
-    "  apify offers: waiting for budget (window kept from 2026-12-08T22:23:19.498Z)",
-    "  apify commits: posts before 2026-12-08T22:23:19.498Z were too old and never searched",
-    "  apify commits: 53 results, 10 posts for 0.6h ($0.0079)",
-    "  apify extra: posts before 2026-12-08T22:23:19.498Z were too old and never searched",
-    "  apify extra: waiting for budget (window kept from 2026-12-08T22:23:19.498Z)",
-    "  timelines: 0 of 135 accounts answered, 0 posts",
-    "  10 posts collected, 1 new offer posts, 10 new commitment posts, 238 waiting retried",
+    "  apify: $1.76 of $4.50 used this cycle, 17 day(s) left, $0.1534 available now",
+    "  apify wire: posts before 2026-12-08T23:23:10.508Z were too old and never searched",
+    "  apify wire: waiting for budget (window kept from 2026-12-08T23:23:10.508Z)",
+    "  apify offers: posts before 2026-12-08T23:23:10.508Z were too old and never searched",
+    "  apify offers: waiting for budget (window kept from 2026-12-08T23:23:10.508Z)",
+    "  apify commits: posts before 2026-12-08T23:23:10.508Z were too old and never searched",
+    "  apify commits: 18 results, 11 posts for 0.7h ($0.0027)",
+    "  apify extra: posts before 2026-12-08T23:23:10.508Z were too old and never searched",
+    "  apify extra: waiting for budget (window kept from 2026-12-08T23:23:10.508Z)",
+    "  timelines: 8 of 135 accounts answered, 186 posts",
+    "  197 posts collected, 1 new offer posts, 7 new commitment posts, 237 waiting retried",
     "extract:",
-    "  offers: 239 candidates, 0 posts recorded, 0 new offers, 238 waiting",
-    "  commits: 10 candidates, 0 accepted, 2 new events (3898 total)",
-    "  trackers: 301 records, 4 offers not already found",
+    "  offers: 238 candidates, 0 posts recorded, 0 new offers, 237 waiting",
+    "  commits: 7 candidates, 0 accepted, 2 new events (3900 total)",
+    "  trackers: 288 records, 2 offers not already found",
     "  trackers: 56 players committed to schools outside FBS",
-    "  signings: 9 candidates, 0 accepted, 0 new signings, 0 waiting",
+    "  signings: 1 candidates, 0 accepted, 0 new signings, 0 waiting",
     "  histories: 6 accounts, 0 relevant older posts",
     "profiles:",
-    "  1 looked up, 1 found; 0 players filled, 0 class years corrected from bios",
-    "  handles: 1 players matched to a handle in the public directory"
+    "  3 looked up, 3 found; 0 players filled, 0 class years corrected from bios"
   ]
 }
