@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-16T20:12:23.412Z",
-  "runMs": 326138,
+  "generatedAt": "2026-12-16T21:12:28.787Z",
+  "runMs": 294435,
   "searchConfigured": true,
   "searchCoverage": {
-    "at": "2026-12-16T20:12:23.412Z"
+    "at": "2026-12-16T21:12:28.787Z"
   },
   "sources": {
     "x": {
@@ -23,18 +23,18 @@
     },
     "timelines": {
       "ok": true,
-      "posts": 306,
+      "posts": 375,
       "asked": 135,
-      "answered": 14,
+      "answered": 18,
       "statuses": {
-        "200": 14,
-        "404": 108,
-        "500": 111
+        "200": 18,
+        "404": 140,
+        "500": 92
       }
     },
     "trackers": {
       "ok": true,
-      "records": 291
+      "records": 293
     }
   },
   "apify": {
@@ -42,7 +42,7 @@
     "capUsd": 4.5,
     "cycleEnd": "2026-12-26T23:59:59.999Z",
     "dailyUsd": 0.2474,
-    "checkedAt": "2026-12-16T20:12:23.412Z",
+    "checkedAt": "2026-12-16T21:12:28.787Z",
     "spentToday": 0,
     "lastError": null
   },
@@ -53,14 +53,14 @@
     "incompleteOffers": 0,
     "players": 4909,
     "withPosition": 4885,
-    "withState": 1585
+    "withState": 1586
   },
   "pending": {
     "total": 113
   },
   "schools": 138,
   "audit": {
-    "at": "2026-12-16T20:12:23.412Z",
+    "at": "2026-12-16T21:12:28.787Z",
     "sources": {
       "x": {
         "ok": false,
@@ -79,79 +79,103 @@
       },
       "timelines": {
         "ok": true,
-        "posts": 306,
+        "posts": 375,
         "asked": 135,
-        "answered": 14,
+        "answered": 18,
         "statuses": {
-          "200": 14,
-          "404": 108,
-          "500": 111
+          "200": 18,
+          "404": 140,
+          "500": 92
         }
       },
       "trackers": {
         "ok": true,
-        "records": 291
+        "records": 293
       }
     },
     "offers": {
-      "candidates": 115,
-      "accepted": 2,
+      "candidates": 117,
+      "accepted": 1,
       "brandNew": 1,
-      "rejected": 0,
+      "rejected": 3,
       "pending": 113,
       "reasons": {
+        "college_or_transfer": 1,
+        "player_already_graduated": 1,
+        "explicit_non_fbs_target": 1,
         "unresolved_offer_target": 111,
         "ambiguous_target": 1,
         "player_missing_class_year": 1
       },
-      "samples": []
+      "samples": [
+        {
+          "reason": "college_or_transfer",
+          "url": "https://x.com/allentrieu/status/2133307694039577050",
+          "author": "allentrieu",
+          "text": "Kansas State offered JUCO RB Ronde Baker today. And we like the Wildcats' chances with him. More from him on his interest: https://www.on3.com/rivals/news/kansas-state-closing-in-on-adding-juco-rb-ron"
+        },
+        {
+          "reason": "player_already_graduated",
+          "url": "https://x.com/ttjharden8/status/2133258613737050394",
+          "author": "ttjharden8",
+          "text": "Florida has offered 2028 ATH Jaleel Braker out of South Gwinnett HS in Snellville, GA. https://247sports.com/player/jaleel-braker-46158733/"
+        },
+        {
+          "reason": "explicit_non_fbs_target",
+          "url": "https://x.com/jaleelbraker/status/2133196764631237035",
+          "author": "jaleelbraker",
+          "text": "After a great conversation with @DHughes2FB, God bless me with my 16th offer from Flordia🔵🟠 @TheReal_Chad4 @TheUCReport @benjaminwolk @coachGPhillips @CoachBryanLamar @BCWright52 @RecruitGeorgia @NE"
+        }
+      ]
     },
     "commits": {
-      "candidates": 1,
-      "accepted": 1,
-      "reasons": {}
+      "candidates": 2,
+      "accepted": 0,
+      "reasons": {
+        "other_sport": 1,
+        "juco_or_transfer": 1
+      }
     },
     "signings": {
       "candidates": 2,
       "accepted": 0,
       "events": 0,
       "reasons": {
-        "no_signing_signal": 1,
-        "not_a_player": 1
+        "lower_level_or_transfer": 2
       }
     },
     "trackers": {
-      "records": 291,
+      "records": 293,
       "newOffers": 1
     },
     "lookups": {
       "asked": 1,
-      "found": 0,
-      "missed": 1
+      "found": 1,
+      "missed": 0
     }
   },
   "log": [
-    "run @ 2026-12-16T20:12:23.412Z",
+    "run @ 2026-12-16T21:12:28.787Z",
     "collect:",
-    "  apify: $1.78 of $4.50 used this cycle, 11 day(s) left, $0.2297 available now",
-    "  apify wire: posts before 2026-12-14T20:08:23.412Z were too old and never searched",
-    "  apify wire: waiting for budget (window kept from 2026-12-14T20:08:23.412Z)",
-    "  apify offers: posts before 2026-12-14T20:08:23.412Z were too old and never searched",
-    "  apify offers: waiting for budget (window kept from 2026-12-14T20:08:23.412Z)",
-    "  apify commits: posts before 2026-12-14T20:08:23.412Z were too old and never searched",
-    "  apify commits: waiting for budget (window kept from 2026-12-14T20:08:23.412Z)",
-    "  apify extra: posts before 2026-12-14T20:08:23.412Z were too old and never searched",
-    "  apify extra: waiting for budget (window kept from 2026-12-14T20:08:23.412Z)",
-    "  timelines: 14 of 135 accounts answered, 306 posts",
-    "  306 posts collected, 2 new offer posts, 1 new commitment posts, 113 waiting retried",
+    "  apify: $1.78 of $4.50 used this cycle, 11 day(s) left, $0.2427 available now",
+    "  apify wire: posts before 2026-12-14T21:08:28.787Z were too old and never searched",
+    "  apify wire: waiting for budget (window kept from 2026-12-14T21:08:28.787Z)",
+    "  apify offers: posts before 2026-12-14T21:08:28.787Z were too old and never searched",
+    "  apify offers: waiting for budget (window kept from 2026-12-14T21:08:28.787Z)",
+    "  apify commits: posts before 2026-12-14T21:08:28.787Z were too old and never searched",
+    "  apify commits: 0 results, 0 posts for 0.3h ($0.0000), truncated; window will be repeated in smaller pieces, 1 search(es) failed; window kept",
+    "  apify extra: posts before 2026-12-14T21:08:28.787Z were too old and never searched",
+    "  apify extra: waiting for budget (window kept from 2026-12-14T21:08:28.787Z)",
+    "  timelines: 18 of 135 accounts answered, 375 posts",
+    "  375 posts collected, 4 new offer posts, 2 new commitment posts, 113 waiting retried",
     "extract:",
-    "  offers: 115 candidates, 2 posts recorded, 1 new offers, 113 waiting",
-    "  commits: 1 candidates, 1 accepted, 0 new events (3944 total)",
-    "  trackers: 291 records, 1 offers not already found",
+    "  offers: 117 candidates, 1 posts recorded, 1 new offers, 113 waiting",
+    "  commits: 2 candidates, 0 accepted, 0 new events (3944 total)",
+    "  trackers: 293 records, 1 offers not already found",
     "  trackers: 60 players committed to schools outside FBS",
     "  signings: 2 candidates, 0 accepted, 0 new signings, 0 waiting",
-    "  histories: 6 accounts, 2 relevant older posts",
+    "  histories: 6 accounts, 0 relevant older posts",
     "profiles:",
-    "  1 looked up, 0 found; 0 players filled, 0 class years corrected from bios"
+    "  1 looked up, 1 found; 1 players filled, 0 class years corrected from bios"
   ]
 }
