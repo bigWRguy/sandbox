@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-16T00:27:24.022Z",
-  "runMs": 321451,
+  "generatedAt": "2026-12-16T01:27:10.927Z",
+  "runMs": 320928,
   "searchConfigured": true,
   "searchCoverage": {
-    "at": "2026-12-16T00:27:24.022Z"
+    "at": "2026-12-16T01:27:10.927Z"
   },
   "sources": {
     "x": {
@@ -15,7 +15,7 @@
       "ok": true,
       "idle": false,
       "accounts": 6,
-      "pages": 4
+      "pages": 2
     },
     "apify": {
       "ok": true,
@@ -23,19 +23,18 @@
     },
     "timelines": {
       "ok": true,
-      "posts": 42,
+      "posts": 373,
       "asked": 135,
-      "answered": 2,
+      "answered": 15,
       "statuses": {
-        "200": 2,
-        "404": 196,
-        "500": 28,
-        "failed": 3
+        "200": 15,
+        "404": 139,
+        "500": 123
       }
     },
     "trackers": {
       "ok": true,
-      "records": 254
+      "records": 252
     }
   },
   "apify": {
@@ -43,7 +42,7 @@
     "capUsd": 4.5,
     "cycleEnd": "2026-12-26T23:59:59.999Z",
     "dailyUsd": 0.2474,
-    "checkedAt": "2026-12-16T00:27:24.022Z",
+    "checkedAt": "2026-12-16T01:27:10.927Z",
     "spentToday": 0,
     "lastError": null
   },
@@ -52,16 +51,16 @@
   "quality": {
     "completeOffers": 10000,
     "incompleteOffers": 0,
-    "players": 4892,
-    "withPosition": 4868,
-    "withState": 1555
+    "players": 4893,
+    "withPosition": 4869,
+    "withState": 1557
   },
   "pending": {
-    "total": 133
+    "total": 132
   },
   "schools": 138,
   "audit": {
-    "at": "2026-12-16T00:27:24.022Z",
+    "at": "2026-12-16T01:27:10.927Z",
     "sources": {
       "x": {
         "ok": false,
@@ -72,7 +71,7 @@
         "ok": true,
         "idle": false,
         "accounts": 6,
-        "pages": 4
+        "pages": 2
       },
       "apify": {
         "ok": true,
@@ -80,47 +79,113 @@
       },
       "timelines": {
         "ok": true,
-        "posts": 42,
+        "posts": 373,
         "asked": 135,
-        "answered": 2,
+        "answered": 15,
         "statuses": {
-          "200": 2,
-          "404": 196,
-          "500": 28,
-          "failed": 3
+          "200": 15,
+          "404": 139,
+          "500": 123
         }
       },
       "trackers": {
         "ok": true,
-        "records": 254
+        "records": 252
       }
     },
     "offers": {
-      "candidates": 133,
-      "accepted": 0,
-      "brandNew": 0,
-      "rejected": 0,
-      "pending": 133,
+      "candidates": 144,
+      "accepted": 3,
+      "brandNew": 1,
+      "rejected": 9,
+      "pending": 132,
       "reasons": {
+        "no_offer_event": 2,
+        "college_or_transfer": 2,
+        "player_missing_football_context": 1,
         "unresolved_offer_target": 127,
+        "non_fbs_handle_target": 1,
+        "recap_of_offers": 1,
+        "explicit_non_fbs_target": 1,
         "ambiguous_target": 4,
         "player_missing_class_year": 2
       },
-      "samples": []
+      "samples": [
+        {
+          "reason": "no_offer_event",
+          "url": "https://x.com/charza1e/status/2132978258002182615",
+          "author": "charza1e",
+          "text": "Stanford offered AGTG✝️ #Gocard"
+        },
+        {
+          "reason": "college_or_transfer",
+          "url": "https://x.com/statnitee/status/2132986563017531631",
+          "author": "statnitee",
+          "text": "UTEP offered JUCO RB Amir McDowell"
+        },
+        {
+          "reason": "college_or_transfer",
+          "url": "https://x.com/ryanamcdowell/status/2132599142736396421",
+          "author": "ryanamcdowell",
+          "text": "After a great conversation with @RonnieFouch, I’m blessed to receive a D1 offer from UTEP! 🙏🏾 #AGTG"
+        },
+        {
+          "reason": "no_offer_event",
+          "url": "https://x.com/statnitee/status/2132984046443507787",
+          "author": "statnitee",
+          "text": "UTEP offered Ithaca transfer WR Antwan Harvey, Jr."
+        },
+        {
+          "reason": "player_missing_football_context",
+          "url": "https://x.com/ajharvey9_/status/2132601766269370824",
+          "author": "ajharvey9_",
+          "text": "After a great conversation with @FishbackMiles i’m blessed to receive my first Division 1 offer to Utep!"
+        },
+        {
+          "reason": "unresolved_offer_target",
+          "url": "https://x.com/statnitee/status/2132963851654111243",
+          "author": "statnitee",
+          "text": "Duquesne offered Carnegie Mellon transfer WR/RS Nick McCullough"
+        },
+        {
+          "reason": "non_fbs_handle_target",
+          "url": "https://x.com/nmccullough23/status/2132963202870673724",
+          "author": "nmccullough23",
+          "text": "Blessed to receive an offer from @DuqFB! Thank you @CoachDoriaDuq for the opportunity."
+        },
+        {
+          "reason": "recap_of_offers",
+          "url": "https://x.com/bricemarich/status/2132882245601931570",
+          "author": "bricemarich",
+          "text": "#Michigan and HC Jake Dickert re-offers Austin (Tex.) Westlake 2030 RB CJ Jones. The elite young back holds over 50 offers in his recruitment. https://247sports.com/player/cj-jones-46166149/"
+        },
+        {
+          "reason": "explicit_non_fbs_target",
+          "url": "https://x.com/w_bruce8/status/2132991374744023285",
+          "author": "w_bruce8",
+          "text": "After a phenomenal conversation with @David_Josephson, I am blessed to announce I have received my 4th D1 🅾️ffer to play football at The University of Penn!! @toddrodgers13 @Coach_Lundy @StormGriffin"
+        }
+      ]
     },
     "commits": {
-      "candidates": 0,
+      "candidates": 4,
       "accepted": 0,
-      "reasons": {}
+      "reasons": {
+        "no_commit_event": 3,
+        "no_football_context": 1
+      }
     },
     "signings": {
-      "candidates": 0,
+      "candidates": 3,
       "accepted": 0,
       "events": 0,
-      "reasons": {}
+      "reasons": {
+        "lower_level_or_transfer": 2,
+        "not_a_player": 1
+      }
     },
     "trackers": {
-      "records": 254,
+      "records": 252,
       "newOffers": 5
     },
     "lookups": {
@@ -130,27 +195,30 @@
     }
   },
   "log": [
-    "run @ 2026-12-16T00:27:24.022Z",
+    "run @ 2026-12-16T01:27:10.927Z",
     "collect:",
-    "  apify: $1.78 of $4.50 used this cycle, 11 day(s) left, $0.0353 available now",
-    "  apify wire: posts before 2026-12-14T00:23:24.022Z were too old and never searched",
-    "  apify wire: waiting for budget (window kept from 2026-12-14T00:23:24.022Z)",
-    "  apify offers: posts before 2026-12-14T00:23:24.022Z were too old and never searched",
-    "  apify offers: waiting for budget (window kept from 2026-12-14T00:23:24.022Z)",
-    "  apify commits: posts before 2026-12-14T00:23:24.022Z were too old and never searched",
-    "  apify commits: waiting for budget (window kept from 2026-12-14T00:23:24.022Z)",
-    "  apify extra: posts before 2026-12-14T00:23:24.022Z were too old and never searched",
-    "  apify extra: waiting for budget (window kept from 2026-12-14T00:23:24.022Z)",
-    "  timelines: 2 of 135 accounts answered, 42 posts",
-    "  42 posts collected, 0 new offer posts, 0 new commitment posts, 133 waiting retried",
+    "  apify: $1.78 of $4.50 used this cycle, 11 day(s) left, $0.0475 available now",
+    "  apify wire: posts before 2026-12-14T01:23:10.927Z were too old and never searched",
+    "  apify wire: waiting for budget (window kept from 2026-12-14T01:23:10.927Z)",
+    "  apify offers: posts before 2026-12-14T01:23:10.927Z were too old and never searched",
+    "  apify offers: waiting for budget (window kept from 2026-12-14T01:23:10.927Z)",
+    "  apify commits: posts before 2026-12-14T01:23:10.927Z were too old and never searched",
+    "  apify commits: waiting for budget (window kept from 2026-12-14T01:23:10.927Z)",
+    "  apify extra: posts before 2026-12-14T01:23:10.927Z were too old and never searched",
+    "  apify extra: waiting for budget (window kept from 2026-12-14T01:23:10.927Z)",
+    "  timelines: 15 of 135 accounts answered, 373 posts",
+    "  373 posts collected, 13 new offer posts, 4 new commitment posts, 131 waiting retried",
     "extract:",
-    "  offers: 133 candidates, 0 posts recorded, 0 new offers, 133 waiting",
-    "  commits: 0 candidates, 0 accepted, 0 new events (3936 total)",
-    "  trackers: 254 records, 5 offers not already found",
+    "  offers: 144 candidates, 3 posts recorded, 1 new offers, 132 waiting",
+    "  commits: 4 candidates, 0 accepted, 2 new events (3938 total)",
+    "  trackers: 252 records, 5 offers not already found",
     "  trackers: 60 players committed to schools outside FBS",
-    "  histories: 6 accounts, 11 relevant older posts",
+    "  signings: 3 candidates, 0 accepted, 0 new signings, 0 waiting",
+    "  histories: 6 accounts, 12 relevant older posts",
     "profiles:",
-    "  2 looked up, 0 found; 2 players filled, 0 class years corrected from bios",
-    "  handles: 1 players matched to a handle in the public directory"
+    "  2 looked up, 0 found; 1 players filled, 0 class years corrected from bios",
+    "  handles: 2 players matched to a handle in the public directory",
+    "  merged 1 duplicate player record(s)",
+    "  positions: 1 settled from tagged coaches"
   ]
 }
