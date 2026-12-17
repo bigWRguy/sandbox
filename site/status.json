@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-17T21:12:20.097Z",
-  "runMs": 337248,
+  "generatedAt": "2026-12-17T22:12:12.942Z",
+  "runMs": 336606,
   "searchConfigured": true,
   "searchCoverage": {
-    "at": "2026-12-17T21:12:20.097Z"
+    "at": "2026-12-17T22:12:12.942Z"
   },
   "sources": {
     "x": {
@@ -23,18 +23,18 @@
     },
     "timelines": {
       "ok": true,
-      "posts": 180,
+      "posts": 212,
       "asked": 135,
-      "answered": 8,
+      "answered": 10,
       "statuses": {
-        "200": 9,
-        "404": 204,
-        "500": 39
+        "200": 10,
+        "404": 193,
+        "500": 23
       }
     },
     "trackers": {
       "ok": true,
-      "records": 304
+      "records": 301
     }
   },
   "apify": {
@@ -42,7 +42,7 @@
     "capUsd": 4.5,
     "cycleEnd": "2026-12-26T23:59:59.999Z",
     "dailyUsd": 0.2721,
-    "checkedAt": "2026-12-17T21:12:20.097Z",
+    "checkedAt": "2026-12-17T22:12:12.942Z",
     "spentToday": 0,
     "lastError": null
   },
@@ -51,16 +51,16 @@
   "quality": {
     "completeOffers": 10000,
     "incompleteOffers": 0,
-    "players": 4923,
-    "withPosition": 4899,
-    "withState": 1618
+    "players": 4926,
+    "withPosition": 4902,
+    "withState": 1621
   },
   "pending": {
     "total": 62
   },
   "schools": 138,
   "audit": {
-    "at": "2026-12-17T21:12:20.097Z",
+    "at": "2026-12-17T22:12:12.942Z",
     "sources": {
       "x": {
         "ok": false,
@@ -79,75 +79,89 @@
       },
       "timelines": {
         "ok": true,
-        "posts": 180,
+        "posts": 212,
         "asked": 135,
-        "answered": 8,
+        "answered": 10,
         "statuses": {
-          "200": 9,
-          "404": 204,
-          "500": 39
+          "200": 10,
+          "404": 193,
+          "500": 23
         }
       },
       "trackers": {
         "ok": true,
-        "records": 304
+        "records": 301
       }
     },
     "offers": {
       "candidates": 63,
-      "accepted": 1,
+      "accepted": 0,
       "brandNew": 0,
-      "rejected": 0,
+      "rejected": 1,
       "pending": 62,
       "reasons": {
+        "no_offer_event": 1,
         "unresolved_offer_target": 61,
         "ambiguous_target": 1
       },
-      "samples": []
+      "samples": [
+        {
+          "reason": "no_offer_event",
+          "url": "https://x.com/petethamel/status/2132610204160135657",
+          "author": "petethamel",
+          "text": "Sources: Former Auburn coach Hugh Freeze has emerged as the target for the Louisiana-Monroe search and is weighing an offer to take the job. Freeze is making calls to put together the framework of a s"
+        }
+      ]
     },
     "commits": {
-      "candidates": 0,
+      "candidates": 1,
       "accepted": 0,
-      "reasons": {}
+      "reasons": {
+        "no_commit_event": 1
+      }
     },
     "signings": {
-      "candidates": 0,
+      "candidates": 3,
       "accepted": 0,
       "events": 0,
-      "reasons": {}
+      "reasons": {
+        "no_signing_statement": 2,
+        "not_a_player": 1
+      }
     },
     "trackers": {
-      "records": 304,
+      "records": 301,
       "newOffers": 3
     },
     "lookups": {
-      "asked": 3,
-      "found": 2,
-      "missed": 1
+      "asked": 2,
+      "found": 0,
+      "missed": 2
     }
   },
   "log": [
-    "run @ 2026-12-17T21:12:20.097Z",
+    "run @ 2026-12-17T22:12:12.942Z",
     "collect:",
-    "  apify: $1.78 of $4.50 used this cycle, 10 day(s) left, $0.2670 available now",
-    "  apify wire: posts before 2026-12-15T21:08:20.097Z were too old and never searched",
-    "  apify wire: waiting for budget (window kept from 2026-12-15T21:08:20.097Z)",
-    "  apify offers: posts before 2026-12-15T21:08:20.097Z were too old and never searched",
-    "  apify offers: waiting for budget (window kept from 2026-12-15T21:08:20.097Z)",
-    "  apify commits: posts before 2026-12-15T21:08:20.097Z were too old and never searched",
-    "  apify commits: waiting for budget (window kept from 2026-12-15T21:08:20.097Z)",
-    "  apify extra: posts before 2026-12-15T21:08:20.097Z were too old and never searched",
-    "  apify extra: waiting for budget (window kept from 2026-12-15T21:08:20.097Z)",
-    "  timelines: 8 of 135 accounts answered, 180 posts",
-    "  180 posts collected, 1 new offer posts, 0 new commitment posts, 62 waiting retried",
+    "  apify: $1.78 of $4.50 used this cycle, 10 day(s) left, $0.2721 available now",
+    "  apify wire: posts before 2026-12-15T22:08:12.942Z were too old and never searched",
+    "  apify wire: waiting for budget (window kept from 2026-12-15T22:08:12.942Z)",
+    "  apify offers: posts before 2026-12-15T22:08:12.942Z were too old and never searched",
+    "  apify offers: waiting for budget (window kept from 2026-12-15T22:08:12.942Z)",
+    "  apify commits: posts before 2026-12-15T22:08:12.942Z were too old and never searched",
+    "  apify commits: waiting for budget (window kept from 2026-12-15T22:08:12.942Z)",
+    "  apify extra: posts before 2026-12-15T22:08:12.942Z were too old and never searched",
+    "  apify extra: waiting for budget (window kept from 2026-12-15T22:08:12.942Z)",
+    "  timelines: 10 of 135 accounts answered, 212 posts",
+    "  212 posts collected, 1 new offer posts, 1 new commitment posts, 62 waiting retried",
     "extract:",
-    "  offers: 63 candidates, 1 posts recorded, 0 new offers, 62 waiting",
-    "  commits: 0 candidates, 0 accepted, 0 new events (3949 total)",
-    "  trackers: 304 records, 3 offers not already found",
+    "  offers: 63 candidates, 0 posts recorded, 0 new offers, 62 waiting",
+    "  commits: 1 candidates, 0 accepted, 0 new events (3949 total)",
+    "  trackers: 301 records, 3 offers not already found",
     "  trackers: 60 players committed to schools outside FBS",
-    "  histories: 6 accounts, 1 relevant older posts",
+    "  signings: 3 candidates, 0 accepted, 0 new signings, 0 waiting",
+    "  histories: 6 accounts, 2 relevant older posts",
     "profiles:",
-    "  3 looked up, 2 found; 2 players filled, 0 class years corrected from bios",
-    "  handles: 2 players matched to a handle in the public directory"
+    "  2 looked up, 0 found; 0 players filled, 0 class years corrected from bios",
+    "  handles: 3 players matched to a handle in the public directory"
   ]
 }
