@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-17T18:12:26.204Z",
-  "runMs": 309009,
+  "generatedAt": "2026-12-17T19:12:20.674Z",
+  "runMs": 325762,
   "searchConfigured": true,
   "searchCoverage": {
-    "at": "2026-12-17T18:12:26.204Z"
+    "at": "2026-12-17T19:12:20.674Z"
   },
   "sources": {
     "x": {
@@ -12,10 +12,10 @@
       "error": "not enabled for this run"
     },
     "histories": {
-      "ok": true,
-      "idle": false,
+      "ok": false,
+      "idle": true,
       "accounts": 6,
-      "pages": 1
+      "pages": 0
     },
     "apify": {
       "ok": true,
@@ -23,18 +23,18 @@
     },
     "timelines": {
       "ok": true,
-      "posts": 208,
+      "posts": 251,
       "asked": 135,
-      "answered": 9,
+      "answered": 11,
       "statuses": {
-        "200": 9,
-        "404": 143,
-        "500": 130
+        "200": 11,
+        "404": 168,
+        "500": 38
       }
     },
     "trackers": {
       "ok": true,
-      "records": 285
+      "records": 299
     }
   },
   "apify": {
@@ -42,7 +42,7 @@
     "capUsd": 4.5,
     "cycleEnd": "2026-12-26T23:59:59.999Z",
     "dailyUsd": 0.2721,
-    "checkedAt": "2026-12-17T18:12:26.204Z",
+    "checkedAt": "2026-12-17T19:12:20.674Z",
     "spentToday": 0,
     "lastError": null
   },
@@ -51,16 +51,16 @@
   "quality": {
     "completeOffers": 10000,
     "incompleteOffers": 0,
-    "players": 4917,
-    "withPosition": 4893,
-    "withState": 1611
+    "players": 4920,
+    "withPosition": 4896,
+    "withState": 1615
   },
   "pending": {
-    "total": 75
+    "total": 68
   },
   "schools": 138,
   "audit": {
-    "at": "2026-12-17T18:12:26.204Z",
+    "at": "2026-12-17T19:12:20.674Z",
     "sources": {
       "x": {
         "ok": false,
@@ -68,10 +68,10 @@
         "error": "not enabled for this run"
       },
       "histories": {
-        "ok": true,
-        "idle": false,
+        "ok": false,
+        "idle": true,
         "accounts": 6,
-        "pages": 1
+        "pages": 0
       },
       "apify": {
         "ok": true,
@@ -79,32 +79,39 @@
       },
       "timelines": {
         "ok": true,
-        "posts": 208,
+        "posts": 251,
         "asked": 135,
-        "answered": 9,
+        "answered": 11,
         "statuses": {
-          "200": 9,
-          "404": 143,
-          "500": 130
+          "200": 11,
+          "404": 168,
+          "500": 38
         }
       },
       "trackers": {
         "ok": true,
-        "records": 285
+        "records": 299
       }
     },
     "offers": {
-      "candidates": 75,
+      "candidates": 69,
       "accepted": 0,
       "brandNew": 0,
-      "rejected": 0,
-      "pending": 75,
+      "rejected": 1,
+      "pending": 68,
       "reasons": {
-        "unresolved_offer_target": 73,
+        "unresolved_offer_target": 67,
         "ambiguous_target": 1,
         "player_missing_class_year": 1
       },
-      "samples": []
+      "samples": [
+        {
+          "reason": "unresolved_offer_target",
+          "url": "https://x.com/bricemarich/status/2133593694351798410",
+          "author": "bricemarich",
+          "text": "He definitely always had the air at the perfect temp and probably offered gum, too haha!"
+        }
+      ]
     },
     "commits": {
       "candidates": 1,
@@ -122,8 +129,8 @@
       }
     },
     "trackers": {
-      "records": 285,
-      "newOffers": 2
+      "records": 299,
+      "newOffers": 7
     },
     "lookups": {
       "asked": 1,
@@ -132,27 +139,28 @@
     }
   },
   "log": [
-    "run @ 2026-12-17T18:12:26.204Z",
+    "run @ 2026-12-17T19:12:20.674Z",
     "collect:",
-    "  apify: $1.78 of $4.50 used this cycle, 10 day(s) left, $0.2211 available now",
-    "  apify wire: posts before 2026-12-15T18:08:26.204Z were too old and never searched",
-    "  apify wire: waiting for budget (window kept from 2026-12-15T18:08:26.204Z)",
-    "  apify offers: posts before 2026-12-15T18:08:26.204Z were too old and never searched",
-    "  apify offers: waiting for budget (window kept from 2026-12-15T18:08:26.204Z)",
-    "  apify commits: posts before 2026-12-15T18:08:26.204Z were too old and never searched",
-    "  apify commits: waiting for budget (window kept from 2026-12-15T18:08:26.204Z)",
-    "  apify extra: posts before 2026-12-15T18:08:26.204Z were too old and never searched",
-    "  apify extra: waiting for budget (window kept from 2026-12-15T18:08:26.204Z)",
-    "  timelines: 9 of 135 accounts answered, 208 posts",
-    "  208 posts collected, 0 new offer posts, 1 new commitment posts, 75 waiting retried",
+    "  apify: $1.78 of $4.50 used this cycle, 10 day(s) left, $0.2371 available now",
+    "  apify wire: posts before 2026-12-15T19:08:20.674Z were too old and never searched",
+    "  apify wire: waiting for budget (window kept from 2026-12-15T19:08:20.674Z)",
+    "  apify offers: posts before 2026-12-15T19:08:20.674Z were too old and never searched",
+    "  apify offers: waiting for budget (window kept from 2026-12-15T19:08:20.674Z)",
+    "  apify commits: posts before 2026-12-15T19:08:20.674Z were too old and never searched",
+    "  apify commits: waiting for budget (window kept from 2026-12-15T19:08:20.674Z)",
+    "  apify extra: posts before 2026-12-15T19:08:20.674Z were too old and never searched",
+    "  apify extra: waiting for budget (window kept from 2026-12-15T19:08:20.674Z)",
+    "  timelines: 11 of 135 accounts answered, 251 posts",
+    "  251 posts collected, 1 new offer posts, 1 new commitment posts, 68 waiting retried",
     "extract:",
-    "  offers: 75 candidates, 0 posts recorded, 0 new offers, 75 waiting",
-    "  commits: 1 candidates, 0 accepted, 0 new events (3948 total)",
-    "  trackers: 285 records, 2 offers not already found",
+    "  offers: 69 candidates, 0 posts recorded, 0 new offers, 68 waiting",
+    "  commits: 1 candidates, 0 accepted, 1 new events (3949 total)",
+    "  trackers: 299 records, 7 offers not already found",
     "  trackers: 60 players committed to schools outside FBS",
     "  signings: 1 candidates, 0 accepted, 0 new signings, 0 waiting",
     "  histories: 6 accounts, 0 relevant older posts",
     "profiles:",
-    "  1 looked up, 0 found; 0 players filled, 0 class years corrected from bios"
+    "  1 looked up, 0 found; 0 players filled, 0 class years corrected from bios",
+    "  handles: 3 players matched to a handle in the public directory"
   ]
 }
