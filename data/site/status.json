@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-17T03:12:26.628Z",
-  "runMs": 324064,
+  "generatedAt": "2026-12-17T04:12:24.615Z",
+  "runMs": 320392,
   "searchConfigured": true,
   "searchCoverage": {
-    "at": "2026-12-17T03:12:26.628Z"
+    "at": "2026-12-17T04:12:24.615Z"
   },
   "sources": {
     "x": {
@@ -15,7 +15,7 @@
       "ok": true,
       "idle": false,
       "accounts": 6,
-      "pages": 4
+      "pages": 2
     },
     "apify": {
       "ok": true,
@@ -23,18 +23,18 @@
     },
     "timelines": {
       "ok": true,
-      "posts": 298,
+      "posts": 374,
       "asked": 135,
-      "answered": 13,
+      "answered": 17,
       "statuses": {
         "200": 17,
-        "404": 175,
-        "500": 22
+        "404": 171,
+        "500": 112
       }
     },
     "trackers": {
       "ok": true,
-      "records": 265
+      "records": 266
     }
   },
   "apify": {
@@ -42,7 +42,7 @@
     "capUsd": 4.5,
     "cycleEnd": "2026-12-26T23:59:59.999Z",
     "dailyUsd": 0.2721,
-    "checkedAt": "2026-12-17T03:12:26.628Z",
+    "checkedAt": "2026-12-17T04:12:24.615Z",
     "spentToday": 0,
     "lastError": null
   },
@@ -51,16 +51,16 @@
   "quality": {
     "completeOffers": 10000,
     "incompleteOffers": 0,
-    "players": 4913,
-    "withPosition": 4889,
-    "withState": 1601
+    "players": 4914,
+    "withPosition": 4890,
+    "withState": 1602
   },
   "pending": {
-    "total": 102
+    "total": 98
   },
   "schools": 138,
   "audit": {
-    "at": "2026-12-17T03:12:26.628Z",
+    "at": "2026-12-17T04:12:24.615Z",
     "sources": {
       "x": {
         "ok": false,
@@ -71,7 +71,7 @@
         "ok": true,
         "idle": false,
         "accounts": 6,
-        "pages": 4
+        "pages": 2
       },
       "apify": {
         "ok": true,
@@ -79,47 +79,83 @@
       },
       "timelines": {
         "ok": true,
-        "posts": 298,
+        "posts": 374,
         "asked": 135,
-        "answered": 13,
+        "answered": 17,
         "statuses": {
           "200": 17,
-          "404": 175,
-          "500": 22
+          "404": 171,
+          "500": 112
         }
       },
       "trackers": {
         "ok": true,
-        "records": 265
+        "records": 266
       }
     },
     "offers": {
-      "candidates": 104,
-      "accepted": 2,
-      "brandNew": 1,
-      "rejected": 0,
-      "pending": 102,
+      "candidates": 103,
+      "accepted": 0,
+      "brandNew": 0,
+      "rejected": 5,
+      "pending": 98,
       "reasons": {
-        "unresolved_offer_target": 100,
+        "no_offer_event": 3,
+        "reply": 1,
+        "explicit_non_fbs_target": 1,
+        "unresolved_offer_target": 96,
         "ambiguous_target": 1,
         "player_missing_class_year": 1
       },
-      "samples": []
+      "samples": [
+        {
+          "reason": "no_offer_event",
+          "url": "https://x.com/tportalnews/status/2133270182135054483",
+          "author": "tportalnews",
+          "text": "🚨 HIGH SCHOOL SPOTLIGHT 🚨 Jakhi Perkins | @JakhiPerki980 Arlington Lamar HS (TX) | DB | Class of 2027 5'10\" | 160 lbs SEASON STATS: 🏈 8 Total Tackles 🏈 3 Pass Breakups CURRENT OFFERS: 🎓 Community"
+        },
+        {
+          "reason": "no_offer_event",
+          "url": "https://x.com/941hssports/status/2133362927583293633",
+          "author": "941hssports",
+          "text": "📈 941 RECRUITING STOCK WATCH Sarasota 2028 WR Evan Larrick @Evan_larrick12: Penn State offer 12/11 Port Charlotte 2027 OT Dylan Jones @DylanJones97050: Delaware State offer 12/12 #941Sports"
+        },
+        {
+          "reason": "reply",
+          "url": "https://x.com/941hssports/status/2133362929722425484",
+          "author": "941hssports",
+          "text": "@Evan_larrick12 @DylanJones97050 Southeast 2027 QB Mason Summer @masonsummer08: Webber International and Thomas University offers 12/13 after a camp Venice 2027 DE/DT Hudson Sanchez @HudsonSanchez51: "
+        },
+        {
+          "reason": "explicit_non_fbs_target",
+          "url": "https://x.com/941hssports/status/2133358922115268839",
+          "author": "941hssports",
+          "text": "🚨 NEW OFFERS 🚨 Venice '27 WR Stephen Testa @stjr3_ has received an offer from Waldorf @WaldorfWarriors, and Venice '27 FS/DB Micah Hayes @Micahh1kk has received an offer from Webber International @W"
+        },
+        {
+          "reason": "no_offer_event",
+          "url": "https://x.com/941hssports/status/2133347787324490151",
+          "author": "941hssports",
+          "text": "UNDER-THE-RADAR RECRUIT: Jaxon Lawhun, Out-of-Door Academy 2027 QB @Jax_Lawhun_QB15 • 1,755 pass yds, 26 TD as a senior • 2.4 TD passes per game • Led ODA to an 8-3 season • Oberlin offer in November "
+        }
+      ]
     },
     "commits": {
-      "candidates": 1,
-      "accepted": 1,
+      "candidates": 0,
+      "accepted": 0,
       "reasons": {}
     },
     "signings": {
-      "candidates": 0,
+      "candidates": 5,
       "accepted": 0,
       "events": 0,
-      "reasons": {}
+      "reasons": {
+        "not_a_player": 5
+      }
     },
     "trackers": {
-      "records": 265,
-      "newOffers": 3
+      "records": 266,
+      "newOffers": 1
     },
     "lookups": {
       "asked": 3,
@@ -128,26 +164,28 @@
     }
   },
   "log": [
-    "run @ 2026-12-17T03:12:26.628Z",
+    "run @ 2026-12-17T04:12:24.615Z",
     "collect:",
-    "  apify: $1.78 of $4.50 used this cycle, 10 day(s) left, $0.0734 available now",
-    "  apify wire: posts before 2026-12-15T03:08:26.628Z were too old and never searched",
-    "  apify wire: waiting for budget (window kept from 2026-12-15T03:08:26.628Z)",
-    "  apify offers: posts before 2026-12-15T03:08:26.628Z were too old and never searched",
-    "  apify offers: waiting for budget (window kept from 2026-12-15T03:08:26.628Z)",
-    "  apify commits: posts before 2026-12-15T03:08:26.628Z were too old and never searched",
-    "  apify commits: waiting for budget (window kept from 2026-12-15T03:08:26.628Z)",
-    "  apify extra: posts before 2026-12-15T03:08:26.628Z were too old and never searched",
-    "  apify extra: waiting for budget (window kept from 2026-12-15T03:08:26.628Z)",
-    "  timelines: 13 of 135 accounts answered, 298 posts",
-    "  298 posts collected, 2 new offer posts, 1 new commitment posts, 102 waiting retried",
+    "  apify: $1.78 of $4.50 used this cycle, 10 day(s) left, $0.0829 available now",
+    "  apify wire: posts before 2026-12-15T04:08:24.615Z were too old and never searched",
+    "  apify wire: waiting for budget (window kept from 2026-12-15T04:08:24.615Z)",
+    "  apify offers: posts before 2026-12-15T04:08:24.615Z were too old and never searched",
+    "  apify offers: waiting for budget (window kept from 2026-12-15T04:08:24.615Z)",
+    "  apify commits: posts before 2026-12-15T04:08:24.615Z were too old and never searched",
+    "  apify commits: waiting for budget (window kept from 2026-12-15T04:08:24.615Z)",
+    "  apify extra: posts before 2026-12-15T04:08:24.615Z were too old and never searched",
+    "  apify extra: waiting for budget (window kept from 2026-12-15T04:08:24.615Z)",
+    "  timelines: 17 of 135 accounts answered, 374 posts",
+    "  374 posts collected, 5 new offer posts, 0 new commitment posts, 98 waiting retried",
     "extract:",
-    "  offers: 104 candidates, 2 posts recorded, 1 new offers, 102 waiting",
-    "  commits: 1 candidates, 1 accepted, 1 new events (3947 total)",
-    "  trackers: 265 records, 3 offers not already found",
+    "  offers: 103 candidates, 0 posts recorded, 0 new offers, 98 waiting",
+    "  commits: 0 candidates, 0 accepted, 0 new events (3947 total)",
+    "  trackers: 266 records, 1 offers not already found",
     "  trackers: 60 players committed to schools outside FBS",
-    "  histories: 6 accounts, 2 relevant older posts",
+    "  signings: 5 candidates, 0 accepted, 0 new signings, 0 waiting",
+    "  histories: 6 accounts, 3 relevant older posts",
     "profiles:",
-    "  3 looked up, 0 found; 0 players filled, 0 class years corrected from bios"
+    "  3 looked up, 0 found; 0 players filled, 0 class years corrected from bios",
+    "  handles: 1 players matched to a handle in the public directory"
   ]
 }
