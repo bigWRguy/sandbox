@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-23T14:27:10.624Z",
-  "runMs": 307375,
+  "generatedAt": "2026-12-23T15:27:07.118Z",
+  "runMs": 305105,
   "searchConfigured": true,
   "searchCoverage": {
-    "at": "2026-12-23T14:27:10.624Z"
+    "at": "2026-12-23T15:27:07.118Z"
   },
   "sources": {
     "x": {
@@ -23,18 +23,18 @@
     },
     "timelines": {
       "ok": true,
-      "posts": 567,
+      "posts": 806,
       "asked": 135,
-      "answered": 26,
+      "answered": 40,
       "statuses": {
-        "200": 30,
-        "404": 196,
-        "500": 23
+        "200": 44,
+        "404": 219,
+        "500": 49
       }
     },
     "trackers": {
       "ok": true,
-      "records": 208
+      "records": 210
     }
   },
   "apify": {
@@ -42,7 +42,7 @@
     "capUsd": 4.5,
     "cycleEnd": "2026-12-26T23:59:59.999Z",
     "dailyUsd": 0.6803,
-    "checkedAt": "2026-12-23T14:27:10.624Z",
+    "checkedAt": "2026-12-23T15:27:07.118Z",
     "spentToday": 0,
     "lastError": null
   },
@@ -51,16 +51,16 @@
   "quality": {
     "completeOffers": 10000,
     "incompleteOffers": 0,
-    "players": 4980,
-    "withPosition": 4955,
-    "withState": 1713
+    "players": 4981,
+    "withPosition": 4956,
+    "withState": 1715
   },
   "pending": {
     "total": 236
   },
   "schools": 138,
   "audit": {
-    "at": "2026-12-23T14:27:10.624Z",
+    "at": "2026-12-23T15:27:07.118Z",
     "sources": {
       "x": {
         "ok": false,
@@ -79,46 +79,68 @@
       },
       "timelines": {
         "ok": true,
-        "posts": 567,
+        "posts": 806,
         "asked": 135,
-        "answered": 26,
+        "answered": 40,
         "statuses": {
-          "200": 30,
-          "404": 196,
-          "500": 23
+          "200": 44,
+          "404": 219,
+          "500": 49
         }
       },
       "trackers": {
         "ok": true,
-        "records": 208
+        "records": 210
       }
     },
     "offers": {
-      "candidates": 237,
-      "accepted": 0,
+      "candidates": 241,
+      "accepted": 1,
       "brandNew": 0,
-      "rejected": 1,
+      "rejected": 4,
       "pending": 236,
       "reasons": {
+        "college_or_transfer": 1,
         "explicit_non_fbs_target": 1,
-        "unresolved_offer_target": 208,
+        "unresolved_offer_target": 209,
+        "no_offer_event": 1,
         "ambiguous_target": 15,
         "player_missing_class_year": 12,
         "conflicting_official_targets": 1
       },
       "samples": [
         {
+          "reason": "college_or_transfer",
+          "url": "https://x.com/kimolopati77/status/2135608301660615116",
+          "author": "kimolopati77",
+          "text": "AGTG!! After a great phone call with @AnaeCoach I am beyond blessed to have received an 🅾️ffer to @CalFootball ‼️ #4izen @SBVCFB @CoachLafaele @CoachSkaggsOL @gilesguyy @CoachGriffSBVC @JuCoFootballA"
+        },
+        {
           "reason": "explicit_non_fbs_target",
-          "url": "https://x.com/djrswework/status/2132662496070901970",
-          "author": "djrswework",
-          "text": "State champion QB has been offered by Findlay. Not many 4/5 star QBs (if any) in Ohio have won their team a state title. (Fun fact 0 five star QBs have done this) Larkin is just a different caliber QB"
+          "url": "https://x.com/profilecfb/status/2135759842916598226",
+          "author": "profilecfb",
+          "text": "🚨 First D1 Offer 🚨 2028 ATH Najee Brown from Millard South HS, NE has received his first D1 offer from Grambling State. @najeebrownn https://profilefb.com/recruit/R11800"
+        },
+        {
+          "reason": "unresolved_offer_target",
+          "url": "https://x.com/mickdwalker/status/2135394515120795665",
+          "author": "mickdwalker",
+          "text": "NEW: Ohio State's new safeties coach Jake Olsen could be coming for a 4-star Texas safety he recruited at LSU. The kid says an offer would hold serious value ⭕️ Intel: https://www.on3.com/teams/ohio-s"
+        },
+        {
+          "reason": "no_offer_event",
+          "url": "https://x.com/mickdwalker/status/2135172804492325124",
+          "author": "mickdwalker",
+          "text": "The Buckeyes issue an offer to four-star offensive lineman Rex George-Taylor from Georgia. Ohio State in the mix with Auburn, Georgia and others now. https://www.on3.com/rivals/rex-george-taylor-31358"
         }
       ]
     },
     "commits": {
-      "candidates": 0,
+      "candidates": 1,
       "accepted": 0,
-      "reasons": {}
+      "reasons": {
+        "no_commit_event": 1
+      }
     },
     "signings": {
       "candidates": 0,
@@ -127,36 +149,37 @@
       "reasons": {}
     },
     "trackers": {
-      "records": 208,
-      "newOffers": 0
+      "records": 210,
+      "newOffers": 2
     },
     "lookups": {
-      "asked": 2,
-      "found": 2,
+      "asked": 0,
+      "found": 0,
       "missed": 0
     }
   },
   "log": [
-    "run @ 2026-12-23T14:27:10.624Z",
+    "run @ 2026-12-23T15:27:07.118Z",
     "collect:",
-    "  apify: $1.78 of $4.50 used this cycle, 4 day(s) left, $0.4004 available now",
-    "  apify wire: posts before 2026-12-21T14:23:10.624Z were too old and never searched",
-    "  apify wire: waiting for budget (window kept from 2026-12-21T14:23:10.624Z)",
-    "  apify offers: posts before 2026-12-21T14:23:10.624Z were too old and never searched",
-    "  apify offers: waiting for budget (window kept from 2026-12-21T14:23:10.624Z)",
-    "  apify commits: posts before 2026-12-21T14:23:10.624Z were too old and never searched",
-    "  apify commits: waiting for budget (window kept from 2026-12-21T14:23:10.624Z)",
-    "  apify extra: posts before 2026-12-21T14:23:10.624Z were too old and never searched",
-    "  apify extra: waiting for budget (window kept from 2026-12-21T14:23:10.624Z)",
-    "  timelines: 26 of 135 accounts answered, 567 posts",
-    "  567 posts collected, 2 new offer posts, 0 new commitment posts, 235 waiting retried",
+    "  apify: $1.78 of $4.50 used this cycle, 4 day(s) left, $0.4389 available now",
+    "  apify wire: posts before 2026-12-21T15:23:07.118Z were too old and never searched",
+    "  apify wire: waiting for budget (window kept from 2026-12-21T15:23:07.118Z)",
+    "  apify offers: posts before 2026-12-21T15:23:07.118Z were too old and never searched",
+    "  apify offers: waiting for budget (window kept from 2026-12-21T15:23:07.118Z)",
+    "  apify commits: posts before 2026-12-21T15:23:07.118Z were too old and never searched",
+    "  apify commits: waiting for budget (window kept from 2026-12-21T15:23:07.118Z)",
+    "  apify extra: posts before 2026-12-21T15:23:07.118Z were too old and never searched",
+    "  apify extra: waiting for budget (window kept from 2026-12-21T15:23:07.118Z)",
+    "  timelines: 40 of 135 accounts answered, 806 posts",
+    "  806 posts collected, 5 new offer posts, 1 new commitment posts, 236 waiting retried",
     "extract:",
-    "  offers: 237 candidates, 0 posts recorded, 0 new offers, 236 waiting",
-    "  commits: 0 candidates, 0 accepted, 0 new events (3981 total)",
-    "  trackers: 208 records, 0 offers not already found",
+    "  offers: 241 candidates, 1 posts recorded, 0 new offers, 236 waiting",
+    "  commits: 1 candidates, 0 accepted, 0 new events (3981 total)",
+    "  trackers: 210 records, 2 offers not already found",
     "  trackers: 61 players committed to schools outside FBS",
     "  histories: 6 accounts, 0 relevant older posts",
     "profiles:",
-    "  2 looked up, 2 found; 0 players filled, 0 class years corrected from bios"
+    "  0 looked up, 0 found; 0 players filled, 0 class years corrected from bios",
+    "  handles: 1 players matched to a handle in the public directory"
   ]
 }
