@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-28T07:57:17.984Z",
-  "runMs": 306079,
+  "generatedAt": "2026-12-28T08:57:10.254Z",
+  "runMs": 216059,
   "searchConfigured": true,
   "searchCoverage": {
-    "at": "2026-12-28T07:57:17.984Z"
+    "at": "2026-12-28T08:57:10.254Z"
   },
   "sources": {
     "x": {
@@ -22,17 +22,16 @@
       "posts": 0
     },
     "timelines": {
-      "ok": true,
-      "posts": 533,
+      "ok": false,
+      "posts": 0,
       "asked": 135,
-      "answered": 25,
+      "answered": 0,
       "statuses": {
-        "200": 25,
-        "403": 39,
-        "404": 191,
-        "500": 21,
-        "failed": 39
-      }
+        "403": 274,
+        "404": 26,
+        "failed": 274
+      },
+      "error": "no timeline answered"
     },
     "trackers": {
       "ok": true,
@@ -44,7 +43,7 @@
     "capUsd": 4.5,
     "cycleEnd": "2027-01-26T23:59:59.999Z",
     "dailyUsd": 0.15,
-    "checkedAt": "2026-12-28T07:57:17.984Z",
+    "checkedAt": "2026-12-28T08:57:10.254Z",
     "spentToday": 0,
     "lastError": null
   },
@@ -58,11 +57,11 @@
     "withState": 1769
   },
   "pending": {
-    "total": 186
+    "total": 184
   },
   "schools": 138,
   "audit": {
-    "at": "2026-12-28T07:57:17.984Z",
+    "at": "2026-12-28T08:57:10.254Z",
     "sources": {
       "x": {
         "ok": false,
@@ -80,17 +79,16 @@
         "posts": 0
       },
       "timelines": {
-        "ok": true,
-        "posts": 533,
+        "ok": false,
+        "posts": 0,
         "asked": 135,
-        "answered": 25,
+        "answered": 0,
         "statuses": {
-          "200": 25,
-          "403": 39,
-          "404": 191,
-          "500": 21,
-          "failed": 39
-        }
+          "403": 274,
+          "404": 26,
+          "failed": 274
+        },
+        "error": "no timeline answered"
       },
       "trackers": {
         "ok": true,
@@ -98,32 +96,22 @@
       }
     },
     "offers": {
-      "candidates": 187,
+      "candidates": 184,
       "accepted": 0,
       "brandNew": 0,
-      "rejected": 1,
-      "pending": 186,
+      "rejected": 0,
+      "pending": 184,
       "reasons": {
-        "explicit_non_fbs_target": 1,
-        "unresolved_offer_target": 158,
+        "unresolved_offer_target": 156,
         "player_missing_class_year": 15,
         "ambiguous_target": 13
       },
-      "samples": [
-        {
-          "reason": "explicit_non_fbs_target",
-          "url": "https://x.com/a_moore_27/status/2135884813278327149",
-          "author": "a_moore_27",
-          "text": "God keeps opening doors. Blessed to receive an offer from Cornell College!"
-        }
-      ]
+      "samples": []
     },
     "commits": {
-      "candidates": 1,
+      "candidates": 0,
       "accepted": 0,
-      "reasons": {
-        "no_commit_event": 1
-      }
+      "reasons": {}
     },
     "signings": {
       "candidates": 0,
@@ -142,22 +130,22 @@
     }
   },
   "log": [
-    "run @ 2026-12-28T07:57:17.984Z",
+    "run @ 2026-12-28T08:57:10.254Z",
     "collect:",
-    "  apify: $0.00 of $4.50 used this cycle, 30 day(s) left, $0.0589 available now",
-    "  apify wire: posts before 2026-12-26T07:53:17.984Z were too old and never searched",
-    "  apify wire: waiting for budget (window kept from 2026-12-26T07:53:17.984Z)",
-    "  apify offers: posts before 2026-12-26T07:53:17.984Z were too old and never searched",
-    "  apify offers: waiting for budget (window kept from 2026-12-26T07:53:17.984Z)",
-    "  apify commits: posts before 2026-12-26T07:53:17.984Z were too old and never searched",
-    "  apify commits: waiting for budget (window kept from 2026-12-26T07:53:17.984Z)",
-    "  apify extra: posts before 2026-12-26T07:53:17.984Z were too old and never searched",
-    "  apify extra: waiting for budget (window kept from 2026-12-26T07:53:17.984Z)",
-    "  timelines: 25 of 135 accounts answered, 533 posts",
-    "  533 posts collected, 1 new offer posts, 1 new commitment posts, 186 waiting retried",
+    "  apify: $0.00 of $4.50 used this cycle, 30 day(s) left, $0.0619 available now",
+    "  apify wire: posts before 2026-12-26T08:53:10.254Z were too old and never searched",
+    "  apify wire: waiting for budget (window kept from 2026-12-26T08:53:10.254Z)",
+    "  apify offers: posts before 2026-12-26T08:53:10.254Z were too old and never searched",
+    "  apify offers: waiting for budget (window kept from 2026-12-26T08:53:10.254Z)",
+    "  apify commits: posts before 2026-12-26T08:53:10.254Z were too old and never searched",
+    "  apify commits: waiting for budget (window kept from 2026-12-26T08:53:10.254Z)",
+    "  apify extra: posts before 2026-12-26T08:53:10.254Z were too old and never searched",
+    "  apify extra: waiting for budget (window kept from 2026-12-26T08:53:10.254Z)",
+    "  timelines: 0 of 135 accounts answered, 0 posts",
+    "  0 posts collected, 0 new offer posts, 0 new commitment posts, 184 waiting retried",
     "extract:",
-    "  offers: 187 candidates, 0 posts recorded, 0 new offers, 186 waiting",
-    "  commits: 1 candidates, 0 accepted, 0 new events (3995 total)",
+    "  offers: 184 candidates, 0 posts recorded, 0 new offers, 184 waiting",
+    "  commits: 0 candidates, 0 accepted, 0 new events (3995 total)",
     "  trackers: 116 records, 0 offers not already found",
     "  trackers: 63 players committed to schools outside FBS",
     "  histories: 6 accounts, 0 relevant older posts",
