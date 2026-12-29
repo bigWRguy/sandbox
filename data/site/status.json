@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-29T07:42:24.436Z",
-  "runMs": 304422,
+  "generatedAt": "2026-12-29T08:42:25.206Z",
+  "runMs": 308197,
   "searchConfigured": true,
   "searchCoverage": {
-    "at": "2026-12-29T07:42:24.436Z"
+    "at": "2026-12-29T08:42:25.206Z"
   },
   "sources": {
     "x": {
@@ -12,10 +12,10 @@
       "error": "not enabled for this run"
     },
     "histories": {
-      "ok": true,
-      "idle": false,
+      "ok": false,
+      "idle": true,
       "accounts": 6,
-      "pages": 1
+      "pages": 0
     },
     "apify": {
       "ok": true,
@@ -23,18 +23,18 @@
     },
     "timelines": {
       "ok": true,
-      "posts": 878,
+      "posts": 458,
       "asked": 135,
-      "answered": 44,
+      "answered": 19,
       "statuses": {
-        "200": 48,
-        "404": 252,
-        "500": 5
+        "200": 27,
+        "404": 231,
+        "500": 11
       }
     },
     "trackers": {
       "ok": true,
-      "records": 112
+      "records": 116
     }
   },
   "apify": {
@@ -42,7 +42,7 @@
     "capUsd": 4.5,
     "cycleEnd": "2027-01-26T23:59:59.999Z",
     "dailyUsd": 0.1552,
-    "checkedAt": "2026-12-29T07:42:24.436Z",
+    "checkedAt": "2026-12-29T08:42:25.206Z",
     "spentToday": 0,
     "lastError": null
   },
@@ -56,11 +56,11 @@
     "withState": 1781
   },
   "pending": {
-    "total": 162
+    "total": 160
   },
   "schools": 138,
   "audit": {
-    "at": "2026-12-29T07:42:24.436Z",
+    "at": "2026-12-29T08:42:25.206Z",
     "sources": {
       "x": {
         "ok": false,
@@ -68,10 +68,10 @@
         "error": "not enabled for this run"
       },
       "histories": {
-        "ok": true,
-        "idle": false,
+        "ok": false,
+        "idle": true,
         "accounts": 6,
-        "pages": 1
+        "pages": 0
       },
       "apify": {
         "ok": true,
@@ -79,32 +79,40 @@
       },
       "timelines": {
         "ok": true,
-        "posts": 878,
+        "posts": 458,
         "asked": 135,
-        "answered": 44,
+        "answered": 19,
         "statuses": {
-          "200": 48,
-          "404": 252,
-          "500": 5
+          "200": 27,
+          "404": 231,
+          "500": 11
         }
       },
       "trackers": {
         "ok": true,
-        "records": 112
+        "records": 116
       }
     },
     "offers": {
-      "candidates": 163,
-      "accepted": 1,
-      "brandNew": 1,
-      "rejected": 0,
-      "pending": 162,
+      "candidates": 161,
+      "accepted": 0,
+      "brandNew": 0,
+      "rejected": 1,
+      "pending": 160,
       "reasons": {
-        "unresolved_offer_target": 137,
+        "explicit_non_fbs_target": 1,
+        "unresolved_offer_target": 135,
         "player_missing_class_year": 15,
         "ambiguous_target": 10
       },
-      "samples": []
+      "samples": [
+        {
+          "reason": "explicit_non_fbs_target",
+          "url": "https://x.com/sheld0nd_/status/2135254198623367280",
+          "author": "sheld0nd_",
+          "text": "After a conversation with coach Shane Nichols blessed to receive my first D1 offer from La Salle university @TwelveTimebb AGTG"
+        }
+      ]
     },
     "commits": {
       "candidates": 0,
@@ -112,16 +120,13 @@
       "reasons": {}
     },
     "signings": {
-      "candidates": 2,
+      "candidates": 0,
       "accepted": 0,
       "events": 0,
-      "reasons": {
-        "lower_level_or_transfer": 1,
-        "no_signing_statement": 1
-      }
+      "reasons": {}
     },
     "trackers": {
-      "records": 112,
+      "records": 116,
       "newOffers": 0
     },
     "lookups": {
@@ -131,25 +136,24 @@
     }
   },
   "log": [
-    "run @ 2026-12-29T07:42:24.436Z",
+    "run @ 2026-12-29T08:42:25.206Z",
     "collect:",
-    "  apify: $0.00 of $4.50 used this cycle, 29 day(s) left, $0.0601 available now",
-    "  apify wire: posts before 2026-12-27T07:38:24.436Z were too old and never searched",
-    "  apify wire: waiting for budget (window kept from 2026-12-27T07:38:24.436Z)",
-    "  apify offers: posts before 2026-12-27T07:38:24.436Z were too old and never searched",
-    "  apify offers: waiting for budget (window kept from 2026-12-27T07:38:24.436Z)",
-    "  apify commits: posts before 2026-12-27T07:38:24.436Z were too old and never searched",
-    "  apify commits: waiting for budget (window kept from 2026-12-27T07:38:24.436Z)",
-    "  apify extra: posts before 2026-12-27T07:38:24.436Z were too old and never searched",
-    "  apify extra: waiting for budget (window kept from 2026-12-27T07:38:24.436Z)",
-    "  timelines: 44 of 135 accounts answered, 878 posts",
-    "  878 posts collected, 1 new offer posts, 0 new commitment posts, 162 waiting retried",
+    "  apify: $0.00 of $4.50 used this cycle, 29 day(s) left, $0.0632 available now",
+    "  apify wire: posts before 2026-12-27T08:38:25.206Z were too old and never searched",
+    "  apify wire: waiting for budget (window kept from 2026-12-27T08:38:25.206Z)",
+    "  apify offers: posts before 2026-12-27T08:38:25.206Z were too old and never searched",
+    "  apify offers: waiting for budget (window kept from 2026-12-27T08:38:25.206Z)",
+    "  apify commits: posts before 2026-12-27T08:38:25.206Z were too old and never searched",
+    "  apify commits: waiting for budget (window kept from 2026-12-27T08:38:25.206Z)",
+    "  apify extra: posts before 2026-12-27T08:38:25.206Z were too old and never searched",
+    "  apify extra: waiting for budget (window kept from 2026-12-27T08:38:25.206Z)",
+    "  timelines: 19 of 135 accounts answered, 458 posts",
+    "  458 posts collected, 1 new offer posts, 0 new commitment posts, 160 waiting retried",
     "extract:",
-    "  offers: 163 candidates, 1 posts recorded, 1 new offers, 162 waiting",
+    "  offers: 161 candidates, 0 posts recorded, 0 new offers, 160 waiting",
     "  commits: 0 candidates, 0 accepted, 0 new events (3998 total)",
-    "  trackers: 112 records, 0 offers not already found",
+    "  trackers: 116 records, 0 offers not already found",
     "  trackers: 63 players committed to schools outside FBS",
-    "  signings: 2 candidates, 0 accepted, 0 new signings, 0 waiting",
     "  histories: 6 accounts, 0 relevant older posts",
     "profiles:",
     "  0 looked up, 0 found; 0 players filled, 0 class years corrected from bios"
