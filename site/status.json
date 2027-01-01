@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2027-01-01T19:27:03.885Z",
-  "runMs": 304365,
+  "generatedAt": "2027-01-01T20:14:41.487Z",
+  "runMs": 281779,
   "searchConfigured": true,
   "searchCoverage": {
-    "at": "2027-01-01T19:27:03.885Z"
+    "at": "2027-01-01T20:14:41.487Z"
   },
   "sources": {
     "x": {
@@ -12,10 +12,10 @@
       "error": "not enabled for this run"
     },
     "histories": {
-      "ok": false,
-      "idle": true,
+      "ok": true,
+      "idle": false,
       "accounts": 6,
-      "pages": 0
+      "pages": 30
     },
     "apify": {
       "ok": true,
@@ -23,18 +23,18 @@
     },
     "timelines": {
       "ok": true,
-      "posts": 448,
+      "posts": 333,
       "asked": 135,
-      "answered": 20,
+      "answered": 16,
       "statuses": {
-        "200": 24,
-        "404": 236,
-        "500": 7
+        "200": 28,
+        "404": 151,
+        "500": 17
       }
     },
     "trackers": {
       "ok": true,
-      "records": 109
+      "records": 112
     }
   },
   "apify": {
@@ -42,7 +42,7 @@
     "capUsd": 4.5,
     "cycleEnd": "2027-01-26T23:59:59.999Z",
     "dailyUsd": 0.1731,
-    "checkedAt": "2027-01-01T19:27:03.885Z",
+    "checkedAt": "2027-01-01T20:14:41.487Z",
     "spentToday": 0,
     "lastError": null
   },
@@ -51,16 +51,16 @@
   "quality": {
     "completeOffers": 10000,
     "incompleteOffers": 0,
-    "players": 5050,
-    "withPosition": 5025,
-    "withState": 1825
+    "players": 5053,
+    "withPosition": 5028,
+    "withState": 1827
   },
   "pending": {
-    "total": 120
+    "total": 114
   },
   "schools": 138,
   "audit": {
-    "at": "2027-01-01T19:27:03.885Z",
+    "at": "2027-01-01T20:14:41.487Z",
     "sources": {
       "x": {
         "ok": false,
@@ -68,10 +68,10 @@
         "error": "not enabled for this run"
       },
       "histories": {
-        "ok": false,
-        "idle": true,
+        "ok": true,
+        "idle": false,
         "accounts": 6,
-        "pages": 0
+        "pages": 30
       },
       "apify": {
         "ok": true,
@@ -79,57 +79,52 @@
       },
       "timelines": {
         "ok": true,
-        "posts": 448,
+        "posts": 333,
         "asked": 135,
-        "answered": 20,
+        "answered": 16,
         "statuses": {
-          "200": 24,
-          "404": 236,
-          "500": 7
+          "200": 28,
+          "404": 151,
+          "500": 17
         }
       },
       "trackers": {
         "ok": true,
-        "records": 109
+        "records": 112
       }
     },
     "offers": {
-      "candidates": 121,
-      "accepted": 0,
-      "brandNew": 0,
-      "rejected": 1,
-      "pending": 120,
+      "candidates": 115,
+      "accepted": 1,
+      "brandNew": 1,
+      "rejected": 0,
+      "pending": 114,
       "reasons": {
-        "no_offer_event": 1,
-        "unresolved_offer_target": 99,
-        "ambiguous_target": 10,
+        "unresolved_offer_target": 94,
+        "ambiguous_target": 9,
         "player_missing_class_year": 11
       },
-      "samples": [
-        {
-          "reason": "no_offer_event",
-          "url": "https://x.com/profilecfb/status/2139043989655265482",
-          "author": "profilecfb",
-          "text": "Harvard has extended four new offers to class of 2028 prospects in the last 24 hours. @HarvardFootball 3.1⭐ 2028 RB Devante Roebuck @Devante_Roebuck 3.0⭐ 2028 RB Fogo Filani @FilaniFogo 2.7⭐ 2028 ATH "
-        }
-      ]
+      "samples": []
     },
     "commits": {
       "candidates": 2,
-      "accepted": 1,
+      "accepted": 0,
       "reasons": {
-        "no_football_context": 1
+        "no_commit_event": 2
       }
     },
     "signings": {
-      "candidates": 0,
+      "candidates": 2,
       "accepted": 0,
       "events": 0,
-      "reasons": {}
+      "reasons": {
+        "no_signing_signal": 1,
+        "not_a_player": 1
+      }
     },
     "trackers": {
-      "records": 109,
-      "newOffers": 0
+      "records": 112,
+      "newOffers": 2
     },
     "lookups": {
       "asked": 0,
@@ -138,26 +133,28 @@
     }
   },
   "log": [
-    "run @ 2027-01-01T19:27:03.885Z",
+    "run @ 2027-01-01T20:14:41.487Z",
     "collect:",
-    "  apify: $0.00 of $4.50 used this cycle, 26 day(s) left, $0.1533 available now",
-    "  apify wire: posts before 2026-12-30T19:23:03.885Z were too old and never searched",
-    "  apify wire: waiting for budget (window kept from 2026-12-30T19:23:03.885Z)",
-    "  apify offers: posts before 2026-12-30T19:23:03.885Z were too old and never searched",
-    "  apify offers: waiting for budget (window kept from 2026-12-30T19:23:03.885Z)",
-    "  apify commits: posts before 2026-12-30T19:23:03.885Z were too old and never searched",
-    "  apify commits: waiting for budget (window kept from 2026-12-30T19:23:03.885Z)",
-    "  apify extra: posts before 2026-12-30T19:23:03.885Z were too old and never searched",
-    "  apify extra: waiting for budget (window kept from 2026-12-30T19:23:03.885Z)",
-    "  timelines: 20 of 135 accounts answered, 448 posts",
-    "  448 posts collected, 1 new offer posts, 2 new commitment posts, 120 waiting retried",
+    "  apify: $0.00 of $4.50 used this cycle, 26 day(s) left, $0.1610 available now",
+    "  apify wire: posts before 2026-12-30T20:10:41.487Z were too old and never searched",
+    "  apify wire: waiting for budget (window kept from 2026-12-30T20:10:41.487Z)",
+    "  apify offers: posts before 2026-12-30T20:10:41.487Z were too old and never searched",
+    "  apify offers: waiting for budget (window kept from 2026-12-30T20:10:41.487Z)",
+    "  apify commits: posts before 2026-12-30T20:10:41.487Z were too old and never searched",
+    "  apify commits: waiting for budget (window kept from 2026-12-30T20:10:41.487Z)",
+    "  apify extra: posts before 2026-12-30T20:10:41.487Z were too old and never searched",
+    "  apify extra: waiting for budget (window kept from 2026-12-30T20:10:41.487Z)",
+    "  timelines: 16 of 135 accounts answered, 333 posts",
+    "  333 posts collected, 1 new offer posts, 2 new commitment posts, 114 waiting retried",
     "extract:",
-    "  offers: 121 candidates, 0 posts recorded, 0 new offers, 120 waiting",
-    "  commits: 2 candidates, 1 accepted, 0 new events (4016 total)",
-    "  trackers: 109 records, 0 offers not already found",
+    "  offers: 115 candidates, 1 posts recorded, 1 new offers, 114 waiting",
+    "  commits: 2 candidates, 0 accepted, 0 new events (4016 total)",
+    "  trackers: 112 records, 2 offers not already found",
     "  trackers: 62 players committed to schools outside FBS",
-    "  histories: 6 accounts, 0 relevant older posts",
+    "  signings: 2 candidates, 0 accepted, 0 new signings, 0 waiting",
+    "  histories: 6 accounts, 38 relevant older posts",
     "profiles:",
-    "  0 looked up, 0 found; 0 players filled, 0 class years corrected from bios"
+    "  0 looked up, 0 found; 0 players filled, 0 class years corrected from bios",
+    "  handles: 2 players matched to a handle in the public directory"
   ]
 }
